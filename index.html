@@ -896,7 +896,14 @@
           }
 
           const doSpeak = () => {
-            const utter = new SpeechSynthesisUtterance(text);
+            const cleanText = text
+              .replace(/\*\*/g, '')
+              .replace(/[*_#`~]/g, '')
+              .replace(/^\s*[-•]\s/gm, '')
+              .replace(/\s+/g, ' ')
+              .trim();
+
+          const utter = new SpeechSynthesisUtterance(cleanText);
             selectedJarvisVoice = pickJarvisVoice();
             if (selectedJarvisVoice && selectedJarvisVoice.lang.toLowerCase().startsWith('en')) {
               utter.voice = selectedJarvisVoice;
