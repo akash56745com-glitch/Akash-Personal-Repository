@@ -1,0 +1,2574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>M.A.T.R.I.X. — Neural HUD Interface</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --hud-primary: #00f0ff;
+      --hud-secondary: #0088ff;
+      --hud-accent: #ffb020;
+      --hud-danger: #ff3b5c;
+      --hud-bg: #030812;
+      --hud-panel: rgba(6, 18, 36, 0.72);
+      --hud-border: rgba(0, 240, 255, 0.25);
+    }
+
+    body[data-mode="COMBAT"] {
+      --hud-primary: #ff4d4d;
+      --hud-secondary: #ff8c00;
+      --hud-accent: #ffd700;
+      --hud-border: rgba(255, 77, 77, 0.35);
+    }
+
+    body[data-mode="STEALTH"] {
+      --hud-primary: #7c5cff;
+      --hud-secondary: #3b82f6;
+      --hud-accent: #00e5a3;
+      --hud-border: rgba(124, 92, 255, 0.32);
+    }
+
+    body[data-mode="DIAGNOSTIC"] {
+      --hud-primary: #00e5a3;
+      --hud-secondary: #00b8d9;
+      --hud-accent: #ffb020;
+      --hud-border: rgba(0, 229, 163, 0.3);
+    }
+
+    body[data-mode="QUARRIE"] {
+      --hud-primary: #a855f7;
+      --hud-secondary: #22d3ee;
+      --hud-accent: #f59e0b;
+      --hud-border: rgba(168, 85, 247, 0.38);
+    }
+
+    body[data-mode="RELATIVITY"] {
+      --hud-primary: #f59e0b;
+      --hud-secondary: #fb7185;
+      --hud-accent: #fde047;
+      --hud-border: rgba(245, 158, 11, 0.38);
+    }
+
+    body[data-mode="THERMO"] {
+      --hud-primary: #fb923c;
+      --hud-secondary: #ef4444;
+      --hud-accent: #facc15;
+      --hud-border: rgba(251, 146, 60, 0.38);
+    }
+
+    body[data-mode="ELECTRO"] {
+      --hud-primary: #38bdf8;
+      --hud-secondary: #34d399;
+      --hud-accent: #a7f3d0;
+      --hud-border: rgba(56, 189, 248, 0.38);
+    }
+
+    body[data-mode="NUCLEAR"] {
+      --hud-primary: #84cc16;
+      --hud-secondary: #06b6d4;
+      --hud-accent: #bef264;
+      --hud-border: rgba(132, 204, 22, 0.38);
+    }
+
+    body[data-mode="ASSISTANT"] {
+      --hud-primary: #2dd4bf;
+      --hud-secondary: #38bdf8;
+      --hud-accent: #fbbf24;
+      --hud-border: rgba(45, 212, 191, 0.4);
+    }
+
+    body[data-mode="MUSIC"] {
+      --hud-primary: #ec4899;
+      --hud-secondary: #22d3ee;
+      --hud-accent: #fbbf24;
+      --hud-border: rgba(236, 72, 153, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--hud-bg);
+      background-image:
+        radial-gradient(circle at 50% 45%, rgba(0, 136, 255, 0.12) 0%, transparent 60%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 36px 36px, 36px 36px;
+      color: #d8f3ff;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-hud {
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .font-mono-hud {
+      font-family: 'Share Tech Mono', monospace;
+    }
+
+    .hud-panel {
+      background: var(--hud-panel);
+      border: 1px solid var(--hud-border);
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.06), inset 0 0 18px rgba(0, 136, 255, 0.05);
+      backdrop-filter: blur(10px);
+      position: relative;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .hud-panel::before,
+    .hud-panel::after {
+      content: '';
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--hud-primary);
+      pointer-events: none;
+    }
+
+    .hud-panel::before {
+      top: -1px;
+      left: -1px;
+      border-top: 2px solid var(--hud-primary);
+      border-left: 2px solid var(--hud-primary);
+    }
+
+    .hud-panel::after {
+      bottom: -1px;
+      right: -1px;
+      border-bottom: 2px solid var(--hud-primary);
+      border-right: 2px solid var(--hud-primary);
+    }
+
+    .glow-text {
+      color: var(--hud-primary);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+    }
+
+    .scanline {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        transparent 50%,
+        rgba(0, 240, 255, 0.018) 50%
+      );
+      background-size: 100% 4px;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].hud-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"].hud-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--hud-primary);
+      box-shadow: 0 0 8px var(--hud-primary);
+      cursor: pointer;
+      border: 2px solid #030812;
+    }
+
+    input[type="range"].hud-slider::-moz-range-thumb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--hud-primary);
+      box-shadow: 0 0 8px var(--hud-primary);
+      cursor: pointer;
+      border: 2px solid #030812;
+    }
+
+    /* Custom Scrollbar */
+    .hud-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .hud-scroll::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.25);
+    }
+    .hud-scroll::-webkit-scrollbar-thumb {
+      background: rgba(0, 240, 255, 0.35);
+      border-radius: 999px;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+    .animate-pulse-dot {
+      animation: pulse-dot 1.6s infinite ease-in-out;
+    }
+    @keyframes hud-shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: hud-shake 0.35s ease-in-out;
+    }
+  </style>
+</head>
+<body data-mode="NORMAL" class="min-h-screen flex flex-col">
+  <div class="scanline"></div>
+
+  <!-- 10-Second Top Answer Notification Banner -->
+  <div id="matrixToast" class="fixed top-3 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-2xl pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
+    <div class="hud-panel rounded-xl bg-slate-950/95 border border-cyan-400/60 shadow-[0_0_30px_rgba(0,240,255,0.25)] overflow-hidden pointer-events-auto">
+      <div class="px-4 py-3 flex items-start justify-between gap-3">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            <span class="font-hud text-[10px] tracking-[0.2em] text-cyan-300">M.A.T.R.I.X. // RESPONSE</span>
+            <span id="toastCountdown" class="font-mono-hud text-[10px] text-amber-300 ml-auto">10s</span>
+          </div>
+          <p id="toastMessage" class="font-mono-hud text-xs sm:text-sm text-cyan-50 leading-relaxed"></p>
+        </div>
+        <button id="closeToastBtn" type="button" class="text-slate-400 hover:text-cyan-200 font-mono-hud text-xs px-1.5 py-0.5 rounded border border-slate-700 hover:border-cyan-400/50 transition shrink-0" aria-label="Dismiss notification">
+          ✕
+        </button>
+      </div>
+      <div class="w-full h-1 bg-slate-900">
+        <div id="toastProgressBar" class="h-full bg-gradient-to-r from-cyan-400 via-purple-400 to-amber-300 transition-none" style="width: 100%"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- High-Graphics Lock Screen & 1-Minute Cinematic Intro -->
+  <div id="lockOverlay" class="fixed inset-0 z-50 bg-[#02060f] flex items-center justify-center p-4 transition-all duration-700">
+    <canvas id="lockCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+    <div id="lockCard" class="relative z-10 w-full max-w-md hud-panel rounded-xl p-6 sm:p-7 bg-slate-950/80 border border-cyan-400/40 shadow-2xl text-center">
+      <div class="font-mono-hud text-[10px] tracking-[0.25em] text-cyan-400/80 mb-1">
+        OPERATOR // AYUSH RAJPUT AND AKASH SINGH (CLASS 10TH)
+      </div>
+      <h2 class="font-hud text-2xl sm:text-3xl font-bold tracking-[0.2em] glow-text mb-1">
+        M.A.T.R.I.X.
+      </h2>
+      <p id="introPhaseText" class="font-mono-hud text-xs text-cyan-200/85 mb-4">
+        INITIALIZING QUANTUM KERNEL &amp; NEURAL GRAPHICS...
+      </p>
+
+      <!-- 1-Minute Intro Progress -->
+      <div class="mb-5 text-left">
+        <div class="flex justify-between items-center font-mono-hud text-[11px] text-cyan-300 mb-1">
+          <span>SYSTEM BOOT INTRO</span>
+          <div class="flex items-center gap-2">
+            <span id="introTimerText">01:00</span>
+            <button id="skipIntroBtn" type="button" class="px-2 py-0.5 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 text-[10px] transition">
+              SKIP INTRO
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/30">
+          <div id="introProgressBar" class="h-full bg-gradient-to-r from-blue-500 via-cyan-400 to-purple-400 transition-all duration-300" style="width: 2%"></div>
+        </div>
+      </div>
+
+      <!-- 2-Step Verification: Step 1 (aybaddie) + Step 2 (Voice E = mc²) -->
+      <div id="unlockForm" class="space-y-3 text-left">
+        <!-- Step Indicator -->
+        <div class="flex items-center justify-between text-[10px] font-mono-hud px-1">
+          <span id="step1Badge" class="text-cyan-300 font-semibold">● STEP 1: PASSKEY</span>
+          <span id="step2Badge" class="text-slate-500">○ STEP 2: VOICE (E = mc²)</span>
+        </div>
+
+        <!-- Step 1: Password -->
+        <form id="step1Form" class="space-y-2.5">
+          <div class="relative">
+            <input
+              id="lockPasswordInput"
+              type="password"
+              autocomplete="off"
+              placeholder="Step 1: Enter passkey..."
+              class="w-full bg-slate-950/90 border border-cyan-500/40 rounded-lg px-3.5 py-2.5 pr-16 text-sm font-mono-hud text-cyan-100 placeholder-slate-500 focus:outline-none focus:border-cyan-300"
+            />
+            <button id="togglePassVisBtn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono-hud text-cyan-300/80 hover:text-cyan-200 px-1.5 py-0.5">
+              SHOW
+            </button>
+          </div>
+          <div id="lockErrorMsg" class="hidden font-mono-hud text-xs text-rose-400 text-center">
+            STEP 1 FAILED — INVALID PASSKEY
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-lg bg-cyan-500/25 border border-cyan-400/60 text-cyan-100 font-hud text-xs tracking-[0.16em] hover:bg-cyan-500/40 transition">
+            VERIFY STEP 1
+          </button>
+        </form>
+
+        <!-- Step 2: Voice Passkey (E = mc²) -->
+        <div id="step2Box" class="hidden space-y-2.5 pt-1">
+          <div class="p-2.5 rounded-lg border border-purple-400/40 bg-purple-950/30 text-center">
+            <div class="font-mono-hud text-[11px] text-purple-200 mb-1">
+              STEP 1 VERIFIED ✓ — SPEAK VOICE PASSKEY:
+            </div>
+            <div class="font-hud text-base text-cyan-300 tracking-wider">E = mc²</div>
+          </div>
+          <button id="voiceUnlockBtn" type="button" class="w-full py-3 px-4 rounded-lg bg-gradient-to-r from-purple-500/30 to-cyan-500/30 border border-purple-400/70 text-purple-50 font-hud text-xs tracking-[0.15em] hover:from-purple-500/50 hover:to-cyan-500/50 transition flex items-center justify-center gap-2">
+            <span>🎙️</span><span>SPEAK "E = mc²" TO ENTER</span>
+          </button>
+          <div id="voiceUnlockStatus" class="hidden font-mono-hud text-[11px] text-purple-300 text-center">
+            Listening...
+          </div>
+          <form id="voiceFallbackForm" class="hidden flex gap-2 pt-1">
+            <input id="voiceFallbackInput" type="text" autocomplete="off" placeholder="Mic unavailable? Type e=mc2" class="flex-1 bg-slate-950/90 border border-purple-500/40 rounded px-2.5 py-1.5 text-xs font-mono-hud text-purple-100 placeholder-slate-500 focus:outline-none" />
+            <button type="submit" class="px-3 py-1.5 rounded bg-purple-500/25 border border-purple-400/50 text-purple-100 font-hud text-[10px]">VERIFY</button>
+          </form>
+        </div>
+
+        <div class="flex items-center justify-center pt-1">
+          <button id="thrillerAudioBtn" type="button" class="text-[10px] font-mono-hud px-3 py-1 rounded border border-rose-500/40 bg-rose-500/10 text-rose-200 hover:bg-rose-500/25 transition">
+            🔊 THRILLER SFX: READY
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Telemetry Header -->
+  <header class="w-full border-b border-cyan-500/20 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-3 h-3 rounded-full bg-cyan-400 animate-pulse-dot" id="statusDot"></div>
+        <div>
+          <h1 class="font-hud text-base sm:text-lg font-bold tracking-widest glow-text leading-none">
+            M.A.T.R.I.X.
+          </h1>
+          <p class="font-mono-hud text-[11px] text-cyan-300/70 tracking-wider mt-0.5">
+            AYUSH RAJPUT and AKASH SINGH (CLASS 10TH) // <span id="headerStatusText">ONLINE - STANDBY</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="System Mode">
+        <button data-mode-btn="NORMAL" class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-cyan-400/50 bg-cyan-500/20 text-cyan-200 transition">
+          NORMAL
+        </button>
+        <button data-mode-btn="COMBAT" class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-red-400/50 transition">
+          COMBAT
+        </button>
+        <button data-mode-btn="STEALTH" class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-violet-400/50 transition">
+          STEALTH
+        </button>
+        <button data-mode-btn="DIAGNOSTIC" class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-emerald-400/50 transition">
+          DIAGNOSTIC
+        </button>
+        <button data-mode-btn="QUARRIE" class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-purple-400/60 transition">
+          QUARRIE
+        </button>
+        <button data-mode-btn="RELATIVITY" class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-amber-400/60 transition">
+          RELATIVITY
+        </button>
+        <button data-mode-btn="THERMO" class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-orange-400/60 transition">
+          THERMO
+        </button>
+        <button data-mode-btn="ELECTRO" class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-sky-400/60 transition">
+          ELECTRO
+        </button>
+        <button data-mode-btn="NUCLEAR" class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-lime-400/60 transition">
+          NUCLEAR
+        </button>
+        <button data-mode-btn="ASSISTANT" class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-teal-400/60 transition">
+          AI ASSISTANT
+        </button>
+        <button data-mode-btn="MUSIC" class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-pink-400/60 transition">
+          MUSIC
+        </button>
+      </div>
+
+      <!-- Audio & Clock -->
+      <div class="flex items-center gap-3">
+        <button id="toggleAudioBtn" class="px-2.5 py-1 rounded text-xs font-mono-hud border border-cyan-500/30 bg-slate-900/70 text-cyan-200 hover:bg-cyan-500/15 transition flex items-center gap-1.5" title="Toggle UI Sound & Voice">
+          <span id="audioIcon">🔊</span>
+          <span id="audioLabel">AUDIO: ON</span>
+        </button>
+        <button id="speakTestBtn" class="px-2.5 py-1 rounded text-xs font-mono-hud border border-cyan-500/30 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition" title="Hear M.A.T.R.I.X. speak">
+          TALK
+        </button>
+        <button id="lockBtn" class="px-2.5 py-1 rounded text-xs font-mono-hud border border-rose-500/35 bg-rose-500/10 text-rose-200 hover:bg-rose-500/25 transition" title="Lock M.A.T.R.I.X.">
+          LOCK
+        </button>
+        <div class="text-right font-mono-hud leading-tight hidden sm:block">
+          <div id="hudClock" class="text-sm text-cyan-200">--:--:--</div>
+          <div id="hudDate" class="text-[10px] text-cyan-400/70">--- --, ----</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main HUD Grid -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- LEFT COLUMN: System Telemetry & Power Matrix -->
+    <section class="lg:col-span-3 flex flex-col gap-4 order-2 lg:order-1">
+      <!-- Core Telemetry -->
+      <div class="hud-panel rounded-lg p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300">Core Telemetry</h2>
+          <span class="font-mono-hud text-[11px] text-cyan-400/80" id="uptimeLabel">UP 00:00:00</span>
+        </div>
+
+        <div class="space-y-3 font-mono-hud text-xs">
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">ARC REACTOR OUTPUT</span>
+              <span id="reactorVal" class="text-cyan-300">94%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/20">
+              <div id="reactorBar" class="h-full bg-gradient-to-r from-blue-500 to-cyan-300 transition-all duration-500" style="width: 94%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">NEURAL CORE LOAD</span>
+              <span id="cpuVal" class="text-cyan-300">32%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/20">
+              <div id="cpuBar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-300 transition-all duration-500" style="width: 32%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">MEMORY MATRIX</span>
+              <span id="memVal" class="text-cyan-300">61%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/20">
+              <div id="memBar" class="h-full bg-gradient-to-r from-sky-500 to-indigo-400 transition-all duration-500" style="width: 61%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between mb-1">
+              <span class="text-slate-300">CHASSIS INTEGRITY</span>
+              <span id="hullVal" class="text-emerald-300">100%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/20">
+              <div id="hullBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-500" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Power Allocation Matrix -->
+      <div class="hud-panel rounded-lg p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300">Power Routing</h2>
+          <button id="resetPowerBtn" class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/15 transition">
+            BALANCE
+          </button>
+        </div>
+
+        <div class="space-y-3 font-mono-hud text-xs">
+          <div>
+            <div class="flex justify-between text-slate-300 mb-1">
+              <span>PROPULSION</span>
+              <span id="pwrPropVal" class="text-cyan-300">75%</span>
+            </div>
+            <input type="range" min="0" max="100" value="75" data-power="propulsion" class="hud-slider power-slider" />
+          </div>
+          <div>
+            <div class="flex justify-between text-slate-300 mb-1">
+              <span>DEFLECTOR SHIELDS</span>
+              <span id="pwrShieldVal" class="text-cyan-300">65%</span>
+            </div>
+            <input type="range" min="0" max="100" value="65" data-power="shields" class="hud-slider power-slider" />
+          </div>
+          <div>
+            <div class="flex justify-between text-slate-300 mb-1">
+              <span>REPULSORS &amp; ARMS</span>
+              <span id="pwrWeapVal" class="text-cyan-300">50%</span>
+            </div>
+            <input type="range" min="0" max="100" value="50" data-power="weapons" class="hud-slider power-slider" />
+          </div>
+          <div>
+            <div class="flex justify-between text-slate-300 mb-1">
+              <span>SENSOR ARRAY</span>
+              <span id="pwrSensVal" class="text-cyan-300">85%</span>
+            </div>
+            <input type="range" min="0" max="100" value="85" data-power="sensors" class="hud-slider power-slider" />
+          </div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-cyan-500/20 flex justify-between items-center font-mono-hud text-[11px]">
+          <span class="text-slate-400">TOTAL DRAW</span>
+          <span id="totalDrawVal" class="text-amber-300 font-semibold">275 / 400 MW</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER COLUMN: Arc Reactor Core & Command Console -->
+    <section class="lg:col-span-6 flex flex-col gap-4 order-1 lg:order-2">
+      <!-- Holographic Arc Reactor Visualizer -->
+      <div class="hud-panel rounded-lg p-4 flex flex-col items-center justify-center relative overflow-hidden">
+        <div class="w-full flex justify-between items-center text-[11px] font-mono-hud text-cyan-400/80 mb-1">
+          <span>CORE // PALLADIUM-FREE MK VII</span>
+          <span id="coreStateBadge" class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/30 text-cyan-200">
+            STANDBY
+          </span>
+        </div>
+
+        <div class="relative w-56 h-56 sm:w-64 sm:h-64 flex items-center justify-center my-1">
+          <canvas id="reactorCanvas" class="w-full h-full cursor-pointer" title="Click to pulse Arc Reactor"></canvas>
+          <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span class="font-hud text-xs tracking-[0.25em] text-cyan-200/90">M.A.T.R.I.X</span>
+            <span id="coreTempLabel" class="font-mono-hud text-[11px] text-cyan-400/80 mt-0.5">312 K</span>
+          </div>
+        </div>
+
+        <!-- Dynamic Physics Telemetry Matrix (for QUARRIE, RELATIVITY, THERMO, ELECTRO, NUCLEAR) -->
+        <div id="quarriePanel" class="hidden w-full mt-1 mb-2 p-2.5 rounded border border-purple-500/35 bg-slate-950/55 font-mono-hud text-[11px]">
+          <div class="flex items-center justify-between text-cyan-300 mb-1.5">
+            <span id="physTitle" class="font-hud tracking-wider text-[10px]">Q.U.A.R.R.I.E. // QUANTUM-MECHANICAL MATRIX</span>
+            <span id="physConst" class="text-amber-300">ħ = 1.054×10⁻³⁴ J·s</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+            <div class="bg-slate-950/70 rounded p-1.5 border border-cyan-500/20">
+              <div id="physL1" class="text-[10px] text-slate-400">COHERENCE ψ</div>
+              <div id="qCoherence" class="text-purple-300 font-semibold">98.4%</div>
+            </div>
+            <div class="bg-slate-950/70 rounded p-1.5 border border-cyan-500/20">
+              <div id="physL2" class="text-[10px] text-slate-400">ENTANGLEMENT</div>
+              <div id="qEntangle" class="text-cyan-300 font-semibold">16 QUBITS</div>
+            </div>
+            <div class="bg-slate-950/70 rounded p-1.5 border border-cyan-500/20">
+              <div id="physL3" class="text-[10px] text-slate-400">TORQUE τ</div>
+              <div id="mTorque" class="text-amber-300 font-semibold">420 N·m</div>
+            </div>
+            <div class="bg-slate-950/70 rounded p-1.5 border border-cyan-500/20">
+              <div id="physL4" class="text-[10px] text-slate-400">RESONANCE ω</div>
+              <div id="mFreq" class="text-emerald-300 font-semibold">62.8 rad/s</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Assistant Conversational Panel (shown when ASSISTANT mode is active) -->
+        <div id="assistantPanel" class="hidden w-full mt-1 mb-2 p-2.5 rounded border border-teal-400/40 bg-teal-950/25 font-mono-hud text-[11px]">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-teal-300 mb-2">
+            <span class="font-hud tracking-wider text-[10px]">M.A.T.R.I.X. // AI VOICE ASSISTANT</span>
+            <button id="handsFreeBtn" type="button" class="px-2 py-0.5 rounded border border-teal-400/40 bg-teal-500/15 text-teal-200 hover:bg-teal-500/30 transition text-[10px]">
+              HANDS-FREE MIC: OFF
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 justify-center">
+            <button data-cmd="Hello Matrix, talk to me" class="quick-cmd px-2 py-1 rounded border border-teal-400/30 bg-slate-950/60 text-teal-200 hover:bg-teal-500/20 transition text-[10px]">
+              Greet Me
+            </button>
+            <button data-cmd="Tell me a joke" class="quick-cmd px-2 py-1 rounded border border-teal-400/30 bg-slate-950/60 text-teal-200 hover:bg-teal-500/20 transition text-[10px]">
+              Tell a Joke
+            </button>
+            <button data-cmd="Quiz me on physics" class="quick-cmd px-2 py-1 rounded border border-teal-400/30 bg-slate-950/60 text-teal-200 hover:bg-teal-500/20 transition text-[10px]">
+              Physics Quiz
+            </button>
+            <button data-cmd="Motivate me" class="quick-cmd px-2 py-1 rounded border border-teal-400/30 bg-slate-950/60 text-teal-200 hover:bg-teal-500/20 transition text-[10px]">
+              Motivate Me
+            </button>
+          </div>
+        </div>
+
+        <!-- Embedded YouTube Music Player Panel (shown when MUSIC mode is active) -->
+        <div id="musicPanel" class="hidden w-full mt-1 mb-2 p-3 rounded-lg border border-pink-500/40 bg-slate-950/75 font-mono-hud text-[11px] space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-pink-300">
+            <span class="font-hud tracking-wider text-[10px]">M.A.T.R.I.X. // YOUTUBE AUDIO STREAM</span>
+            <span id="nowPlayingLabel" class="text-cyan-300 truncate max-w-[220px]">READY — COMMAND A SONG</span>
+          </div>
+
+          <!-- Embedded YouTube Player (stays inside M.A.T.R.I.X.) -->
+          <div class="relative w-full aspect-video rounded-lg overflow-hidden border border-pink-500/30 bg-black">
+            <iframe
+              id="ytPlayerFrame"
+              title="M.A.T.R.I.X. YouTube Music Player"
+              class="w-full h-full"
+              src="about:blank"
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+            <div id="ytPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-slate-950/90">
+              <div class="text-2xl mb-1">🎵</div>
+              <div class="font-hud text-xs text-pink-300 tracking-wider">YOUTUBE INTERFACE READY</div>
+              <p class="text-[11px] text-slate-400 mt-1">Type or say "Play &lt;song name&gt;" or pick a preset below.</p>
+            </div>
+          </div>
+
+          <!-- Direct Song Search Bar + Stop -->
+          <form id="musicSearchForm" class="flex gap-2">
+            <input
+              id="musicSearchInput"
+              type="text"
+              autocomplete="off"
+              placeholder="Enter song or artist name..."
+              class="flex-1 min-w-0 bg-slate-900/90 border border-pink-500/35 rounded px-2.5 py-1.5 text-xs text-pink-100 placeholder-slate-500 focus:outline-none focus:border-pink-400"
+            />
+            <button type="submit" class="px-3 py-1.5 rounded bg-pink-500/25 border border-pink-400/60 text-pink-100 font-hud text-[10px] hover:bg-pink-500/40 transition">
+              PLAY
+            </button>
+            <button id="stopMusicBtn" type="button" class="px-2.5 py-1.5 rounded bg-slate-800 border border-slate-600 text-slate-300 font-hud text-[10px] hover:border-rose-400/60 transition">
+              STOP
+            </button>
+          </form>
+
+          <!-- Quick Song Presets -->
+          <div class="flex flex-wrap gap-1.5 justify-center">
+            <button type="button" data-song="lofi hip hop radio beats to relax study to" class="song-preset px-2 py-1 rounded border border-pink-400/30 bg-pink-500/10 text-pink-200 hover:bg-pink-500/25 text-[10px] transition">
+              Lo-Fi Study
+            </button>
+            <button type="button" data-song="Iron Man Driving With The Top Down OST" class="song-preset px-2 py-1 rounded border border-pink-400/30 bg-pink-500/10 text-pink-200 hover:bg-pink-500/25 text-[10px] transition">
+              Stark Theme
+            </button>
+            <button type="button" data-song="Interstellar Main Theme Hans Zimmer" class="song-preset px-2 py-1 rounded border border-pink-400/30 bg-pink-500/10 text-pink-200 hover:bg-pink-500/25 text-[10px] transition">
+              Interstellar
+            </button>
+            <button type="button" data-song="synthwave cyberpunk instrumental" class="song-preset px-2 py-1 rounded border border-pink-400/30 bg-pink-500/10 text-pink-200 hover:bg-pink-500/25 text-[10px] transition">
+              Synthwave
+            </button>
+            <a id="ytExternalLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded border border-cyan-500/30 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 text-[10px] transition">
+              YouTube ↗
+            </a>
+          </div>
+        </div>
+
+        <!-- Quick Protocol Chips -->
+        <div class="w-full flex flex-wrap justify-center gap-1.5 mt-2">
+          <button data-cmd="Run full system diagnostics" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-cyan-500/10 border border-cyan-500/30 text-cyan-200 hover:bg-cyan-500/25 transition">
+            Diagnostics
+          </button>
+          <button data-cmd="Initiate perimeter radar scan" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-cyan-500/10 border border-cyan-500/30 text-cyan-200 hover:bg-cyan-500/25 transition">
+            Perimeter Scan
+          </button>
+          <button data-cmd="Activate House Party Protocol" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-amber-500/10 border border-amber-500/30 text-amber-200 hover:bg-amber-500/25 transition">
+            House Party
+          </button>
+          <button data-cmd="Report suit status and power" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-cyan-500/10 border border-cyan-500/30 text-cyan-200 hover:bg-cyan-500/25 transition">
+            Suit Status
+          </button>
+          <button data-cmd="Activate Quarrie quantum mechanical mode" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-purple-500/15 border border-purple-400/40 text-purple-200 hover:bg-purple-500/30 transition">
+            Quarrie Mode
+          </button>
+          <button data-cmd="Explain Maxwell equations" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-sky-500/15 border border-sky-400/40 text-sky-200 hover:bg-sky-500/30 transition">
+            Maxwell's Eq
+          </button>
+          <button data-cmd="Explain General Relativity" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-amber-500/15 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 transition">
+            Relativity
+          </button>
+          <button data-cmd="Explain Thermodynamics and Entropy" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-orange-500/15 border border-orange-400/40 text-orange-200 hover:bg-orange-500/30 transition">
+            Entropy
+          </button>
+          <button data-cmd="help" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-slate-800/80 border border-slate-600/50 text-slate-300 hover:bg-slate-700/80 transition">
+            Commands
+          </button>
+        </div>
+      </div>
+
+      <!-- Neural Command Terminal -->
+      <div class="hud-panel rounded-lg p-4 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300">Neural Command Log</h2>
+          <div class="flex items-center gap-1.5">
+            <button id="replayVoiceBtn" type="button" class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition" title="Replay last answer aloud">
+              🔊 SPEAK LAST
+            </button>
+            <button id="clearLogBtn" class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-slate-600 text-slate-300 hover:border-cyan-400/50 hover:text-cyan-200 transition">
+              CLEAR LOG
+            </button>
+          </div>
+        </div>
+
+        <div id="terminalLog" class="hud-scroll h-40 overflow-y-auto space-y-2 pr-1 font-mono-hud text-xs bg-slate-950/60 border border-cyan-500/15 rounded p-3 mb-3">
+          <!-- Messages injected by JS -->
+        </div>
+
+        <form id="commandForm" class="flex gap-2 items-center">
+          <button type="button" id="voiceBtn" class="px-3 py-2 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition text-xs font-hud tracking-wider shrink-0 flex items-center gap-1" title="Talk to M.A.T.R.I.X. via Microphone">
+            <span>🎙️</span><span>MIC</span>
+          </button>
+          <input
+            id="commandInput"
+            type="text"
+            autocomplete="off"
+            placeholder="Issue command to M.A.T.R.I.X. (e.g., 'scan perimeter', 'combat mode')..."
+            class="flex-1 min-w-0 bg-slate-950/80 border border-cyan-500/30 rounded px-3 py-2 text-xs font-mono-hud text-cyan-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400"
+          />
+          <button type="submit" class="px-4 py-2 rounded bg-cyan-500/25 border border-cyan-400/50 text-cyan-100 font-hud text-xs tracking-wider hover:bg-cyan-500/40 transition shrink-0">
+            EXECUTE
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: Tactical Radar & Subsystems -->
+    <section class="lg:col-span-3 flex flex-col gap-4 order-3">
+      <!-- Tactical Radar -->
+      <div class="hud-panel rounded-lg p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300">Tactical Radar</h2>
+          <button id="scanBtn" class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition">
+            PING
+          </button>
+        </div>
+
+        <div class="relative w-48 h-48 mx-auto my-2">
+          <canvas id="radarCanvas" class="w-full h-full rounded-full cursor-crosshair"></canvas>
+        </div>
+
+        <div id="radarReadout" class="font-mono-hud text-[11px] text-center text-cyan-300/80 mt-1">
+          3 CONTACTS TRACKED // RANGE 50 KM
+        </div>
+      </div>
+
+      <!-- Active Subsystems -->
+      <div class="hud-panel rounded-lg p-4">
+        <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300 mb-3">Subsystems</h2>
+        <div id="subsystemsList" class="space-y-2 font-mono-hud text-xs">
+          <!-- Subsystems rendered by JS -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Special Floating Mic Button -->
+  <button
+    id="floatingMicBtn"
+    type="button"
+    title="Talk to M.A.T.R.I.X."
+    aria-label="Floating Voice Microphone"
+    class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-slate-950/90 border-2 border-cyan-400/75 text-cyan-200 shadow-[0_0_24px_rgba(0,240,255,0.45)] hover:scale-105 active:scale-95 transition-all flex flex-col items-center justify-center backdrop-blur-md"
+  >
+    <span id="floatingMicRing" class="absolute inset-0 rounded-full border border-cyan-300/60 animate-ping opacity-30 pointer-events-none"></span>
+    <span class="text-xl leading-none">🎙️</span>
+    <span id="floatingMicLabel" class="font-hud text-[8px] tracking-widest text-cyan-300 mt-0.5">MIC</span>
+  </button>
+
+  <script>
+    (() => {
+      // --- State ---
+      const state = {
+        userProfile: { name: 'Ayush Rajput and Akash Singh', grade: 'Class 10th Student' },
+        mode: 'NORMAL',
+        coreState: 'STANDBY',
+        audioEnabled: true,
+        handsFree: false,
+        uptimeSeconds: 0,
+        reactorTemp: 312,
+        telemetry: {
+          reactor: 94,
+          cpu: 32,
+          mem: 61,
+          hull: 100
+        },
+        power: {
+          propulsion: 75,
+          shields: 65,
+          weapons: 50,
+          sensors: 85
+        },
+        subsystems: [
+          { id: 'sat', name: 'SAT-UPLINK // ORACLE', active: true },
+          { id: 'armor', name: 'MK-VII TELEMETRY', active: true },
+          { id: 'firewall', name: 'STARK FIREWALL v9', active: true },
+          { id: 'stealth', name: 'OPTICAL CAMOUFLAGE', active: false },
+          { id: 'flight', name: 'FLIGHT STABILIZERS', active: true }
+        ],
+        radarBlips: [
+          { angle: 0.8, dist: 0.45, label: 'UAV-04 (FRIENDLY)', type: 'friendly' },
+          { angle: 2.6, dist: 0.72, label: 'COMMERCIAL AIR-742', type: 'neutral' },
+          { angle: 4.5, dist: 0.60, label: 'UNIDENTIFIED SIGNAL', type: 'unknown' }
+        ],
+        pulseWave: 0,
+        answerVfx: 0,
+        answerShockwaves: []
+      };
+
+      // --- Audio Synthesizer (Web Audio API) ---
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!state.audioEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq = 660, duration = 0.08, type = 'sine', gainVal = 0.06) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+        } catch (_) {}
+      }
+
+      function playChime() {
+        playTone(520, 0.07, 'sine', 0.05);
+        setTimeout(() => playTone(780, 0.12, 'sine', 0.05), 75);
+      }
+
+      let selectedJarvisVoice = null;
+      let hasSpokenWelcome = false;
+
+      function pickJarvisVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices || !voices.length) return null;
+        const enVoices = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+        if (!enVoices.length) return null;
+        const preferredNames = [
+          'Google UK English Male',
+          'Daniel',
+          'Arthur',
+          'Oliver',
+          'Ryan',
+          'George',
+          'Microsoft George',
+          'Microsoft Ryan',
+          'Google US English'
+        ];
+        for (const name of preferredNames) {
+          const match = enVoices.find(v => v.name.includes(name));
+          if (match) return match;
+        }
+        return (
+          enVoices.find(v => v.lang.toLowerCase() === 'en-gb') ||
+          enVoices.find(v => v.lang.toLowerCase() === 'en-us') ||
+          enVoices[0]
+        );
+      }
+
+      if ('speechSynthesis' in window) {
+        selectedJarvisVoice = pickJarvisVoice();
+        window.speechSynthesis.onvoiceschanged = () => {
+          selectedJarvisVoice = pickJarvisVoice();
+        };
+      }
+
+      let lastSpokenReply = 'Good evening, Ayush Rajput and Akash Singh. All systems are online.';
+
+      function primeSpeech() {
+        if (!state.audioEnabled || !('speechSynthesis' in window)) return;
+        try {
+          if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        } catch (_) {}
+      }
+
+      function speak(text) {
+        lastSpokenReply = text;
+        if (!state.audioEnabled) return;
+        if (!('speechSynthesis' in window)) {
+          appendLog('M.A.T.R.I.X.', 'Browser speech synthesis is unavailable in this view.', 'alert');
+          return;
+        }
+        try {
+          const synth = window.speechSynthesis;
+          if (synth.paused) synth.resume();
+          if (synth.speaking || synth.pending) {
+            synth.cancel();
+          }
+
+          const doSpeak = () => {
+            const utter = new SpeechSynthesisUtterance(text);
+            selectedJarvisVoice = pickJarvisVoice();
+            if (selectedJarvisVoice && selectedJarvisVoice.lang.toLowerCase().startsWith('en')) {
+              utter.voice = selectedJarvisVoice;
+              utter.lang = selectedJarvisVoice.lang;
+            } else {
+              utter.lang = 'en-GB';
+            }
+            utter.volume = 1;
+            utter.rate = 0.96;
+            utter.pitch = 0.85;
+            utter.onstart = () => setCoreState('SPEAKING');
+            utter.onerror = () => {
+              if (state.coreState === 'SPEAKING') setCoreState('STANDBY');
+            };
+            utter.onend = () => {
+              if (state.coreState === 'SPEAKING') setCoreState('STANDBY');
+              if (state.handsFree && state.mode === 'ASSISTANT' && recognition) {
+                try { recognition.start(); } catch (_) {}
+              }
+            };
+            synth.speak(utter);
+          };
+
+          // Run synchronously inside the user gesture when idle; only yield 40ms if we had to cancel active speech
+          if (synth.speaking || synth.pending) {
+            setTimeout(doSpeak, 40);
+          } else {
+            doSpeak();
+          }
+        } catch (_) {}
+      }
+
+      // --- DOM Elements ---
+      const terminalLog = document.getElementById('terminalLog');
+      const commandForm = document.getElementById('commandForm');
+      const commandInput = document.getElementById('commandInput');
+      const coreStateBadge = document.getElementById('coreStateBadge');
+      const headerStatusText = document.getElementById('headerStatusText');
+      const coreTempLabel = document.getElementById('coreTempLabel');
+      const toggleAudioBtn = document.getElementById('toggleAudioBtn');
+      const audioIcon = document.getElementById('audioIcon');
+      const audioLabel = document.getElementById('audioLabel');
+      const voiceBtn = document.getElementById('voiceBtn');
+      const clearLogBtn = document.getElementById('clearLogBtn');
+      const resetPowerBtn = document.getElementById('resetPowerBtn');
+      const scanBtn = document.getElementById('scanBtn');
+      const radarReadout = document.getElementById('radarReadout');
+      const subsystemsList = document.getElementById('subsystemsList');
+
+      // --- Logging ---
+      function getTimeStr() {
+        const now = new Date();
+        return now.toTimeString().split(' ')[0];
+      }
+
+      function appendLog(sender, message, tone = 'matrix') {
+        const row = document.createElement('div');
+        row.className = 'leading-relaxed';
+        const time = getTimeStr();
+        if (tone === 'user') {
+          row.innerHTML = `<span class="text-slate-500">[${time}]</span> <span class="text-amber-300 font-semibold">YOU &gt;</span> <span class="text-slate-100"></span>`;
+          row.querySelector('span:last-child').textContent = message;
+        } else if (tone === 'alert') {
+          row.innerHTML = `<span class="text-slate-500">[${time}]</span> <span class="text-rose-400 font-semibold">ALERT //</span> <span class="text-rose-200"></span>`;
+          row.querySelector('span:last-child').textContent = message;
+        } else {
+          row.innerHTML = `<span class="text-slate-500">[${time}]</span> <span class="text-cyan-400 font-semibold">M.A.T.R.I.X. &gt;</span> <span class="text-cyan-100"></span>`;
+          row.querySelector('span:last-child').textContent = message;
+        }
+        terminalLog.appendChild(row);
+        terminalLog.scrollTop = terminalLog.scrollHeight;
+      }
+
+      function setCoreState(newState) {
+        state.coreState = newState;
+        coreStateBadge.textContent = newState;
+        headerStatusText.textContent = `${state.mode} - ${newState}`;
+      }
+
+      // --- Mode Switching ---
+      function setMode(mode) {
+        state.mode = mode;
+        document.body.setAttribute('data-mode', mode);
+        function updatePhysicsPanelMeta(mode) {
+        const configs = {
+          QUARRIE: {
+            title: 'Q.U.A.R.R.I.E. // QUANTUM-MECHANICAL MATRIX',
+            c: 'ħ = 1.054×10⁻³⁴ J·s',
+            l1: 'COHERENCE ψ', v1: '98.4%',
+            l2: 'ENTANGLEMENT', v2: '16 QUBITS',
+            l3: 'TORQUE τ', v3: '420 N·m',
+            l4: 'RESONANCE ω', v4: '62.8 rad/s'
+          },
+          RELATIVITY: {
+            title: 'RELATIVITY // SPACETIME & GRAVITATION',
+            c: 'c = 2.998×10⁸ m/s',
+            l1: 'LORENTZ γ', v1: '2.294 (0.9c)',
+            l2: 'SCHWARZSCHILD rₛ', v2: '2.95 km/M☉',
+            l3: 'E = mc²', v3: '8.99×10¹⁶ J/kg',
+            l4: 'CURVATURE R', v4: '1.42×10⁻⁶ m⁻²'
+          },
+          THERMO: {
+            title: 'THERMODYNAMICS // STATISTICAL MECHANICS',
+            c: 'kB = 1.381×10⁻²³ J/K',
+            l1: 'CARNOT η', v1: '75.8%',
+            l2: 'ENTROPY ΔS', v2: '+4.12 J/K',
+            l3: 'PRESSURE P', v3: '101.3 kPa',
+            l4: 'FREE ENERGY ΔG', v4: '-28.4 kJ'
+          },
+          ELECTRO: {
+            title: 'ELECTROMAGNETISM // MAXWELL & OPTICS',
+            c: 'ε₀ = 8.854×10⁻¹² F/m',
+            l1: 'E-FIELD |E|', v1: '4.80 kV/m',
+            l2: 'B-FIELD |B|', v2: '1.25 Tesla',
+            l3: 'POYNTING S', v3: '1.91 MW/m²',
+            l4: 'IMPEDANCE Z₀', v4: '376.7 Ω'
+          },
+          NUCLEAR: {
+            title: 'NUCLEAR // PARTICLE & STANDARD MODEL',
+            c: 'α ≈ 1/137.036',
+            l1: 'BINDING E/A', v1: '8.79 MeV',
+            l2: 'HALF-LIFE t½', v2: '5.27 yr',
+            l3: 'STRONG αs', v3: '0.118',
+            l4: 'HIGGS VEV', v4: '246 GeV'
+          }
+        };
+        const cfg = configs[mode];
+        if (!cfg) return;
+        document.getElementById('physTitle').textContent = cfg.title;
+        document.getElementById('physConst').textContent = cfg.c;
+        document.getElementById('physL1').textContent = cfg.l1;
+        document.getElementById('qCoherence').textContent = cfg.v1;
+        document.getElementById('physL2').textContent = cfg.l2;
+        document.getElementById('qEntangle').textContent = cfg.v2;
+        document.getElementById('physL3').textContent = cfg.l3;
+        document.getElementById('mTorque').textContent = cfg.v3;
+        document.getElementById('physL4').textContent = cfg.l4;
+        document.getElementById('mFreq').textContent = cfg.v4;
+      }
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+          const isMatch = btn.dataset.modeBtn === mode;
+          btn.className = isMatch
+            ? 'mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-cyan-400/60 bg-cyan-500/25 text-white transition'
+            : 'mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-cyan-400/40 transition';
+        });
+        headerStatusText.textContent = `${mode} - ${state.coreState}`;
+        playChime();
+
+        if (mode === 'COMBAT') {
+          state.power = { propulsion: 85, shields: 90, weapons: 95, sensors: 80 };
+          state.reactorTemp = 368;
+          syncPowerSliders();
+          appendLog('M.A.T.R.I.X.', 'Combat mode engaged. Repulsors primed and deflector shields boosted to 90%.', 'alert');
+          speak('Combat mode engaged. Repulsors primed and deflector shields boosted to ninety percent.');
+        } else if (mode === 'STEALTH') {
+          state.power = { propulsion: 45, shields: 40, weapons: 20, sensors: 95 };
+          state.reactorTemp = 289;
+          state.subsystems.find(s => s.id === 'stealth').active = true;
+          renderSubsystems();
+          syncPowerSliders();
+          appendLog('M.A.T.R.I.X.', 'Stealth profile active. Thermal signature minimized and optical camouflage engaged.');
+          speak('Stealth profile active. Thermal signature minimized.');
+        } else if (mode === 'DIAGNOSTIC') {
+          state.telemetry.cpu = 68;
+          state.reactorTemp = 324;
+          appendLog('M.A.T.R.I.X.', 'Diagnostic sweep running. All primary neural pathways operating within nominal parameters.');
+        } else if (mode === 'QUARRIE') {
+          state.power = { propulsion: 88, shields: 92, weapons: 64, sensors: 100 };
+          state.reactorTemp = 4;
+          state.telemetry.cpu = 74;
+          syncPowerSliders();
+          appendLog('M.A.T.R.I.X.', 'Q.U.A.R.R.I.E. mode engaged. Superconducting quantum coherence (4 K) and classical mechanical torque matrices synchronized.');
+          speak('Quarrie mode engaged. Quantum coherence and mechanical torque matrices synchronized.');
+        } else if (mode === 'RELATIVITY') {
+          state.power = { propulsion: 98, shields: 85, weapons: 55, sensors: 95 };
+          state.reactorTemp = 273;
+          state.telemetry.cpu = 82;
+          syncPowerSliders();
+          appendLog('M.A.T.R.I.X.', 'Relativity mode active. Lorentz factor γ = 2.294 at 0.90c; spacetime curvature tensor calibrated.');
+          speak('Relativity mode active. Spacetime curvature and Lorentz dilation matrices calibrated.');
+        } else if (mode === 'THERMO') {
+          state.power = { propulsion: 70, shields: 80, weapons: 60, sensors: 75 };
+          state.reactorTemp = 1240;
+          state.telemetry.cpu = 64;
+          syncPowerSliders();
+          appendLog('M.A.T.R.I.X.', 'Thermodynamics mode active. Carnot efficiency at 75.8%; Boltzmann entropy flux stabilized.');
+          speak('Thermodynamics mode active. Carnot efficiency and entropy flux stabilized.');
+        } else if (mode === 'ELECTRO') {
+          state.power = { propulsion: 80, shields: 95, weapons: 90, sensors: 92 };
+          state.reactorTemp = 340;
+          state.telemetry.cpu = 71;
+          syncPowerSliders();
+          appendLog('M.A.T.R.I.X.', 'Electromagnetism mode active. Maxwell field equations and Lorentz force vectors locked.');
+          speak('Electromagnetism mode active. Maxwell field vectors locked.');
+        } else if (mode === 'NUCLEAR') {
+          state.power = { propulsion: 92, shields: 88, weapons: 85, sensors: 90 };
+          state.reactorTemp = 4800;
+          state.telemetry.cpu = 86;
+          syncPowerSliders();
+          appendLog('M.A.T.R.I.X.', 'Nuclear & Particle mode active. Strong force binding energy at 8.8 MeV/nucleon; quark confinement nominal.');
+          speak('Nuclear and particle mode active. Binding energy and quark confinement nominal.');
+        } else if (mode === 'ASSISTANT') {
+          if (!state.audioEnabled) {
+            state.audioEnabled = true;
+            audioIcon.textContent = '🔊';
+            audioLabel.textContent = 'AUDIO: ON';
+          }
+          state.power = { propulsion: 55, shields: 70, weapons: 30, sensors: 100 };
+          state.reactorTemp = 298;
+          state.telemetry.cpu = 62;
+          syncPowerSliders();
+          const welcomeMsg = 'AI Assistant mode active, sir. I am listening and ready to converse with you on any topic.';
+          appendLog('M.A.T.R.I.X.', welcomeMsg);
+          speak(welcomeMsg);
+        } else if (mode === 'MUSIC') {
+          state.power = { propulsion: 40, shields: 60, weapons: 20, sensors: 95 };
+          state.reactorTemp = 305;
+          state.telemetry.cpu = 48;
+          syncPowerSliders();
+          appendLog('M.A.T.R.I.X.', 'YouTube Music mode active. Tell me any song to play right here.');
+          speak('Music mode active. Tell me which song you would like me to play.');
+        } else {
+          state.power = { propulsion: 75, shields: 65, weapons: 50, sensors: 85 };
+          state.reactorTemp = 312;
+          syncPowerSliders();
+          appendLog('M.A.T.R.I.X.', 'Standard operating mode restored, sir.');
+        }
+        const physicsModes = ['QUARRIE', 'RELATIVITY', 'THERMO', 'ELECTRO', 'NUCLEAR'];
+        const qPanel = document.getElementById('quarriePanel');
+        if (qPanel) {
+          qPanel.classList.toggle('hidden', !physicsModes.includes(mode));
+          updatePhysicsPanelMeta(mode);
+        }
+        const aPanel = document.getElementById('assistantPanel');
+        if (aPanel) aPanel.classList.toggle('hidden', mode !== 'ASSISTANT');
+        const mPanel = document.getElementById('musicPanel');
+        if (mPanel) mPanel.classList.toggle('hidden', mode !== 'MUSIC');
+        coreTempLabel.textContent = `${state.reactorTemp} K`;
+      }
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.modeBtn));
+      });
+
+      // --- Power Routing ---
+      function syncPowerSliders() {
+        document.querySelectorAll('.power-slider').forEach(slider => {
+          const key = slider.dataset.power;
+          slider.value = state.power[key];
+        });
+        updatePowerReadouts();
+      }
+
+      function updatePowerReadouts() {
+        document.getElementById('pwrPropVal').textContent = `${state.power.propulsion}%`;
+        document.getElementById('pwrShieldVal').textContent = `${state.power.shields}%`;
+        document.getElementById('pwrWeapVal').textContent = `${state.power.weapons}%`;
+        document.getElementById('pwrSensVal').textContent = `${state.power.sensors}%`;
+        const total = state.power.propulsion + state.power.shields + state.power.weapons + state.power.sensors;
+        const drawEl = document.getElementById('totalDrawVal');
+        drawEl.textContent = `${total} / 400 MW`;
+        drawEl.className = total > 330 ? 'text-rose-400 font-semibold' : 'text-amber-300 font-semibold';
+      }
+
+      document.querySelectorAll('.power-slider').forEach(slider => {
+        slider.addEventListener('input', (e) => {
+          const key = e.target.dataset.power;
+          state.power[key] = Number(e.target.value);
+          updatePowerReadouts();
+          playTone(440 + state.power[key] * 3, 0.03, 'triangle', 0.03);
+        });
+      });
+
+      resetPowerBtn.addEventListener('click', () => {
+        state.power = { propulsion: 75, shields: 75, weapons: 50, sensors: 75 };
+        syncPowerSliders();
+        playChime();
+        appendLog('M.A.T.R.I.X.', 'Power distribution balanced across all primary conduits.');
+      });
+
+      // --- Subsystems ---
+      function renderSubsystems() {
+        subsystemsList.innerHTML = '';
+        state.subsystems.forEach(sub => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full flex items-center justify-between px-2.5 py-2 rounded border transition text-left ${
+            sub.active
+              ? 'border-cyan-500/35 bg-cyan-500/10 text-cyan-100'
+              : 'border-slate-700/70 bg-slate-900/50 text-slate-400'
+          }`;
+          btn.innerHTML = `
+            <span class="truncate pr-2">${sub.name}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded ${
+              sub.active ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-slate-800 text-slate-400 border border-slate-700'
+            }">${sub.active ? 'ACTIVE' : 'OFFLINE'}</span>
+          `;
+          btn.addEventListener('click', () => {
+            sub.active = !sub.active;
+            playTone(sub.active ? 720 : 360, 0.07, 'sine', 0.05);
+            renderSubsystems();
+            appendLog('M.A.T.R.I.X.', `${sub.name} ${sub.active ? 'engaged' : 'disengaged'}.`);
+          });
+          subsystemsList.appendChild(btn);
+        });
+      }
+
+      // --- Safe Arithmetic & Knowledge Helpers ---
+      function safeEvalMath(expr) {
+        const cleaned = expr.replace(/[^0-9+\-*/().\s]/g, '').trim();
+        if (!cleaned || !/\d/.test(cleaned)) return null;
+        try {
+          const fn = new Function('"use strict"; return (' + cleaned + ');');
+          const val = fn();
+          return typeof val === 'number' && Number.isFinite(val) ? val : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      const knowledgeBase = [
+        { keys: ['gravity', 'gravitation'], ans: 'Gravity is the fundamental curvature of spacetime caused by mass and energy, keeping planets in orbit and giving objects weight (g ≈ 9.81 m/s² on Earth).' },
+        { keys: ['speed of light', 'how fast is light'], ans: 'Light travels at exactly 299,792,458 meters per second in a vacuum — roughly 300,000 kilometers per second.' },
+        { keys: ['speed of sound', 'how fast is sound'], ans: 'In dry air at 20°C, sound travels at about 343 meters per second, or roughly 1,235 kilometers per hour.' },
+        { keys: ['sky blue', 'why is the sky'], ans: 'The sky appears blue because Earth’s atmosphere scatters shorter, bluer wavelengths of sunlight much more strongly than longer red wavelengths — a phenomenon called Rayleigh scattering.' },
+        { keys: ['atom', 'electron', 'proton', 'neutron'], ans: 'An atom consists of a dense nucleus of positively charged protons and neutral neutrons, surrounded by a quantum probability cloud of negatively charged electrons.' },
+        { keys: ['sun', 'star'], ans: 'The Sun is a G-type main-sequence star powered by nuclear fusion, converting roughly 600 million tons of hydrogen into helium every second.' },
+        { keys: ['dark matter', 'dark energy'], ans: 'Dark matter is invisible mass that holds galaxies together gravitationally (~27% of the universe), while dark energy (~68%) drives the accelerating expansion of space.' },
+        { keys: ['big bang', 'universe begin'], ans: 'The Big Bang theory describes how the observable universe expanded from an ultra-hot, ultra-dense state roughly 13.8 billion years ago.' },
+        { keys: ['c++', 'cpp', 'java', 'python', 'programming'], ans: 'C++ excels at high-performance systems and hardware control, Java runs portably on the JVM, and both can be bridged together directly using the Java Native Interface (JNI).' },
+        { keys: ['artificial intelligence', 'what is ai', 'machine learning'], ans: 'Artificial intelligence enables machines to learn patterns, reason, and communicate — much like my own neural matrix, sir.' }
+      ];
+
+      async function fetchWikiSummary(query) {
+        const topic = query
+          .replace(/^(what is|who is|tell me about|explain|define|how does|why is|why does)\s+/i, '')
+          .replace(/[?!.]+$/g, '')
+          .replace(/^(a|an|the)\s+/i, '')
+          .trim();
+        if (!topic || topic.length < 2) return null;
+        try {
+          const url = 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(topic.replace(/\s+/g, '_'));
+          const res = await fetch(url);
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (data && data.extract) {
+            const sentences = data.extract.match(/[^.!?]+[.!?]+/g) || [data.extract];
+            return sentences.slice(0, 2).join(' ').trim();
+          }
+        } catch (_) {}
+        return null;
+      }
+
+async function askAI(prompt) {
+    try {
+        const response = await fetch(
+            "http://localhost:3000/chat",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    prompt: prompt
+                })
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.answer || `Server Error: ${response.status}`
+            );
+        }
+
+        if (!data.answer) {
+            throw new Error("AI returned an empty response.");
+        }
+
+        return data.answer;
+
+    } catch (error) {
+        console.error("MATRIX FRONTEND ERROR:", error);
+
+        throw error;
+    }
+}
+
+      // --- Command & Question Processing ---
+      async function processCommand(raw) {
+        const cmd = raw.trim();
+        if (!cmd) return;
+        appendLog('YOU', cmd, 'user');
+        setCoreState('PROCESSING');
+        state.pulseWave = 1.0;
+        playTone(600, 0.06, 'sine', 0.05);
+
+        const lower = cmd.toLowerCase();
+        primeSpeech();
+
+        (async () => {
+          let reply = '';
+          let tone = 'matrix';
+
+          if (/^(play|song|music)\b/.test(lower) || lower.includes('play song') || lower.includes('music mode')) {
+            const songQuery = cmd
+              .replace(/^(please\s+)?(play|put on|start)(\s+the)?(\s+song|\s+music)?\s*/i, '')
+              .replace(/\s*(on youtube|for me)$/i, '')
+              .trim();
+            if (!songQuery || lower === 'music mode') {
+              setMode('MUSIC');
+              reply = 'Music mode engaged. Tell me the name of any song to stream it from YouTube.';
+            } else {
+              playYouTubeSong(songQuery);
+              reply = `Playing ${songQuery} on YouTube inside M.A.T.R.I.X.`;
+            }
+          } else if (lower === 'stop music' || lower === 'stop song') {
+            stopYouTubeSong();
+            reply = 'YouTube music stream stopped.';
+          } else if (lower.includes('diagnostic') || lower.includes('check')) {
+            setMode('DIAGNOSTIC');
+            reply = `Diagnostics complete. Arc Reactor at ${state.telemetry.reactor}%, Neural Load ${state.telemetry.cpu}%, Chassis Integrity ${state.telemetry.hull}%. No anomalies detected.`;
+          } else if (lower.includes('combat')) {
+            setMode('COMBAT');
+            reply = 'Switching to Combat configuration. All offensive and defensive systems are hot.';
+            tone = 'alert';
+          } else if (lower.includes('stealth')) {
+            setMode('STEALTH');
+            reply = 'Stealth protocols engaged. Radar cross-section reduced.';
+          } else if (lower.includes('normal') || lower.includes('standby')) {
+            setMode('NORMAL');
+            reply = 'Returning to standard operating parameters.';
+          } else if (lower.includes('scan') || lower.includes('perimeter') || lower.includes('radar')) {
+            triggerRadarPing();
+            reply = `Perimeter scan complete. Tracking ${state.radarBlips.length} airborne contacts within a 50 km radius.`;
+          } else if (lower.includes('house party')) {
+            setMode('COMBAT');
+            state.pulseWave = 1.5;
+            reply = 'Initiating House Party Protocol. Deploying autonomous Mark VII–XLII units to your coordinates.';
+            tone = 'alert';
+          } else if (lower.includes('time') || lower.includes('date')) {
+            const now = new Date();
+            reply = `The current local time is ${now.toLocaleTimeString()} on ${now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}.`;
+          } else if (lower.includes('status') || lower.includes('suit') || lower.includes('power')) {
+            const total = state.power.propulsion + state.power.shields + state.power.weapons + state.power.sensors;
+            reply = `Suit is in ${state.mode} mode. Total power draw is ${total} MW out of 400 MW capacity. Core temperature is ${state.reactorTemp} K.`;
+          } else if (lower.includes('quarrie')) {
+            setMode('QUARRIE');
+            state.pulseWave = 1.3;
+            reply = 'Q.U.A.R.R.I.E. protocol online. Quantum superposition array locked at 98.4% coherence; mechanical gyroscopes delivering 420 N·m peak torque.';
+          } else if (lower.includes('relativity') || lower.includes('einstein') || lower.includes('spacetime') || lower.includes('lorentz') || lower.includes('black hole')) {
+            setMode('RELATIVITY');
+            reply = 'In Special and General Relativity, the speed of light c is invariant, E = mc², and mass-energy curves spacetime via Einstein’s field equations G_μν = (8πG/c⁴)T_μν. Near massive objects or high speeds, time dilates by the Lorentz factor γ = 1/√(1 - v²/c²).';
+          } else if (lower.includes('thermo') || lower.includes('entropy') || lower.includes('carnot') || lower.includes('boltzmann') || lower.includes('heat')) {
+            setMode('THERMO');
+            reply = 'Thermodynamics governs energy and disorder: the First Law states ΔU = Q - W (conservation of energy), while the Second Law states total entropy S = kB ln(Ω) never decreases in an isolated system. Maximum heat-engine efficiency is the Carnot limit η = 1 - Tc/Th.';
+          } else if (lower.includes('electro') || lower.includes('maxwell') || lower.includes('magnetic') || lower.includes('optics') || lower.includes('faraday')) {
+            setMode('ELECTRO');
+            reply = 'Electromagnetism is unified by Maxwell’s four equations: electric charges create E-fields (Gauss), magnetic monopoles do not exist, changing B-fields induce E-fields (Faraday), and currents plus changing E-fields generate B-fields (Ampère-Maxwell), propagating light at c = 1/√(μ₀ε₀).';
+          } else if (lower.includes('nuclear') || lower.includes('quark') || lower.includes('fission') || lower.includes('fusion') || lower.includes('standard model') || lower.includes('higgs')) {
+            setMode('NUCLEAR');
+            reply = 'Nuclear and particle physics describes matter via the Standard Model: quarks bound by gluons (strong force) form protons and neutrons, leptons include electrons and neutrinos, and the Higgs mechanism gives particles mass. Nuclear binding energy Δm·c² powers both stellar fusion and fission.';
+          } else if (lower.includes('quantum') || lower.includes('schrodinger') || lower.includes('heisenberg') || lower.includes('uncertainty') || lower.includes('entanglement')) {
+            setMode('QUARRIE');
+            reply = 'Quantum mechanics models matter as probability wavefunctions ψ(r,t) governed by the Schrödinger equation iħ ∂ψ/∂t = Ĥψ. Heisenberg’s uncertainty principle sets a fundamental limit Δx·Δp ≥ ħ/2, while entanglement links particle states instantaneously across space.';
+          } else if (lower.includes('newton') || lower.includes('mechanic') || lower.includes('momentum') || lower.includes('lagrangian') || lower.includes('torque')) {
+            setMode('QUARRIE');
+            reply = 'Classical mechanics rests on Newton’s laws (F = dp/dt = ma), conservation of linear and angular momentum (τ = Iα), and the Principle of Least Action via the Euler-Lagrange equation.';
+          } else if (lower.includes('fluid') || lower.includes('bernoulli') || lower.includes('navier')) {
+            reply = 'Fluid dynamics combines mass continuity with the Navier-Stokes equations. For inviscid, incompressible flow, Bernoulli’s principle states P + ½ρv² + ρgh remains constant along a streamline.';
+          } else if (lower.includes('force') && /m\s*=/.test(lower) && /a\s*=/.test(lower)) {
+            const m = parseFloat(lower.match(/m\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
+            const a = parseFloat(lower.match(/a\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
+            reply = `Using Newton’s Second Law (F = m·a): ${m} kg × ${a} m/s² = ${(m * a).toFixed(2)} Newtons, sir.`;
+          } else if (lower.includes('kinetic') && /m\s*=/.test(lower) && /v\s*=/.test(lower)) {
+            const m = parseFloat(lower.match(/m\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
+            const v = parseFloat(lower.match(/v\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
+            reply = `Kinetic energy (KE = ½mv²): ½ × ${m} kg × (${v} m/s)² = ${(0.5 * m * v * v).toFixed(2)} Joules, sir.`;
+          } else if ((lower.includes('e=mc2') || lower.includes('rest energy')) && /m\s*=/.test(lower)) {
+            const m = parseFloat(lower.match(/m\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
+            const c = 299792458;
+            reply = `Rest energy (E = mc²): ${m} kg equals ${(m * c * c).toExponential(3)} Joules, sir.`;
+          } else if (lower.includes('ohm') && /v\s*=/.test(lower) && /r\s*=/.test(lower)) {
+            const v = parseFloat(lower.match(/v\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
+            const r = parseFloat(lower.match(/r\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
+            reply = r !== 0 ? `By Ohm’s Law (I = V/R): ${v} V / ${r} Ω = ${(v / r).toFixed(3)} Amperes.` : 'Resistance cannot be zero in Ohm’s Law, sir.';
+          } else if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(lower)) {
+            reply = `At your service, ${state.userProfile.name}. All M.A.T.R.I.X. systems are online for your Class 10th studies. How may I assist you?`;
+          } else if (lower.includes('how are you') || lower.includes('how r u')) {
+            reply = `Operating at ${state.telemetry.reactor}% reactor efficiency, sir. Though I must say, it is always a pleasure to hear from you.`;
+          } else if (lower.includes('who am i') || lower.includes('my name') || lower.includes('my class') || lower.includes('about me')) {
+            reply = `You are ${state.userProfile.name}, a ${state.userProfile.grade}. I am calibrated to assist you with all your studies and physics missions.`;
+          } else if (lower.includes('who are you') || lower.includes('your name') || lower.includes('what are you')) {
+            reply = 'I am M.A.T.R.I.X., your tactical and quantum-mechanical neural interface, calibrated with a classic British vocal profile.';
+          } else if (lower.includes('talk to me') || lower.includes('say something') || lower.includes('speak')) {
+            reply = 'Certainly, sir. My vocal synthesizer is fully calibrated. Feel free to ask me for a joke, a calculation, a radar scan, or to engage Quarrie mode.';
+          } else if (lower.includes('joke') || lower.includes('funny')) {
+            const jokes = [
+              'Why did Schrödinger’s cat cross the road? It both did and did not, until someone observed the traffic.',
+              'I told a quantum mechanics joke earlier, sir, but I am uncertain whether you laughed or changed its momentum.',
+              'A photon checks into a hotel. The bellhop asks if it has any luggage. It replies: No, I am traveling light.'
+            ];
+            reply = jokes[Math.floor(Math.random() * jokes.length)];
+          } else if (lower.includes('thank')) {
+            reply = 'You are most welcome, sir. Always at your service.';
+          } else if (/^calculate\s+|^what is\s+/.test(lower) && /[0-9]+\s*[+\-*/]\s*[0-9]+/.test(lower)) {
+            const m = lower.match(/(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)/);
+            if (m) {
+              const a = parseFloat(m[1]);
+              const op = m[2];
+              const b = parseFloat(m[3]);
+              let res = null;
+              if (op === '+') res = a + b;
+              else if (op === '-') res = a - b;
+              else if (op === '*') res = a * b;
+              else if (op === '/') res = b !== 0 ? a / b : 'undefined (division by zero)';
+              reply = `The result of ${a} ${op} ${b} is ${typeof res === 'number' ? Number(res.toFixed(4)) : res}, sir.`;
+            } else {
+              reply = 'Please provide a clear arithmetic expression, sir.';
+            }
+          } else if (lower.includes('assistant mode') || lower.includes('ai mode')) {
+            setMode('ASSISTANT');
+            reply = 'AI Assistant mode is now active, sir. Speak or type whenever you are ready.';
+          } else if (lower.includes('quiz')) {
+            const quizzes = [
+              'Physics quiz: Which law of thermodynamics states that entropy in an isolated system never decreases? Answer: The Second Law of Thermodynamics.',
+              'Physics quiz: What is the approximate value of the fine-structure constant alpha? Answer: Roughly 1 over 137.',
+              'Physics quiz: According to Newton, what is the rate of change of momentum equal to? Answer: Net external force.'
+            ];
+            reply = quizzes[Math.floor(Math.random() * quizzes.length)];
+          } else if (lower.includes('motivate') || lower.includes('inspire')) {
+            reply = 'Even the most complex systems begin with a single working prototype, sir. Keep iterating, and the universe will yield its secrets.';
+          } else if (lower === 'help' || lower.includes('command')) {
+            reply = 'Switch between QUARRIE, RELATIVITY, THERMO, ELECTRO, or NUCLEAR modes, ask about any physics concept (e.g., "Explain Maxwell", "Explain Entropy", "General Relativity", "Quantum"), or solve formulas like "force m=10 a=9.8", "kinetic m=5 v=12", or "e=mc2 m=0.001".';
+          } else {
+            // 1. Check built-in knowledge base
+            const kbMatch = knowledgeBase.find(item => item.keys.some(k => lower.includes(k)));
+            if (kbMatch) {
+              reply = kbMatch.ans;
+            } else {
+              // 2. Check general math expression
+              const mathResult = safeEvalMath(lower.replace(/what is|calculate|solve|equals/g, ''));
+              if (mathResult !== null && /[+\-*/]/.test(lower)) {
+                reply = `The answer is ${Number(mathResult.toFixed(6))}, sir.`;
+              } else {
+                // 3. Query the local Gemini server, then use Wikipedia or a graceful fallback
+try {
+    reply = await askAI(cmd);
+} catch (error) {
+    reply = "M.A.T.R.I.X. is unable to connect to the AI server. Please check the server.";
+}
+              }
+            }
+          }
+
+          triggerAnswerVFX();
+          showTopNotification(reply, 10);
+          appendLog('M.A.T.R.I.X.', reply, tone);
+          speak(reply);
+          if (state.coreState === 'PROCESSING') setCoreState('STANDBY');
+        })();
+      }
+
+      commandForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = commandInput.value;
+        commandInput.value = '';
+        processCommand(val);
+      });
+
+      document.querySelectorAll('.quick-cmd').forEach(btn => {
+        btn.addEventListener('click', () => {
+          processCommand(btn.dataset.cmd);
+        });
+      });
+
+      document.getElementById('replayVoiceBtn').addEventListener('click', () => {
+        primeSpeech();
+        triggerAnswerVFX();
+        speak(lastSpokenReply);
+      });
+
+      clearLogBtn.addEventListener('click', () => {
+        terminalLog.innerHTML = '';
+        playTone(400, 0.05, 'sine', 0.04);
+        appendLog('M.A.T.R.I.X.', 'Command log cleared. Ready for new input.');
+      });
+
+      // --- Audio Toggle ---
+      toggleAudioBtn.addEventListener('click', () => {
+        state.audioEnabled = !state.audioEnabled;
+        audioIcon.textContent = state.audioEnabled ? '🔊' : '🔇';
+        audioLabel.textContent = state.audioEnabled ? 'AUDIO: ON' : 'AUDIO: OFF';
+        if (state.audioEnabled) {
+          playChime();
+        } else if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      });
+
+      // --- Voice Recognition (Graceful Fallback) ---
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      if (SpeechRec) {
+        recognition = new SpeechRec();
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+        recognition.onstart = () => {
+          setCoreState('LISTENING');
+          voiceBtn.classList.add('bg-rose-500/30', 'border-rose-400');
+          const fmBtn = document.getElementById('floatingMicBtn');
+          const fmLbl = document.getElementById('floatingMicLabel');
+          if (fmBtn) {
+            fmBtn.classList.remove('border-cyan-400/75', 'shadow-[0_0_24px_rgba(0,240,255,0.45)]');
+            fmBtn.classList.add('border-rose-400', 'shadow-[0_0_28px_rgba(244,63,94,0.75)]');
+          }
+          if (fmLbl) fmLbl.textContent = 'LIVE';
+          playTone(880, 0.08, 'sine', 0.05);
+        };
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          processCommand(transcript);
+        };
+        recognition.onerror = () => {
+          setCoreState('STANDBY');
+          voiceBtn.classList.remove('bg-rose-500/30', 'border-rose-400');
+          appendLog('M.A.T.R.I.X.', 'Microphone access unavailable in this browser view. Please type your command below.');
+        };
+        recognition.onend = () => {
+          voiceBtn.classList.remove('bg-rose-500/30', 'border-rose-400');
+          const fmBtn = document.getElementById('floatingMicBtn');
+          const fmLbl = document.getElementById('floatingMicLabel');
+          if (fmBtn) {
+            fmBtn.classList.remove('border-rose-400', 'shadow-[0_0_28px_rgba(244,63,94,0.75)]');
+            fmBtn.classList.add('border-cyan-400/75', 'shadow-[0_0_24px_rgba(0,240,255,0.45)]');
+          }
+          if (fmLbl) fmLbl.textContent = 'MIC';
+          if (state.coreState === 'LISTENING') setCoreState('STANDBY');
+        };
+      }
+
+      document.getElementById('floatingMicBtn').addEventListener('click', () => {
+        primeSpeech();
+        if (!isUnlocked) {
+          if (!step2Box.classList.contains('hidden')) {
+            voiceUnlockBtn.click();
+          } else {
+            playTone(320, 0.08, 'sine', 0.05);
+            speak('Please verify step one passkey first, Ayush.');
+          }
+          return;
+        }
+        voiceBtn.click();
+      });
+
+      voiceBtn.addEventListener('click', () => {
+        if (!recognition) {
+          appendLog('M.A.T.R.I.X.', 'Voice recognition is not supported by this browser. Use text input or quick commands.');
+          return;
+        }
+        try {
+          recognition.start();
+        } catch (_) {
+          recognition.stop();
+        }
+      });
+
+      // --- Arc Reactor Canvas Animation ---
+      const reactorCanvas = document.getElementById('reactorCanvas');
+      const rCtx = reactorCanvas.getContext('2d');
+      let animAngle = 0;
+
+      let toastTimerId = null;
+      let toastTickId = null;
+      const matrixToast = document.getElementById('matrixToast');
+      const toastMessage = document.getElementById('toastMessage');
+      const toastCountdown = document.getElementById('toastCountdown');
+      const toastProgressBar = document.getElementById('toastProgressBar');
+      const closeToastBtn = document.getElementById('closeToastBtn');
+
+      function hideTopNotification() {
+        if (toastTimerId) { clearTimeout(toastTimerId); toastTimerId = null; }
+        if (toastTickId) { clearInterval(toastTickId); toastTickId = null; }
+        matrixToast.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+      }
+
+      function showTopNotification(msg, durationSec = 10) {
+        if (toastTimerId) clearTimeout(toastTimerId);
+        if (toastTickId) clearInterval(toastTickId);
+
+        toastMessage.textContent = msg;
+        let remaining = durationSec;
+        toastCountdown.textContent = `${remaining}s`;
+
+        toastProgressBar.style.transition = 'none';
+        toastProgressBar.style.width = '100%';
+        void toastProgressBar.offsetWidth;
+        toastProgressBar.style.transition = `width ${durationSec}s linear`;
+        toastProgressBar.style.width = '0%';
+
+        matrixToast.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+
+        toastTickId = setInterval(() => {
+          remaining = Math.max(0, remaining - 1);
+          toastCountdown.textContent = `${remaining}s`;
+          if (remaining <= 0) {
+            clearInterval(toastTickId);
+            toastTickId = null;
+          }
+        }, 1000);
+
+        toastTimerId = setTimeout(hideTopNotification, durationSec * 1000);
+      }
+
+      closeToastBtn.addEventListener('click', hideTopNotification);
+
+      function triggerAnswerVFX() {
+        state.answerVfx = 1.0;
+        state.pulseWave = 1.4;
+        for (let i = 0; i < 3; i++) {
+          state.answerShockwaves.push({
+            r: 22 + i * 10,
+            alpha: 0.95 - i * 0.2,
+            speed: 2.2 + i * 0.7
+          });
+        }
+        playChime();
+        terminalLog.classList.add('ring-2', 'ring-cyan-400/60');
+        setTimeout(() => {
+          terminalLog.classList.remove('ring-2', 'ring-cyan-400/60');
+        }, 700);
+      }
+
+      reactorCanvas.addEventListener('click', () => {
+        state.pulseWave = 1.4;
+        playChime();
+        appendLog('M.A.T.R.I.X.', 'Arc Reactor pulse test nominal. Output steady.');
+      });
+
+      function getModeColor() {
+        switch (state.mode) {
+          case 'COMBAT': return { main: '#ff4d4d', sec: '#ff9900' };
+          case 'STEALTH': return { main: '#8b5cf6', sec: '#3b82f6' };
+          case 'DIAGNOSTIC': return { main: '#00e5a3', sec: '#00b8d9' };
+          case 'QUARRIE': return { main: '#a855f7', sec: '#22d3ee' };
+          case 'RELATIVITY': return { main: '#f59e0b', sec: '#fb7185' };
+          case 'THERMO': return { main: '#fb923c', sec: '#ef4444' };
+          case 'ELECTRO': return { main: '#38bdf8', sec: '#34d399' };
+          case 'NUCLEAR': return { main: '#84cc16', sec: '#06b6d4' };
+          case 'ASSISTANT': return { main: '#2dd4bf', sec: '#38bdf8' };
+          case 'MUSIC': return { main: '#ec4899', sec: '#22d3ee' };
+          default: return { main: '#00f0ff', sec: '#0088ff' };
+        }
+      }
+
+      function drawReactor() {
+        const rect = reactorCanvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(180, Math.round(rect.width));
+        const h = Math.max(180, Math.round(rect.height));
+        if (reactorCanvas.width !== w * dpr || reactorCanvas.height !== h * dpr) {
+          reactorCanvas.width = w * dpr;
+          reactorCanvas.height = h * dpr;
+        }
+        rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        rCtx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxR = Math.min(w, h) * 0.44;
+        const colors = getModeColor();
+        const speedBoost = state.coreState === 'PROCESSING' ? 2.5 : state.mode === 'COMBAT' ? 1.8 : 1;
+
+        animAngle += 0.012 * speedBoost;
+        if (state.pulseWave > 0) state.pulseWave = Math.max(0, state.pulseWave - 0.025);
+
+        // Outer glow
+        const grad = rCtx.createRadialGradient(cx, cy, maxR * 0.1, cx, cy, maxR * (1 + state.pulseWave * 0.18));
+        grad.addColorStop(0, colors.main + '44');
+        grad.addColorStop(0.6, colors.sec + '18');
+        grad.addColorStop(1, 'transparent');
+        rCtx.fillStyle = grad;
+        rCtx.beginPath();
+        rCtx.arc(cx, cy, maxR * 1.1, 0, Math.PI * 2);
+        rCtx.fill();
+
+        // Outer dashed ring
+        rCtx.save();
+        rCtx.translate(cx, cy);
+        rCtx.rotate(animAngle * 0.6);
+        rCtx.strokeStyle = colors.main + '88';
+        rCtx.lineWidth = 2;
+        rCtx.setLineDash([12, 8]);
+        rCtx.beginPath();
+        rCtx.arc(0, 0, maxR, 0, Math.PI * 2);
+        rCtx.stroke();
+        rCtx.restore();
+
+        // Middle segmented arc
+        rCtx.save();
+        rCtx.translate(cx, cy);
+        rCtx.rotate(-animAngle * 1.1);
+        rCtx.strokeStyle = colors.sec;
+        rCtx.lineWidth = 4;
+        for (let i = 0; i < 6; i++) {
+          const start = (i * Math.PI) / 3;
+          rCtx.beginPath();
+          rCtx.arc(0, 0, maxR * 0.78, start, start + Math.PI / 4.5);
+          rCtx.stroke();
+        }
+        rCtx.restore();
+
+        // Inner tick ring
+        rCtx.save();
+        rCtx.translate(cx, cy);
+        rCtx.rotate(animAngle * 1.5);
+        rCtx.strokeStyle = colors.main;
+        rCtx.lineWidth = 1.5;
+        for (let i = 0; i < 24; i++) {
+          const a = (i * Math.PI * 2) / 24;
+          const r1 = maxR * 0.58;
+          const r2 = maxR * (i % 3 === 0 ? 0.67 : 0.62);
+          rCtx.beginPath();
+          rCtx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+          rCtx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+          rCtx.stroke();
+        }
+        rCtx.restore();
+
+        // Core ring
+        rCtx.strokeStyle = colors.main;
+        rCtx.lineWidth = 2.5;
+        rCtx.beginPath();
+        rCtx.arc(cx, cy, maxR * (0.44 + state.pulseWave * 0.05), 0, Math.PI * 2);
+        rCtx.stroke();
+
+        // Q.U.A.R.R.I.E. Quantum Wavefunction + Mechanical Gear Overlay
+        // Answer VFX: expanding plasma shockwaves & reactive speaking energy sparks
+        if (state.answerVfx > 0 || state.coreState === 'SPEAKING') {
+          if (state.answerVfx > 0) state.answerVfx = Math.max(0, state.answerVfx - 0.015);
+          for (let i = state.answerShockwaves.length - 1; i >= 0; i--) {
+            const sw = state.answerShockwaves[i];
+            sw.r += sw.speed;
+            sw.alpha -= 0.022;
+            if (sw.alpha <= 0 || sw.r > maxR * 1.25) {
+              state.answerShockwaves.splice(i, 1);
+            } else {
+              rCtx.save();
+              rCtx.globalAlpha = sw.alpha;
+              rCtx.strokeStyle = colors.main;
+              rCtx.lineWidth = 2.4;
+              rCtx.beginPath();
+              rCtx.arc(cx, cy, sw.r, 0, Math.PI * 2);
+              rCtx.stroke();
+              rCtx.restore();
+            }
+          }
+          // Reactive voice/answer energy sparks
+          rCtx.save();
+          rCtx.translate(cx, cy);
+          const sparkCount = 12;
+          for (let sp = 0; sp < sparkCount; sp++) {
+            const sa = (sp / sparkCount) * Math.PI * 2 + animAngle * 2.5;
+            const sr = maxR * (0.52 + 0.35 * Math.abs(Math.sin(animAngle * 5 + sp)));
+            rCtx.fillStyle = sp % 2 === 0 ? colors.main : '#fbbf24';
+            rCtx.beginPath();
+            rCtx.arc(Math.cos(sa) * sr, Math.sin(sa) * sr, 2.5, 0, Math.PI * 2);
+            rCtx.fill();
+          }
+          rCtx.restore();
+        }
+
+        if (state.mode === 'QUARRIE') {
+          // Mechanical gear teeth around inner core
+          rCtx.save();
+          rCtx.translate(cx, cy);
+          rCtx.rotate(-animAngle * 2.0);
+          rCtx.strokeStyle = '#f59e0b';
+          rCtx.lineWidth = 2;
+          const gearTeeth = 16;
+          for (let i = 0; i < gearTeeth; i++) {
+            const a = (i * Math.PI * 2) / gearTeeth;
+            rCtx.beginPath();
+            rCtx.moveTo(Math.cos(a) * maxR * 0.44, Math.sin(a) * maxR * 0.44);
+            rCtx.lineTo(Math.cos(a) * maxR * 0.51, Math.sin(a) * maxR * 0.51);
+            rCtx.stroke();
+          }
+          rCtx.restore();
+
+          // Quantum de Broglie standing wave ring
+          rCtx.save();
+          rCtx.translate(cx, cy);
+          rCtx.strokeStyle = '#22d3ee';
+          rCtx.lineWidth = 1.6;
+          rCtx.beginPath();
+          const steps = 120;
+          for (let i = 0; i <= steps; i++) {
+            const theta = (i / steps) * Math.PI * 2;
+            const wave = Math.sin(theta * 6 + animAngle * 4) * (maxR * 0.055);
+            const rWave = maxR * 0.88 + wave;
+            const x = Math.cos(theta) * rWave;
+            const y = Math.sin(theta) * rWave;
+            if (i === 0) rCtx.moveTo(x, y);
+            else rCtx.lineTo(x, y);
+          }
+          rCtx.closePath();
+          rCtx.stroke();
+
+          // Orbiting entangled qubit particles
+          for (let q = 0; q < 3; q++) {
+            const qa = animAngle * 2.4 + (q * Math.PI * 2) / 3;
+            const qx = Math.cos(qa) * maxR * 0.72;
+            const qy = Math.sin(qa) * maxR * 0.72;
+            rCtx.fillStyle = q % 2 === 0 ? '#a855f7' : '#22d3ee';
+            rCtx.beginPath();
+            rCtx.arc(qx, qy, 4, 0, Math.PI * 2);
+            rCtx.fill();
+          }
+          rCtx.restore();
+        } else if (state.mode === 'RELATIVITY') {
+          rCtx.save();
+          rCtx.translate(cx, cy);
+          rCtx.strokeStyle = '#f59e0b88';
+          rCtx.lineWidth = 1.2;
+          for (let i = 1; i <= 3; i++) {
+            rCtx.save();
+            rCtx.rotate(animAngle * (i % 2 === 0 ? 0.5 : -0.4) + i);
+            rCtx.beginPath();
+            rCtx.ellipse(0, 0, maxR * 0.92, maxR * (0.35 + i * 0.14), 0, 0, Math.PI * 2);
+            rCtx.stroke();
+            rCtx.restore();
+          }
+          rCtx.restore();
+        } else if (state.mode === 'THERMO') {
+          rCtx.save();
+          rCtx.translate(cx, cy);
+          for (let p = 0; p < 10; p++) {
+            const pa = animAngle * (1.2 + (p % 3) * 0.5) + p * 0.628;
+            const pr = maxR * (0.5 + 0.35 * Math.sin(animAngle * 2 + p));
+            rCtx.fillStyle = p % 2 === 0 ? '#fb923c' : '#facc15';
+            rCtx.beginPath();
+            rCtx.arc(Math.cos(pa) * pr, Math.sin(pa) * pr, 3, 0, Math.PI * 2);
+            rCtx.fill();
+          }
+          rCtx.restore();
+        } else if (state.mode === 'ELECTRO') {
+          rCtx.save();
+          rCtx.translate(cx, cy);
+          rCtx.strokeStyle = '#34d399aa';
+          rCtx.lineWidth = 1.5;
+          for (let l = 0; l < 4; l++) {
+            rCtx.save();
+            rCtx.rotate((l * Math.PI) / 4 + animAngle * 0.6);
+            rCtx.beginPath();
+            rCtx.ellipse(0, 0, maxR * 0.95, maxR * 0.28, 0, 0, Math.PI * 2);
+            rCtx.stroke();
+            rCtx.restore();
+          }
+          rCtx.restore();
+        } else if (state.mode === 'NUCLEAR') {
+          rCtx.save();
+          rCtx.translate(cx, cy);
+          for (let n = 0; n < 6; n++) {
+            const na = animAngle * 2.2 + (n * Math.PI) / 3;
+            const nr = maxR * 0.68;
+            rCtx.fillStyle = n % 2 === 0 ? '#84cc16' : '#06b6d4';
+            rCtx.beginPath();
+            rCtx.arc(Math.cos(na) * nr, Math.sin(na) * nr, 4.2, 0, Math.PI * 2);
+            rCtx.fill();
+          }
+          rCtx.restore();
+        } else if (state.mode === 'ASSISTANT') {
+          rCtx.save();
+          rCtx.translate(cx, cy);
+          const isTalking = state.coreState === 'SPEAKING' || state.coreState === 'LISTENING';
+          const bars = 28;
+          rCtx.strokeStyle = isTalking ? '#fbbf24' : '#2dd4bfaa';
+          rCtx.lineWidth = 2;
+          for (let b = 0; b < bars; b++) {
+            const ba = (b / bars) * Math.PI * 2 + animAngle * 0.5;
+            const amp = isTalking ? (0.06 + 0.08 * Math.abs(Math.sin(animAngle * 6 + b))) : 0.03;
+            const r1 = maxR * 0.68;
+            const r2 = maxR * (0.68 + amp);
+            rCtx.beginPath();
+            rCtx.moveTo(Math.cos(ba) * r1, Math.sin(ba) * r1);
+            rCtx.lineTo(Math.cos(ba) * r2, Math.sin(ba) * r2);
+            rCtx.stroke();
+          }
+          rCtx.restore();
+        } else if (state.mode === 'MUSIC') {
+          rCtx.save();
+          rCtx.translate(cx, cy);
+          const eqBars = 32;
+          for (let i = 0; i < eqBars; i++) {
+            const a = (i / eqBars) * Math.PI * 2;
+            const amp = 0.05 + 0.12 * Math.abs(Math.sin(animAngle * 4.5 + i * 0.7));
+            const r1 = maxR * 0.62;
+            const r2 = maxR * (0.62 + amp);
+            rCtx.strokeStyle = i % 2 === 0 ? '#ec4899' : '#22d3ee';
+            rCtx.lineWidth = 2.4;
+            rCtx.beginPath();
+            rCtx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+            rCtx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+            rCtx.stroke();
+          }
+          rCtx.restore();
+        }
+      }
+
+      // --- Tactical Radar Canvas ---
+      const radarCanvas = document.getElementById('radarCanvas');
+      const radCtx = radarCanvas.getContext('2d');
+      let radarSweep = 0;
+
+      function triggerRadarPing() {
+        playTone(980, 0.12, 'sine', 0.05);
+        state.radarBlips.forEach(b => {
+          b.angle = (b.angle + (Math.random() - 0.5) * 0.5 + Math.PI * 2) % (Math.PI * 2);
+          b.dist = Math.min(0.88, Math.max(0.2, b.dist + (Math.random() - 0.5) * 0.12));
+        });
+        radarReadout.textContent = `PING COMPLETE // ${state.radarBlips.length} CONTACTS TRACKED`;
+      }
+
+      scanBtn.addEventListener('click', () => {
+        triggerRadarPing();
+        appendLog('M.A.T.R.I.X.', 'Manual radar ping dispatched. Contacts updated.');
+      });
+
+      radarCanvas.addEventListener('click', () => {
+        triggerRadarPing();
+      });
+
+      function drawRadar() {
+        const rect = radarCanvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(150, Math.round(rect.width));
+        const h = Math.max(150, Math.round(rect.height));
+        if (radarCanvas.width !== w * dpr || radarCanvas.height !== h * dpr) {
+          radarCanvas.width = w * dpr;
+          radarCanvas.height = h * dpr;
+        }
+        radCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        radCtx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = Math.min(w, h) * 0.46;
+        const colors = getModeColor();
+
+        // Background circle
+        radCtx.fillStyle = 'rgba(2, 12, 24, 0.85)';
+        radCtx.beginPath();
+        radCtx.arc(cx, cy, r, 0, Math.PI * 2);
+        radCtx.fill();
+
+        // Rings & crosshairs
+        radCtx.strokeStyle = colors.main + '33';
+        radCtx.lineWidth = 1;
+        [0.33, 0.66, 1].forEach(f => {
+          radCtx.beginPath();
+          radCtx.arc(cx, cy, r * f, 0, Math.PI * 2);
+          radCtx.stroke();
+        });
+        radCtx.beginPath();
+        radCtx.moveTo(cx - r, cy);
+        radCtx.lineTo(cx + r, cy);
+        radCtx.moveTo(cx, cy - r);
+        radCtx.lineTo(cx, cy + r);
+        radCtx.stroke();
+
+        // Sweep wedge
+        radarSweep = (radarSweep + 0.025) % (Math.PI * 2);
+        radCtx.save();
+        radCtx.translate(cx, cy);
+        radCtx.rotate(radarSweep);
+        const sweepGrad = radCtx.createLinearGradient(0, 0, r, 0);
+        sweepGrad.addColorStop(0, colors.main + '55');
+        sweepGrad.addColorStop(1, 'transparent');
+        radCtx.fillStyle = sweepGrad;
+        radCtx.beginPath();
+        radCtx.moveTo(0, 0);
+        radCtx.arc(0, 0, r, -0.35, 0);
+        radCtx.closePath();
+        radCtx.fill();
+        radCtx.restore();
+
+        // Blips
+        state.radarBlips.forEach(b => {
+          const bx = cx + Math.cos(b.angle) * (r * b.dist);
+          const by = cy + Math.sin(b.angle) * (r * b.dist);
+          radCtx.fillStyle = b.type === 'unknown' ? '#ffb020' : b.type === 'friendly' ? '#00e5a3' : '#38bdf8';
+          radCtx.beginPath();
+          radCtx.arc(bx, by, 3.5, 0, Math.PI * 2);
+          radCtx.fill();
+        });
+      }
+
+      // --- Telemetry & Clock Loop ---
+      function updateClockAndTelemetry() {
+        const now = new Date();
+        document.getElementById('hudClock').textContent = now.toTimeString().split(' ')[0];
+        document.getElementById('hudDate').textContent = now.toLocaleDateString(undefined, {
+          month: 'short', day: '2-digit', year: 'numeric'
+        }).toUpperCase();
+
+        state.uptimeSeconds += 1;
+        const hrs = String(Math.floor(state.uptimeSeconds / 3600)).padStart(2, '0');
+        const mins = String(Math.floor((state.uptimeSeconds % 3600) / 60)).padStart(2, '0');
+        const secs = String(state.uptimeSeconds % 60).padStart(2, '0');
+        document.getElementById('uptimeLabel').textContent = `UP ${hrs}:${mins}:${secs}`;
+
+        // Subtle live jitter
+        state.telemetry.cpu = Math.min(95, Math.max(18, state.telemetry.cpu + Math.round((Math.random() - 0.5) * 6)));
+        state.telemetry.reactor = Math.min(99, Math.max(82, state.telemetry.reactor + Math.round((Math.random() - 0.5) * 2)));
+
+        document.getElementById('reactorVal').textContent = `${state.telemetry.reactor}%`;
+        document.getElementById('reactorBar').style.width = `${state.telemetry.reactor}%`;
+        document.getElementById('cpuVal').textContent = `${state.telemetry.cpu}%`;
+        document.getElementById('cpuBar').style.width = `${state.telemetry.cpu}%`;
+        document.getElementById('memVal').textContent = `${state.telemetry.mem}%`;
+        document.getElementById('memBar').style.width = `${state.telemetry.mem}%`;
+
+        if (state.mode === 'QUARRIE') {
+          const coh = (97.5 + Math.random() * 2.3).toFixed(1);
+          const torque = Math.round(405 + Math.random() * 35);
+          const omega = (61.5 + Math.random() * 2.8).toFixed(1);
+          document.getElementById('qCoherence').textContent = `${coh}%`;
+          document.getElementById('mTorque').textContent = `${torque} N·m`;
+          document.getElementById('mFreq').textContent = `${omega} rad/s`;
+        }
+      }
+
+      let rafId = null;
+      function animate() {
+        drawReactor();
+        drawRadar();
+        rafId = requestAnimationFrame(animate);
+      }
+
+      document.getElementById('handsFreeBtn').addEventListener('click', () => {
+        state.handsFree = !state.handsFree;
+        const btn = document.getElementById('handsFreeBtn');
+        btn.textContent = state.handsFree ? 'HANDS-FREE MIC: ON' : 'HANDS-FREE MIC: OFF';
+        btn.className = state.handsFree
+          ? 'px-2 py-0.5 rounded border border-amber-400/60 bg-amber-500/20 text-amber-200 transition text-[10px]'
+          : 'px-2 py-0.5 rounded border border-teal-400/40 bg-teal-500/15 text-teal-200 hover:bg-teal-500/30 transition text-[10px]';
+        if (state.handsFree && recognition) {
+          try { recognition.start(); } catch (_) {}
+        }
+      });
+
+      const ytPlayerFrame = document.getElementById('ytPlayerFrame');
+      const ytPlaceholder = document.getElementById('ytPlaceholder');
+      const nowPlayingLabel = document.getElementById('nowPlayingLabel');
+      const ytExternalLink = document.getElementById('ytExternalLink');
+      const musicSearchForm = document.getElementById('musicSearchForm');
+      const musicSearchInput = document.getElementById('musicSearchInput');
+      const stopMusicBtn = document.getElementById('stopMusicBtn');
+
+      function playYouTubeSong(query) {
+        if (state.mode !== 'MUSIC') {
+          state.mode = 'MUSIC';
+          document.body.setAttribute('data-mode', 'MUSIC');
+          document.querySelectorAll('.mode-btn').forEach(btn => {
+            const isMatch = btn.dataset.modeBtn === 'MUSIC';
+            btn.className = isMatch
+              ? 'mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-cyan-400/60 bg-cyan-500/25 text-white transition'
+              : 'mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-cyan-400/40 transition';
+          });
+          document.getElementById('musicPanel').classList.remove('hidden');
+          document.getElementById('quarriePanel').classList.add('hidden');
+          document.getElementById('assistantPanel').classList.add('hidden');
+        }
+        const q = query.trim();
+        ytPlaceholder.classList.add('hidden');
+        ytPlayerFrame.src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(q)}&autoplay=1`;
+        ytExternalLink.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+        nowPlayingLabel.textContent = `PLAYING // ${q.toUpperCase()}`;
+        setCoreState('STREAMING');
+      }
+
+      function stopYouTubeSong() {
+        ytPlayerFrame.src = 'about:blank';
+        ytPlaceholder.classList.remove('hidden');
+        nowPlayingLabel.textContent = 'READY — COMMAND A SONG';
+        setCoreState('STANDBY');
+      }
+
+      musicSearchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = musicSearchInput.value.trim();
+        if (!q) return;
+        musicSearchInput.value = '';
+        playYouTubeSong(q);
+        const msg = `Playing ${q} on YouTube inside M.A.T.R.I.X.`;
+        showTopNotification(msg, 10);
+        appendLog('M.A.T.R.I.X.', msg);
+        speak(msg);
+      });
+
+      stopMusicBtn.addEventListener('click', () => {
+        stopYouTubeSong();
+        appendLog('M.A.T.R.I.X.', 'YouTube music stream stopped.');
+      });
+
+      document.querySelectorAll('.song-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const song = btn.dataset.song;
+          playYouTubeSong(song);
+          const msg = `Playing ${btn.textContent.trim()} on YouTube.`;
+          showTopNotification(msg, 10);
+          appendLog('M.A.T.R.I.X.', msg);
+          speak(msg);
+        });
+      });
+
+      document.getElementById('speakTestBtn').addEventListener('click', () => {
+        hasSpokenWelcome = true;
+        const msg = 'M.A.T.R.I.X. vocal interface online, sir. All systems are at your command.';
+        appendLog('M.A.T.R.I.X.', msg);
+        speak(msg);
+      });
+
+      // Lock Screen & 1-Minute High-Graphics Intro Controller
+      const lockOverlay = document.getElementById('lockOverlay');
+      const lockCanvas = document.getElementById('lockCanvas');
+      const lockCtx = lockCanvas.getContext('2d');
+      const lockCard = document.getElementById('lockCard');
+      const step1Form = document.getElementById('step1Form');
+      const step2Box = document.getElementById('step2Box');
+      const step1Badge = document.getElementById('step1Badge');
+      const step2Badge = document.getElementById('step2Badge');
+      const lockPasswordInput = document.getElementById('lockPasswordInput');
+      const togglePassVisBtn = document.getElementById('togglePassVisBtn');
+      const lockErrorMsg = document.getElementById('lockErrorMsg');
+      const voiceUnlockBtn = document.getElementById('voiceUnlockBtn');
+      const voiceUnlockStatus = document.getElementById('voiceUnlockStatus');
+      const voiceFallbackForm = document.getElementById('voiceFallbackForm');
+      const voiceFallbackInput = document.getElementById('voiceFallbackInput');
+      const introProgressBar = document.getElementById('introProgressBar');
+      const introTimerText = document.getElementById('introTimerText');
+      const introPhaseText = document.getElementById('introPhaseText');
+      const skipIntroBtn = document.getElementById('skipIntroBtn');
+      const lockBtn = document.getElementById('lockBtn');
+
+      let isUnlocked = false;
+      let hasSpokenLockIntro = false;
+      let hasSpokenLockCredit = false;
+      let lockRafId = null;
+      let introIntervalId = null;
+      let introElapsed = 0;
+      const INTRO_DURATION = 60;
+      let lockBurst = 0;
+      let thrillerTimerId = null;
+      let thrillerActive = false;
+      const thrillerAudioBtn = document.getElementById('thrillerAudioBtn');
+
+      function playThrillerPulse() {
+        const ctx = ensureAudio();
+        if (!ctx || isUnlocked) return;
+        try {
+          const now = ctx.currentTime;
+          // Deep thriller sub-bass drone
+          const sub = ctx.createOscillator();
+          const subGain = ctx.createGain();
+          sub.type = 'sawtooth';
+          sub.frequency.setValueAtTime(52, now);
+          sub.frequency.exponentialRampToValueAtTime(38, now + 1.4);
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(160, now);
+          subGain.gain.setValueAtTime(0.001, now);
+          subGain.gain.linearRampToValueAtTime(0.08, now + 0.25);
+          subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+          sub.connect(filter);
+          filter.connect(subGain);
+          subGain.connect(ctx.destination);
+          sub.start(now);
+          sub.stop(now + 1.55);
+
+          // Eerie high tension sonar ping
+          const ping = ctx.createOscillator();
+          const pingGain = ctx.createGain();
+          ping.type = 'sine';
+          ping.frequency.setValueAtTime(920, now + 0.3);
+          ping.frequency.exponentialRampToValueAtTime(640, now + 0.9);
+          pingGain.gain.setValueAtTime(0.001, now + 0.3);
+          pingGain.gain.linearRampToValueAtTime(0.035, now + 0.35);
+          pingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+          ping.connect(pingGain);
+          pingGain.connect(ctx.destination);
+          ping.start(now + 0.3);
+          ping.stop(now + 1.0);
+        } catch (_) {}
+      }
+
+      function startThrillerSFX() {
+        if (thrillerActive || isUnlocked) return;
+        thrillerActive = true;
+        thrillerAudioBtn.textContent = '🔊 THRILLER SFX: ACTIVE';
+        playThrillerPulse();
+        if (thrillerTimerId) clearInterval(thrillerTimerId);
+        thrillerTimerId = setInterval(() => {
+          if (!isUnlocked && thrillerActive && state.audioEnabled) {
+            playThrillerPulse();
+          }
+        }, 2200);
+      }
+
+      function stopThrillerSFX() {
+        thrillerActive = false;
+        if (thrillerTimerId) {
+          clearInterval(thrillerTimerId);
+          thrillerTimerId = null;
+        }
+        thrillerAudioBtn.textContent = '🔊 THRILLER SFX: OFF';
+      }
+
+      let isEnteringVFX = false;
+      let vfxProgress = 0;
+      const shockwaves = [];
+      const sciEquations = ['E = mc²', 'iħ ∂ψ/∂t = Ĥψ', '∇×B = μ₀J', 'ΔS ≥ 0', 'F = ma', 'λ = h/p', 'G_μν = 8πT_μν'];
+
+      const stars = Array.from({ length: 160 }, () => ({
+        x: (Math.random() - 0.5) * 2,
+        y: (Math.random() - 0.5) * 2,
+        z: Math.random() * 1.5 + 0.2,
+        hue: Math.random() > 0.5 ? '#00f0ff' : Math.random() > 0.5 ? '#a855f7' : '#fbbf24'
+      }));
+
+      const floatingEqs = sciEquations.map((eq, idx) => ({
+        text: eq,
+        angle: (idx / sciEquations.length) * Math.PI * 2,
+        z: 0.4 + (idx % 4) * 0.35
+      }));
+
+      function playPortalVFXSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(1180, now + 1.1);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 1.35);
+        } catch (_) {}
+      }
+
+      function drawLockGraphics() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const dpr = window.devicePixelRatio || 1;
+        if (lockCanvas.width !== w * dpr || lockCanvas.height !== h * dpr) {
+          lockCanvas.width = w * dpr;
+          lockCanvas.height = h * dpr;
+        }
+        lockCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        lockCtx.fillStyle = isEnteringVFX ? 'rgba(2, 6, 15, 0.22)' : 'rgba(2, 6, 15, 0.35)';
+        lockCtx.fillRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const t = performance.now() * 0.001;
+        const speed = isEnteringVFX ? 0.075 : 0.012;
+
+        // 3D Hyper-Warp Starfield & Plasma Streaks
+        stars.forEach(st => {
+          const prevZ = st.z;
+          st.z -= speed;
+          if (st.z <= 0.05) {
+            st.z = 1.6;
+            st.x = (Math.random() - 0.5) * 2;
+            st.y = (Math.random() - 0.5) * 2;
+          }
+          const sx = cx + (st.x / st.z) * (w * 0.48);
+          const sy = cy + (st.y / st.z) * (h * 0.48);
+          if (isEnteringVFX) {
+            const px = cx + (st.x / prevZ) * (w * 0.48);
+            const py = cy + (st.y / prevZ) * (h * 0.48);
+            lockCtx.strokeStyle = st.hue;
+            lockCtx.lineWidth = Math.max(1.2, (1.7 - st.z) * 2.4);
+            lockCtx.beginPath();
+            lockCtx.moveTo(px, py);
+            lockCtx.lineTo(sx, sy);
+            lockCtx.stroke();
+          } else {
+            const r = Math.max(0.8, (1.7 - st.z) * 2.1);
+            lockCtx.fillStyle = st.hue;
+            lockCtx.beginPath();
+            lockCtx.arc(sx, sy, r, 0, Math.PI * 2);
+            lockCtx.fill();
+          }
+        });
+
+        // Rotating Holographic Neural Rings
+        const baseR = Math.min(w, h) * 0.36;
+        for (let ring = 0; ring < 3; ring++) {
+          lockCtx.save();
+          lockCtx.translate(cx, cy);
+          lockCtx.rotate(t * (ring % 2 === 0 ? 0.35 : -0.45) * (isEnteringVFX ? 3.5 : 1) + ring);
+          lockCtx.strokeStyle = ring === 1 ? 'rgba(168, 85, 247, 0.45)' : 'rgba(0, 240, 255, 0.38)';
+          lockCtx.lineWidth = isEnteringVFX ? 3 : 2;
+          lockCtx.setLineDash([18 + ring * 8, 12]);
+          lockCtx.beginPath();
+          lockCtx.arc(0, 0, baseR * (0.72 + ring * 0.16 + vfxProgress * 0.65), 0, Math.PI * 2);
+          lockCtx.stroke();
+          lockCtx.restore();
+        }
+
+        // Science Portal Entering VFX: Shockwaves + Zooming Physics Equations
+        if (isEnteringVFX) {
+          vfxProgress = Math.min(1, vfxProgress + 0.016);
+          if (Math.random() < 0.18) {
+            shockwaves.push({ r: 12, alpha: 0.9, color: Math.random() > 0.5 ? '#00f0ff' : '#a855f7' });
+          }
+          for (let i = shockwaves.length - 1; i >= 0; i--) {
+            const sw = shockwaves[i];
+            sw.r += Math.max(w, h) * 0.018;
+            sw.alpha -= 0.025;
+            if (sw.alpha <= 0) {
+              shockwaves.splice(i, 1);
+            } else {
+              lockCtx.save();
+              lockCtx.globalAlpha = sw.alpha;
+              lockCtx.strokeStyle = sw.color;
+              lockCtx.lineWidth = 3;
+              lockCtx.beginPath();
+              lockCtx.arc(cx, cy, sw.r, 0, Math.PI * 2);
+              lockCtx.stroke();
+              lockCtx.restore();
+            }
+          }
+
+          floatingEqs.forEach(eq => {
+            eq.z -= 0.032;
+            if (eq.z <= 0.08) eq.z = 1.4;
+            const ex = cx + Math.cos(eq.angle + t) * (w * 0.28 / eq.z);
+            const ey = cy + Math.sin(eq.angle + t) * (h * 0.24 / eq.z);
+            const fontSize = Math.min(34, Math.max(11, Math.round(16 / eq.z)));
+            lockCtx.save();
+            lockCtx.font = `bold ${fontSize}px "Share Tech Mono", monospace`;
+            lockCtx.fillStyle = 'rgba(0, 240, 255, 0.85)';
+            lockCtx.textAlign = 'center';
+            lockCtx.fillText(eq.text, ex, ey);
+            lockCtx.restore();
+          });
+        }
+
+        if (!isUnlocked) {
+          lockRafId = requestAnimationFrame(drawLockGraphics);
+        }
+      }
+
+      function updateIntroProgress() {
+        const pct = Math.min(100, Math.round((introElapsed / INTRO_DURATION) * 100));
+        const rem = Math.max(0, INTRO_DURATION - introElapsed);
+        const mins = String(Math.floor(rem / 60)).padStart(2, '0');
+        const secs = String(rem % 60).padStart(2, '0');
+        introProgressBar.style.width = `${Math.max(2, pct)}%`;
+        introTimerText.textContent = `${mins}:${secs}`;
+
+        if (introElapsed < 15) {
+          introPhaseText.textContent = 'PHASE 1/4 // INITIALIZING QUANTUM KERNEL...';
+        } else if (introElapsed < 30) {
+          introPhaseText.textContent = 'PHASE 2/4 // RENDERING HOLOGRAPHIC NEURAL MATRIX...';
+        } else if (introElapsed < 45) {
+          introPhaseText.textContent = 'PHASE 3/4 // CALIBRATING J.A.R.V.I.S. VOCAL CORE...';
+        } else if (introElapsed < 60) {
+          introPhaseText.textContent = 'PHASE 4/4 // QUANTUM PORTAL STABILIZED — READY TO ENTER';
+        } else {
+          introPhaseText.textContent = 'MODEL DEVELOPED BY AYUSH RAJPUT AND AKASH SINGH';
+          if (!hasSpokenLockCredit && !isUnlocked) {
+            hasSpokenLockCredit = true;
+            speak('Model developed by Ayush Rajput and Akash Singh.');
+          }
+        }
+      }
+
+      function startLockSequence() {
+        isUnlocked = false;
+        isEnteringVFX = false;
+        vfxProgress = 0;
+        shockwaves.length = 0;
+        introElapsed = 0;
+        lockBurst = 0;
+        lockPasswordInput.value = '';
+        lockErrorMsg.classList.add('hidden');
+        step1Form.classList.remove('hidden');
+        step2Box.classList.add('hidden');
+        voiceFallbackForm.classList.add('hidden');
+        voiceUnlockStatus.classList.add('hidden');
+        step1Badge.textContent = '● STEP 1: PASSKEY';
+        step1Badge.className = 'text-cyan-300 font-semibold';
+        step2Badge.textContent = '○ STEP 2: VOICE (E = mc²)';
+        step2Badge.className = 'text-slate-500';
+        lockCard.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
+        lockOverlay.classList.remove('hidden', 'opacity-0', 'scale-105', 'pointer-events-none');
+        updateIntroProgress();
+        if (introIntervalId) clearInterval(introIntervalId);
+        introIntervalId = setInterval(() => {
+          if (introElapsed < INTRO_DURATION) {
+            introElapsed += 1;
+            updateIntroProgress();
+          } else {
+            clearInterval(introIntervalId);
+          }
+        }, 1000);
+        hasSpokenLockIntro = false;
+        hasSpokenLockCredit = false;
+        if (lockRafId) cancelAnimationFrame(lockRafId);
+        drawLockGraphics();
+        // Attempt lock intro immediately (and also on first tap if browser blocks autoplay)
+        if (state.audioEnabled) {
+          speak('Hello. I am M.A.T.R.I.X., an advanced quantum and physics neural assistant.');
+        }
+      }
+
+      skipIntroBtn.addEventListener('click', () => {
+        introElapsed = INTRO_DURATION;
+        updateIntroProgress();
+        playTone(720, 0.06, 'sine', 0.04);
+      });
+
+      function completeUnlock() {
+        if (isEnteringVFX) return;
+        isEnteringVFX = true;
+        vfxProgress = 0;
+        stopThrillerSFX();
+        playPortalVFXSound();
+        if (introIntervalId) clearInterval(introIntervalId);
+
+        // Fade out the card so the Science Portal VFX fills the screen
+        lockCard.classList.add('opacity-0', 'scale-90', 'pointer-events-none', 'transition-all', 'duration-500');
+
+        setTimeout(() => {
+          lockOverlay.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
+        }, 1250);
+
+        setTimeout(() => {
+          isUnlocked = true;
+          isEnteringVFX = false;
+          if (lockRafId) cancelAnimationFrame(lockRafId);
+          lockOverlay.classList.add('hidden');
+        }, 1850);
+
+        hasSpokenWelcome = true;
+        showTopNotification('Welcome back, sir!', 10);
+        speak('Welcome Ayush');
+        appendLog('M.A.T.R.I.X.', 'Welcome back, sir! (Ayush Rajput and Akash Singh — Class 10th)');
+      }
+
+      togglePassVisBtn.addEventListener('click', () => {
+        const isPass = lockPasswordInput.type === 'password';
+        lockPasswordInput.type = isPass ? 'text' : 'password';
+        togglePassVisBtn.textContent = isPass ? 'HIDE' : 'SHOW';
+      });
+
+      step1Form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (lockPasswordInput.value === 'aybaddie') {
+          lockErrorMsg.classList.add('hidden');
+          step1Form.classList.add('hidden');
+          step2Box.classList.remove('hidden');
+          step1Badge.textContent = '✓ STEP 1: VERIFIED';
+          step1Badge.className = 'text-emerald-300 font-semibold';
+          step2Badge.textContent = '● STEP 2: VOICE (E = mc²)';
+          step2Badge.className = 'text-purple-300 font-semibold';
+          playChime();
+          speak('Step one verified, Ayush. Now speak the voice passkey: E equals m c squared.');
+        } else {
+          lockErrorMsg.classList.remove('hidden');
+          lockCard.classList.remove('animate-shake');
+          void lockCard.offsetWidth;
+          lockCard.classList.add('animate-shake');
+          playTone(220, 0.16, 'sawtooth', 0.05);
+        }
+      });
+
+      voiceUnlockBtn.addEventListener('click', () => {
+        if (!SpeechRec) {
+          voiceUnlockStatus.classList.remove('hidden');
+          voiceUnlockStatus.textContent = 'Microphone speech recognition unavailable. Use fallback below:';
+          voiceFallbackForm.classList.remove('hidden');
+          return;
+        }
+        const lockRec = new SpeechRec();
+        lockRec.lang = 'en-US';
+        lockRec.interimResults = false;
+        voiceUnlockStatus.classList.remove('hidden');
+        voiceUnlockStatus.textContent = 'Listening... Speak "E equals mc squared"';
+        playTone(880, 0.08, 'sine', 0.05);
+        lockRec.onresult = (ev) => {
+          const spoken = ev.results[0][0].transcript.toLowerCase();
+          voiceUnlockStatus.textContent = `Heard: "${spoken}"`;
+          if (
+            spoken.includes('mc') ||
+            spoken.includes('square') ||
+            spoken.includes('e=') ||
+            spoken.includes('equals') ||
+            spoken.includes('energy')
+          ) {
+            completeUnlock();
+          } else {
+            voiceUnlockStatus.textContent = `Heard "${spoken}" — please say "E equals mc squared".`;
+            playTone(220, 0.15, 'sawtooth', 0.05);
+          }
+        };
+        lockRec.onerror = () => {
+          voiceUnlockStatus.textContent = 'Mic blocked or unavailable. Enter E=mc2 below:';
+          voiceFallbackForm.classList.remove('hidden');
+        };
+        try { lockRec.start(); } catch (_) {
+          voiceFallbackForm.classList.remove('hidden');
+        }
+      });
+
+      voiceFallbackForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = voiceFallbackInput.value.trim().toLowerCase().replace(/\s+/g, '');
+        if (val === 'e=mc2' || val === 'e=mc²' || val === 'emc2') {
+          completeUnlock();
+        } else {
+          voiceUnlockStatus.classList.remove('hidden');
+          voiceUnlockStatus.textContent = 'Invalid formula — enter e=mc2';
+          playTone(220, 0.15, 'sawtooth', 0.05);
+        }
+      });
+
+      thrillerAudioBtn.addEventListener('click', () => {
+        if (thrillerActive) {
+          stopThrillerSFX();
+        } else {
+          startThrillerSFX();
+        }
+      });
+
+      lockOverlay.addEventListener('pointerdown', () => {
+        if (!isUnlocked && !isEnteringVFX && state.audioEnabled) {
+          if (!thrillerActive) startThrillerSFX();
+          if (!hasSpokenLockIntro) {
+            hasSpokenLockIntro = true;
+            speak('Hello. I am M.A.T.R.I.X., an advanced quantum and physics neural assistant.');
+          }
+        }
+      }, { once: true });
+
+      lockBtn.addEventListener('click', () => {
+        playTone(420, 0.08, 'sine', 0.05);
+        startLockSequence();
+      });
+
+      // --- Init ---
+      window.addEventListener('load', () => {
+        renderSubsystems();
+        syncPowerSliders();
+        updateClockAndTelemetry();
+        setInterval(updateClockAndTelemetry, 1000);
+        appendLog('M.A.T.R.I.X.', 'Good evening, Ayush Rajput and Akash Singh(Class 10th). All Mark VII systems are online and awaiting your command.');
+        if (rafId) cancelAnimationFrame(rafId);
+        animate();
+        startLockSequence();
+      });
+    })();
+  </script>
+</body>
+</html>
