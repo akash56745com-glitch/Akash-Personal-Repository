@@ -1547,7 +1547,7 @@ try {
             voiceUnlockBtn.click();
           } else {
             playTone(320, 0.08, 'sine', 0.05);
-            speak('Please verify step one passkey first, Ayush.');
+            speak('Please verify step one passkey first, Ayush and Akash.');
           }
           return;
         }
@@ -2453,7 +2453,7 @@ try {
 
         hasSpokenWelcome = true;
         showTopNotification('Welcome back, sir!', 10);
-        speak('Welcome Ayush');
+        speak('Welcome Ayush and AKash');
         appendLog('M.A.T.R.I.X.', 'Welcome back, sir! (Ayush Rajput and Akash Singh — Class 10th)');
       }
 
@@ -2474,7 +2474,7 @@ try {
           step2Badge.textContent = '● STEP 2: VOICE (E = mc²)';
           step2Badge.className = 'text-purple-300 font-semibold';
           playChime();
-          speak('Step one verified, Ayush. Now speak the voice passkey: E equals m c squared.');
+          speak('Step one verified, Ayush and Akash. Now speak the voice passkey: E equals m c squared.');
         } else {
           lockErrorMsg.classList.remove('hidden');
           lockCard.classList.remove('animate-shake');
