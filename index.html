@@ -1,18 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="google-site-verification" content="0gcEuWDUfPM6IFn482dg7bv26Tl2wg55Ar1mvKe3Lac" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MATRIX AI – Futuristic Personal AI Assistant</title>
-  <meta name="description" content="Meet M.A.T.R.I.X., a futuristic AI personal assistant with voice interaction, an intelligent chat interface, and a sci-fi HUD dashboard.">
+  <meta name="description"
+    content="Meet M.A.T.R.I.X., a futuristic AI personal assistant with voice interaction, an intelligent chat interface, and a sci-fi HUD dashboard.">
 
   <meta name="robots" content="index, follow">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&display=swap"
+    rel="stylesheet" />
   <style>
     :root {
       --hud-primary: #00f0ff;
@@ -161,11 +165,9 @@
     .scanline {
       position: fixed;
       inset: 0;
-      background: linear-gradient(
-        to bottom,
-        transparent 50%,
-        rgba(0, 240, 255, 0.018) 50%
-      );
+      background: linear-gradient(to bottom,
+          transparent 50%,
+          rgba(0, 240, 255, 0.018) 50%);
       background-size: 100% 4px;
       pointer-events: none;
       z-index: 40;
@@ -208,37 +210,66 @@
     .hud-scroll::-webkit-scrollbar {
       width: 5px;
     }
+
     .hud-scroll::-webkit-scrollbar-track {
       background: rgba(0, 0, 0, 0.25);
     }
+
     .hud-scroll::-webkit-scrollbar-thumb {
       background: rgba(0, 240, 255, 0.35);
       border-radius: 999px;
     }
 
     @keyframes pulse-dot {
-      0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(0.82); }
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 0.45;
+        transform: scale(0.82);
+      }
     }
+
     .animate-pulse-dot {
       animation: pulse-dot 1.6s infinite ease-in-out;
     }
+
     @keyframes hud-shake {
-      0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-8px); }
-      40%, 80% { transform: translateX(8px); }
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      20%,
+      60% {
+        transform: translateX(-8px);
+      }
+
+      40%,
+      80% {
+        transform: translateX(8px);
+      }
     }
+
     .animate-shake {
       animation: hud-shake 0.35s ease-in-out;
     }
   </style>
 </head>
+
 <body data-mode="NORMAL" class="min-h-screen flex flex-col">
   <div class="scanline"></div>
 
   <!-- 10-Second Top Answer Notification Banner -->
-  <div id="matrixToast" class="fixed top-3 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-2xl pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
-    <div class="hud-panel rounded-xl bg-slate-950/95 border border-cyan-400/60 shadow-[0_0_30px_rgba(0,240,255,0.25)] overflow-hidden pointer-events-auto">
+  <div id="matrixToast"
+    class="fixed top-3 left-1/2 -translate-x-1/2 z-[60] w-[92%] max-w-2xl pointer-events-none opacity-0 -translate-y-4 transition-all duration-300">
+    <div
+      class="hud-panel rounded-xl bg-slate-950/95 border border-cyan-400/60 shadow-[0_0_30px_rgba(0,240,255,0.25)] overflow-hidden pointer-events-auto">
       <div class="px-4 py-3 flex items-start justify-between gap-3">
         <div class="flex-1 min-w-0">
           <div class="flex items-center gap-2 mb-1">
@@ -248,21 +279,27 @@
           </div>
           <p id="toastMessage" class="font-mono-hud text-xs sm:text-sm text-cyan-50 leading-relaxed"></p>
         </div>
-        <button id="closeToastBtn" type="button" class="text-slate-400 hover:text-cyan-200 font-mono-hud text-xs px-1.5 py-0.5 rounded border border-slate-700 hover:border-cyan-400/50 transition shrink-0" aria-label="Dismiss notification">
+        <button id="closeToastBtn" type="button"
+          class="text-slate-400 hover:text-cyan-200 font-mono-hud text-xs px-1.5 py-0.5 rounded border border-slate-700 hover:border-cyan-400/50 transition shrink-0"
+          aria-label="Dismiss notification">
           ✕
         </button>
       </div>
       <div class="w-full h-1 bg-slate-900">
-        <div id="toastProgressBar" class="h-full bg-gradient-to-r from-cyan-400 via-purple-400 to-amber-300 transition-none" style="width: 100%"></div>
+        <div id="toastProgressBar"
+          class="h-full bg-gradient-to-r from-cyan-400 via-purple-400 to-amber-300 transition-none" style="width: 100%">
+        </div>
       </div>
     </div>
   </div>
 
   <!-- High-Graphics Lock Screen & 1-Minute Cinematic Intro -->
-  <div id="lockOverlay" class="fixed inset-0 z-50 bg-[#02060f] flex items-center justify-center p-4 transition-all duration-700">
+  <div id="lockOverlay"
+    class="fixed inset-0 z-50 bg-[#02060f] flex items-center justify-center p-4 transition-all duration-700">
     <canvas id="lockCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
 
-    <div id="lockCard" class="relative z-10 w-full max-w-md hud-panel rounded-xl p-6 sm:p-7 bg-slate-950/80 border border-cyan-400/40 shadow-2xl text-center">
+    <div id="lockCard"
+      class="relative z-10 w-full max-w-md hud-panel rounded-xl p-6 sm:p-7 bg-slate-950/80 border border-cyan-400/40 shadow-2xl text-center">
       <div class="font-mono-hud text-[10px] tracking-[0.25em] text-cyan-400/80 mb-1">
         OPERATOR // AYUSH RAJPUT AND AKASH SINGH (CLASS 10TH)
       </div>
@@ -279,13 +316,16 @@
           <span>SYSTEM BOOT INTRO</span>
           <div class="flex items-center gap-2">
             <span id="introTimerText">01:00</span>
-            <button id="skipIntroBtn" type="button" class="px-2 py-0.5 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 text-[10px] transition">
+            <button id="skipIntroBtn" type="button"
+              class="px-2 py-0.5 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 text-[10px] transition">
               SKIP INTRO
             </button>
           </div>
         </div>
         <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/30">
-          <div id="introProgressBar" class="h-full bg-gradient-to-r from-blue-500 via-cyan-400 to-purple-400 transition-all duration-300" style="width: 2%"></div>
+          <div id="introProgressBar"
+            class="h-full bg-gradient-to-r from-blue-500 via-cyan-400 to-purple-400 transition-all duration-300"
+            style="width: 2%"></div>
         </div>
       </div>
 
@@ -300,21 +340,18 @@
         <!-- Step 1: Password -->
         <form id="step1Form" class="space-y-2.5">
           <div class="relative">
-            <input
-              id="lockPasswordInput"
-              type="password"
-              autocomplete="off"
-              placeholder="Step 1: Enter passkey..."
-              class="w-full bg-slate-950/90 border border-cyan-500/40 rounded-lg px-3.5 py-2.5 pr-16 text-sm font-mono-hud text-cyan-100 placeholder-slate-500 focus:outline-none focus:border-cyan-300"
-            />
-            <button id="togglePassVisBtn" type="button" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono-hud text-cyan-300/80 hover:text-cyan-200 px-1.5 py-0.5">
+            <input id="lockPasswordInput" type="password" autocomplete="off" placeholder="Step 1: Enter passkey..."
+              class="w-full bg-slate-950/90 border border-cyan-500/40 rounded-lg px-3.5 py-2.5 pr-16 text-sm font-mono-hud text-cyan-100 placeholder-slate-500 focus:outline-none focus:border-cyan-300" />
+            <button id="togglePassVisBtn" type="button"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono-hud text-cyan-300/80 hover:text-cyan-200 px-1.5 py-0.5">
               SHOW
             </button>
           </div>
           <div id="lockErrorMsg" class="hidden font-mono-hud text-xs text-rose-400 text-center">
             STEP 1 FAILED — INVALID PASSKEY
           </div>
-          <button type="submit" class="w-full py-2.5 rounded-lg bg-cyan-500/25 border border-cyan-400/60 text-cyan-100 font-hud text-xs tracking-[0.16em] hover:bg-cyan-500/40 transition">
+          <button type="submit"
+            class="w-full py-2.5 rounded-lg bg-cyan-500/25 border border-cyan-400/60 text-cyan-100 font-hud text-xs tracking-[0.16em] hover:bg-cyan-500/40 transition">
             VERIFY STEP 1
           </button>
         </form>
@@ -327,20 +364,24 @@
             </div>
             <div class="font-hud text-base text-cyan-300 tracking-wider">E = mc²</div>
           </div>
-          <button id="voiceUnlockBtn" type="button" class="w-full py-3 px-4 rounded-lg bg-gradient-to-r from-purple-500/30 to-cyan-500/30 border border-purple-400/70 text-purple-50 font-hud text-xs tracking-[0.15em] hover:from-purple-500/50 hover:to-cyan-500/50 transition flex items-center justify-center gap-2">
+          <button id="voiceUnlockBtn" type="button"
+            class="w-full py-3 px-4 rounded-lg bg-gradient-to-r from-purple-500/30 to-cyan-500/30 border border-purple-400/70 text-purple-50 font-hud text-xs tracking-[0.15em] hover:from-purple-500/50 hover:to-cyan-500/50 transition flex items-center justify-center gap-2">
             <span>🎙️</span><span>SPEAK "E = mc²" TO ENTER</span>
           </button>
           <div id="voiceUnlockStatus" class="hidden font-mono-hud text-[11px] text-purple-300 text-center">
             Listening...
           </div>
           <form id="voiceFallbackForm" class="hidden flex gap-2 pt-1">
-            <input id="voiceFallbackInput" type="text" autocomplete="off" placeholder="Mic unavailable? Type e=mc2" class="flex-1 bg-slate-950/90 border border-purple-500/40 rounded px-2.5 py-1.5 text-xs font-mono-hud text-purple-100 placeholder-slate-500 focus:outline-none" />
-            <button type="submit" class="px-3 py-1.5 rounded bg-purple-500/25 border border-purple-400/50 text-purple-100 font-hud text-[10px]">VERIFY</button>
+            <input id="voiceFallbackInput" type="text" autocomplete="off" placeholder="Mic unavailable? Type e=mc2"
+              class="flex-1 bg-slate-950/90 border border-purple-500/40 rounded px-2.5 py-1.5 text-xs font-mono-hud text-purple-100 placeholder-slate-500 focus:outline-none" />
+            <button type="submit"
+              class="px-3 py-1.5 rounded bg-purple-500/25 border border-purple-400/50 text-purple-100 font-hud text-[10px]">VERIFY</button>
           </form>
         </div>
 
         <div class="flex items-center justify-center pt-1">
-          <button id="thrillerAudioBtn" type="button" class="text-[10px] font-mono-hud px-3 py-1 rounded border border-rose-500/40 bg-rose-500/10 text-rose-200 hover:bg-rose-500/25 transition">
+          <button id="thrillerAudioBtn" type="button"
+            class="text-[10px] font-mono-hud px-3 py-1 rounded border border-rose-500/40 bg-rose-500/10 text-rose-200 hover:bg-rose-500/25 transition">
             🔊 THRILLER SFX: READY
           </button>
         </div>
@@ -365,51 +406,68 @@
 
       <!-- Mode Switcher -->
       <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="System Mode">
-        <button data-mode-btn="NORMAL" class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-cyan-400/50 bg-cyan-500/20 text-cyan-200 transition">
+        <button data-mode-btn="NORMAL"
+          class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-cyan-400/50 bg-cyan-500/20 text-cyan-200 transition">
           NORMAL
         </button>
-        <button data-mode-btn="COMBAT" class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-red-400/50 transition">
+        <button data-mode-btn="COMBAT"
+          class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-red-400/50 transition">
           COMBAT
         </button>
-        <button data-mode-btn="STEALTH" class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-violet-400/50 transition">
+        <button data-mode-btn="STEALTH"
+          class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-violet-400/50 transition">
           STEALTH
         </button>
-        <button data-mode-btn="DIAGNOSTIC" class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-emerald-400/50 transition">
+        <button data-mode-btn="DIAGNOSTIC"
+          class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-emerald-400/50 transition">
           DIAGNOSTIC
         </button>
-        <button data-mode-btn="QUARRIE" class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-purple-400/60 transition">
+        <button data-mode-btn="QUARRIE"
+          class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-purple-400/60 transition">
           QUARRIE
         </button>
-        <button data-mode-btn="RELATIVITY" class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-amber-400/60 transition">
+        <button data-mode-btn="RELATIVITY"
+          class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-amber-400/60 transition">
           RELATIVITY
         </button>
-        <button data-mode-btn="THERMO" class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-orange-400/60 transition">
+        <button data-mode-btn="THERMO"
+          class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-orange-400/60 transition">
           THERMO
         </button>
-        <button data-mode-btn="ELECTRO" class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-sky-400/60 transition">
+        <button data-mode-btn="ELECTRO"
+          class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-sky-400/60 transition">
           ELECTRO
         </button>
-        <button data-mode-btn="NUCLEAR" class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-lime-400/60 transition">
+        <button data-mode-btn="NUCLEAR"
+          class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-lime-400/60 transition">
           NUCLEAR
         </button>
-        <button data-mode-btn="ASSISTANT" class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-teal-400/60 transition">
+        <button data-mode-btn="ASSISTANT"
+          class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-teal-400/60 transition">
           AI ASSISTANT
         </button>
-        <button data-mode-btn="MUSIC" class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-pink-400/60 transition">
+        <button data-mode-btn="MUSIC"
+          class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-pink-400/60 transition">
           MUSIC
         </button>
       </div>
 
       <!-- Audio & Clock -->
       <div class="flex items-center gap-3">
-        <button id="toggleAudioBtn" class="px-2.5 py-1 rounded text-xs font-mono-hud border border-cyan-500/30 bg-slate-900/70 text-cyan-200 hover:bg-cyan-500/15 transition flex items-center gap-1.5" title="Toggle UI Sound & Voice">
+        <button id="toggleAudioBtn"
+          class="px-2.5 py-1 rounded text-xs font-mono-hud border border-cyan-500/30 bg-slate-900/70 text-cyan-200 hover:bg-cyan-500/15 transition flex items-center gap-1.5"
+          title="Toggle UI Sound & Voice">
           <span id="audioIcon">🔊</span>
           <span id="audioLabel">AUDIO: ON</span>
         </button>
-        <button id="speakTestBtn" class="px-2.5 py-1 rounded text-xs font-mono-hud border border-cyan-500/30 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition" title="Hear M.A.T.R.I.X. speak">
+        <button id="speakTestBtn"
+          class="px-2.5 py-1 rounded text-xs font-mono-hud border border-cyan-500/30 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition"
+          title="Hear M.A.T.R.I.X. speak">
           TALK
         </button>
-        <button id="lockBtn" class="px-2.5 py-1 rounded text-xs font-mono-hud border border-rose-500/35 bg-rose-500/10 text-rose-200 hover:bg-rose-500/25 transition" title="Lock M.A.T.R.I.X.">
+        <button id="lockBtn"
+          class="px-2.5 py-1 rounded text-xs font-mono-hud border border-rose-500/35 bg-rose-500/10 text-rose-200 hover:bg-rose-500/25 transition"
+          title="Lock M.A.T.R.I.X.">
           LOCK
         </button>
         <div class="text-right font-mono-hud leading-tight hidden sm:block">
@@ -439,7 +497,8 @@
               <span id="reactorVal" class="text-cyan-300">94%</span>
             </div>
             <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/20">
-              <div id="reactorBar" class="h-full bg-gradient-to-r from-blue-500 to-cyan-300 transition-all duration-500" style="width: 94%"></div>
+              <div id="reactorBar" class="h-full bg-gradient-to-r from-blue-500 to-cyan-300 transition-all duration-500"
+                style="width: 94%"></div>
             </div>
           </div>
 
@@ -449,7 +508,8 @@
               <span id="cpuVal" class="text-cyan-300">32%</span>
             </div>
             <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/20">
-              <div id="cpuBar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-300 transition-all duration-500" style="width: 32%"></div>
+              <div id="cpuBar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-300 transition-all duration-500"
+                style="width: 32%"></div>
             </div>
           </div>
 
@@ -459,7 +519,8 @@
               <span id="memVal" class="text-cyan-300">61%</span>
             </div>
             <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/20">
-              <div id="memBar" class="h-full bg-gradient-to-r from-sky-500 to-indigo-400 transition-all duration-500" style="width: 61%"></div>
+              <div id="memBar" class="h-full bg-gradient-to-r from-sky-500 to-indigo-400 transition-all duration-500"
+                style="width: 61%"></div>
             </div>
           </div>
 
@@ -469,7 +530,8 @@
               <span id="hullVal" class="text-emerald-300">100%</span>
             </div>
             <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/20">
-              <div id="hullBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-500" style="width: 100%"></div>
+              <div id="hullBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-500"
+                style="width: 100%"></div>
             </div>
           </div>
         </div>
@@ -479,7 +541,8 @@
       <div class="hud-panel rounded-lg p-4">
         <div class="flex items-center justify-between mb-3">
           <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300">Power Routing</h2>
-          <button id="resetPowerBtn" class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/15 transition">
+          <button id="resetPowerBtn"
+            class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/15 transition">
             BALANCE
           </button>
         </div>
@@ -515,7 +578,8 @@
           </div>
         </div>
 
-        <div class="mt-3 pt-2.5 border-t border-cyan-500/20 flex justify-between items-center font-mono-hud text-[11px]">
+        <div
+          class="mt-3 pt-2.5 border-t border-cyan-500/20 flex justify-between items-center font-mono-hud text-[11px]">
           <span class="text-slate-400">TOTAL DRAW</span>
           <span id="totalDrawVal" class="text-amber-300 font-semibold">275 / 400 MW</span>
         </div>
@@ -542,9 +606,11 @@
         </div>
 
         <!-- Dynamic Physics Telemetry Matrix (for QUARRIE, RELATIVITY, THERMO, ELECTRO, NUCLEAR) -->
-        <div id="quarriePanel" class="hidden w-full mt-1 mb-2 p-2.5 rounded border border-purple-500/35 bg-slate-950/55 font-mono-hud text-[11px]">
+        <div id="quarriePanel"
+          class="hidden w-full mt-1 mb-2 p-2.5 rounded border border-purple-500/35 bg-slate-950/55 font-mono-hud text-[11px]">
           <div class="flex items-center justify-between text-cyan-300 mb-1.5">
-            <span id="physTitle" class="font-hud tracking-wider text-[10px]">Q.U.A.R.R.I.E. // QUANTUM-MECHANICAL MATRIX</span>
+            <span id="physTitle" class="font-hud tracking-wider text-[10px]">Q.U.A.R.R.I.E. // QUANTUM-MECHANICAL
+              MATRIX</span>
             <span id="physConst" class="text-amber-300">ħ = 1.054×10⁻³⁴ J·s</span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
@@ -568,31 +634,38 @@
         </div>
 
         <!-- AI Assistant Conversational Panel (shown when ASSISTANT mode is active) -->
-        <div id="assistantPanel" class="hidden w-full mt-1 mb-2 p-2.5 rounded border border-teal-400/40 bg-teal-950/25 font-mono-hud text-[11px]">
+        <div id="assistantPanel"
+          class="hidden w-full mt-1 mb-2 p-2.5 rounded border border-teal-400/40 bg-teal-950/25 font-mono-hud text-[11px]">
           <div class="flex flex-wrap items-center justify-between gap-2 text-teal-300 mb-2">
             <span class="font-hud tracking-wider text-[10px]">M.A.T.R.I.X. // AI VOICE ASSISTANT</span>
-            <button id="handsFreeBtn" type="button" class="px-2 py-0.5 rounded border border-teal-400/40 bg-teal-500/15 text-teal-200 hover:bg-teal-500/30 transition text-[10px]">
+            <button id="handsFreeBtn" type="button"
+              class="px-2 py-0.5 rounded border border-teal-400/40 bg-teal-500/15 text-teal-200 hover:bg-teal-500/30 transition text-[10px]">
               HANDS-FREE MIC: OFF
             </button>
           </div>
           <div class="flex flex-wrap gap-1.5 justify-center">
-            <button data-cmd="Hello Matrix, talk to me" class="quick-cmd px-2 py-1 rounded border border-teal-400/30 bg-slate-950/60 text-teal-200 hover:bg-teal-500/20 transition text-[10px]">
+            <button data-cmd="Hello Matrix, talk to me"
+              class="quick-cmd px-2 py-1 rounded border border-teal-400/30 bg-slate-950/60 text-teal-200 hover:bg-teal-500/20 transition text-[10px]">
               Greet Me
             </button>
-            <button data-cmd="Tell me a joke" class="quick-cmd px-2 py-1 rounded border border-teal-400/30 bg-slate-950/60 text-teal-200 hover:bg-teal-500/20 transition text-[10px]">
+            <button data-cmd="Tell me a joke"
+              class="quick-cmd px-2 py-1 rounded border border-teal-400/30 bg-slate-950/60 text-teal-200 hover:bg-teal-500/20 transition text-[10px]">
               Tell a Joke
             </button>
-            <button data-cmd="Quiz me on physics" class="quick-cmd px-2 py-1 rounded border border-teal-400/30 bg-slate-950/60 text-teal-200 hover:bg-teal-500/20 transition text-[10px]">
+            <button data-cmd="Quiz me on physics"
+              class="quick-cmd px-2 py-1 rounded border border-teal-400/30 bg-slate-950/60 text-teal-200 hover:bg-teal-500/20 transition text-[10px]">
               Physics Quiz
             </button>
-            <button data-cmd="Motivate me" class="quick-cmd px-2 py-1 rounded border border-teal-400/30 bg-slate-950/60 text-teal-200 hover:bg-teal-500/20 transition text-[10px]">
+            <button data-cmd="Motivate me"
+              class="quick-cmd px-2 py-1 rounded border border-teal-400/30 bg-slate-950/60 text-teal-200 hover:bg-teal-500/20 transition text-[10px]">
               Motivate Me
             </button>
           </div>
         </div>
 
         <!-- Embedded YouTube Music Player Panel (shown when MUSIC mode is active) -->
-        <div id="musicPanel" class="hidden w-full mt-1 mb-2 p-3 rounded-lg border border-pink-500/40 bg-slate-950/75 font-mono-hud text-[11px] space-y-2.5">
+        <div id="musicPanel"
+          class="hidden w-full mt-1 mb-2 p-3 rounded-lg border border-pink-500/40 bg-slate-950/75 font-mono-hud text-[11px] space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2 text-pink-300">
             <span class="font-hud tracking-wider text-[10px]">M.A.T.R.I.X. // YOUTUBE AUDIO STREAM</span>
             <span id="nowPlayingLabel" class="text-cyan-300 truncate max-w-[220px]">READY — COMMAND A SONG</span>
@@ -600,53 +673,51 @@
 
           <!-- Embedded YouTube Player (stays inside M.A.T.R.I.X.) -->
           <div class="relative w-full aspect-video rounded-lg overflow-hidden border border-pink-500/30 bg-black">
-            <iframe
-              id="ytPlayerFrame"
-              title="M.A.T.R.I.X. YouTube Music Player"
-              class="w-full h-full"
-              src="about:blank"
-              allow="autoplay; encrypted-media; picture-in-picture"
-              allowfullscreen
-            ></iframe>
-            <div id="ytPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-slate-950/90">
+            <iframe id="ytPlayerFrame" title="M.A.T.R.I.X. YouTube Music Player" class="w-full h-full" src="about:blank"
+              allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+            <div id="ytPlaceholder"
+              class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-slate-950/90">
               <div class="text-2xl mb-1">🎵</div>
               <div class="font-hud text-xs text-pink-300 tracking-wider">YOUTUBE INTERFACE READY</div>
-              <p class="text-[11px] text-slate-400 mt-1">Type or say "Play &lt;song name&gt;" or pick a preset below.</p>
+              <p class="text-[11px] text-slate-400 mt-1">Type or say "Play &lt;song name&gt;" or pick a preset below.
+              </p>
             </div>
           </div>
 
           <!-- Direct Song Search Bar + Stop -->
           <form id="musicSearchForm" class="flex gap-2">
-            <input
-              id="musicSearchInput"
-              type="text"
-              autocomplete="off"
-              placeholder="Enter song or artist name..."
-              class="flex-1 min-w-0 bg-slate-900/90 border border-pink-500/35 rounded px-2.5 py-1.5 text-xs text-pink-100 placeholder-slate-500 focus:outline-none focus:border-pink-400"
-            />
-            <button type="submit" class="px-3 py-1.5 rounded bg-pink-500/25 border border-pink-400/60 text-pink-100 font-hud text-[10px] hover:bg-pink-500/40 transition">
+            <input id="musicSearchInput" type="text" autocomplete="off" placeholder="Enter song or artist name..."
+              class="flex-1 min-w-0 bg-slate-900/90 border border-pink-500/35 rounded px-2.5 py-1.5 text-xs text-pink-100 placeholder-slate-500 focus:outline-none focus:border-pink-400" />
+            <button type="submit"
+              class="px-3 py-1.5 rounded bg-pink-500/25 border border-pink-400/60 text-pink-100 font-hud text-[10px] hover:bg-pink-500/40 transition">
               PLAY
             </button>
-            <button id="stopMusicBtn" type="button" class="px-2.5 py-1.5 rounded bg-slate-800 border border-slate-600 text-slate-300 font-hud text-[10px] hover:border-rose-400/60 transition">
+            <button id="stopMusicBtn" type="button"
+              class="px-2.5 py-1.5 rounded bg-slate-800 border border-slate-600 text-slate-300 font-hud text-[10px] hover:border-rose-400/60 transition">
               STOP
             </button>
           </form>
 
           <!-- Quick Song Presets -->
           <div class="flex flex-wrap gap-1.5 justify-center">
-            <button type="button" data-song="lofi hip hop radio beats to relax study to" class="song-preset px-2 py-1 rounded border border-pink-400/30 bg-pink-500/10 text-pink-200 hover:bg-pink-500/25 text-[10px] transition">
+            <button type="button" data-song="lofi hip hop radio beats to relax study to"
+              class="song-preset px-2 py-1 rounded border border-pink-400/30 bg-pink-500/10 text-pink-200 hover:bg-pink-500/25 text-[10px] transition">
               Lo-Fi Study
             </button>
-            <button type="button" data-song="Iron Man Driving With The Top Down OST" class="song-preset px-2 py-1 rounded border border-pink-400/30 bg-pink-500/10 text-pink-200 hover:bg-pink-500/25 text-[10px] transition">
+            <button type="button" data-song="Iron Man Driving With The Top Down OST"
+              class="song-preset px-2 py-1 rounded border border-pink-400/30 bg-pink-500/10 text-pink-200 hover:bg-pink-500/25 text-[10px] transition">
               Stark Theme
             </button>
-            <button type="button" data-song="Interstellar Main Theme Hans Zimmer" class="song-preset px-2 py-1 rounded border border-pink-400/30 bg-pink-500/10 text-pink-200 hover:bg-pink-500/25 text-[10px] transition">
+            <button type="button" data-song="Interstellar Main Theme Hans Zimmer"
+              class="song-preset px-2 py-1 rounded border border-pink-400/30 bg-pink-500/10 text-pink-200 hover:bg-pink-500/25 text-[10px] transition">
               Interstellar
             </button>
-            <button type="button" data-song="synthwave cyberpunk instrumental" class="song-preset px-2 py-1 rounded border border-pink-400/30 bg-pink-500/10 text-pink-200 hover:bg-pink-500/25 text-[10px] transition">
+            <button type="button" data-song="synthwave cyberpunk instrumental"
+              class="song-preset px-2 py-1 rounded border border-pink-400/30 bg-pink-500/10 text-pink-200 hover:bg-pink-500/25 text-[10px] transition">
               Synthwave
             </button>
-            <a id="ytExternalLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded border border-cyan-500/30 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 text-[10px] transition">
+            <a id="ytExternalLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer"
+              class="px-2 py-1 rounded border border-cyan-500/30 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 text-[10px] transition">
               YouTube ↗
             </a>
           </div>
@@ -654,31 +725,40 @@
 
         <!-- Quick Protocol Chips -->
         <div class="w-full flex flex-wrap justify-center gap-1.5 mt-2">
-          <button data-cmd="Run full system diagnostics" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-cyan-500/10 border border-cyan-500/30 text-cyan-200 hover:bg-cyan-500/25 transition">
+          <button data-cmd="Run full system diagnostics"
+            class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-cyan-500/10 border border-cyan-500/30 text-cyan-200 hover:bg-cyan-500/25 transition">
             Diagnostics
           </button>
-          <button data-cmd="Initiate perimeter radar scan" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-cyan-500/10 border border-cyan-500/30 text-cyan-200 hover:bg-cyan-500/25 transition">
+          <button data-cmd="Initiate perimeter radar scan"
+            class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-cyan-500/10 border border-cyan-500/30 text-cyan-200 hover:bg-cyan-500/25 transition">
             Perimeter Scan
           </button>
-          <button data-cmd="Activate House Party Protocol" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-amber-500/10 border border-amber-500/30 text-amber-200 hover:bg-amber-500/25 transition">
+          <button data-cmd="Activate House Party Protocol"
+            class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-amber-500/10 border border-amber-500/30 text-amber-200 hover:bg-amber-500/25 transition">
             House Party
           </button>
-          <button data-cmd="Report suit status and power" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-cyan-500/10 border border-cyan-500/30 text-cyan-200 hover:bg-cyan-500/25 transition">
+          <button data-cmd="Report suit status and power"
+            class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-cyan-500/10 border border-cyan-500/30 text-cyan-200 hover:bg-cyan-500/25 transition">
             Suit Status
           </button>
-          <button data-cmd="Activate Quarrie quantum mechanical mode" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-purple-500/15 border border-purple-400/40 text-purple-200 hover:bg-purple-500/30 transition">
+          <button data-cmd="Activate Quarrie quantum mechanical mode"
+            class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-purple-500/15 border border-purple-400/40 text-purple-200 hover:bg-purple-500/30 transition">
             Quarrie Mode
           </button>
-          <button data-cmd="Explain Maxwell equations" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-sky-500/15 border border-sky-400/40 text-sky-200 hover:bg-sky-500/30 transition">
+          <button data-cmd="Explain Maxwell equations"
+            class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-sky-500/15 border border-sky-400/40 text-sky-200 hover:bg-sky-500/30 transition">
             Maxwell's Eq
           </button>
-          <button data-cmd="Explain General Relativity" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-amber-500/15 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 transition">
+          <button data-cmd="Explain General Relativity"
+            class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-amber-500/15 border border-amber-400/40 text-amber-200 hover:bg-amber-500/30 transition">
             Relativity
           </button>
-          <button data-cmd="Explain Thermodynamics and Entropy" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-orange-500/15 border border-orange-400/40 text-orange-200 hover:bg-orange-500/30 transition">
+          <button data-cmd="Explain Thermodynamics and Entropy"
+            class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-orange-500/15 border border-orange-400/40 text-orange-200 hover:bg-orange-500/30 transition">
             Entropy
           </button>
-          <button data-cmd="help" class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-slate-800/80 border border-slate-600/50 text-slate-300 hover:bg-slate-700/80 transition">
+          <button data-cmd="help"
+            class="quick-cmd px-2.5 py-1 rounded-full text-[11px] font-mono-hud bg-slate-800/80 border border-slate-600/50 text-slate-300 hover:bg-slate-700/80 transition">
             Commands
           </button>
         </div>
@@ -689,31 +769,41 @@
         <div class="flex items-center justify-between mb-2">
           <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300">Neural Command Log</h2>
           <div class="flex items-center gap-1.5">
-            <button id="replayVoiceBtn" type="button" class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition" title="Replay last answer aloud">
+            <button id="replayVoiceBtn" type="button"
+              class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition"
+              title="Replay last answer aloud">
               🔊 SPEAK LAST
             </button>
-            <button id="clearLogBtn" class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-slate-600 text-slate-300 hover:border-cyan-400/50 hover:text-cyan-200 transition">
+            <button id="clearLogBtn"
+              class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-slate-600 text-slate-300 hover:border-cyan-400/50 hover:text-cyan-200 transition">
               CLEAR LOG
             </button>
           </div>
         </div>
 
-        <div id="terminalLog" class="hud-scroll h-40 overflow-y-auto space-y-2 pr-1 font-mono-hud text-xs bg-slate-950/60 border border-cyan-500/15 rounded p-3 mb-3">
+        <div id="terminalLog"
+          class="hud-scroll h-40 overflow-y-auto space-y-2 pr-1 font-mono-hud text-xs bg-slate-950/60 border border-cyan-500/15 rounded p-3 mb-3">
           <!-- Messages injected by JS -->
         </div>
 
         <form id="commandForm" class="flex gap-2 items-center">
-          <button type="button" id="voiceBtn" class="px-3 py-2 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition text-xs font-hud tracking-wider shrink-0 flex items-center gap-1" title="Talk to M.A.T.R.I.X. via Microphone">
+          <input type="file" id="matrixImageInput" accept="image/png,image/jpeg,image/webp" hidden />
+
+          <button type="button" id="imageUploadBtn"
+            class="px-3 py-2 rounded border border-purple-500/40 bg-purple-500/10 text-purple-200 hover:bg-purple-500/25 transition text-xs shrink-0"
+            title="Upload image for AI analysis">
+            🖼️ IMAGE
+          </button>
+          <button type="button" id="voiceBtn"
+            class="px-3 py-2 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition text-xs font-hud tracking-wider shrink-0 flex items-center gap-1"
+            title="Talk to M.A.T.R.I.X. via Microphone">
             <span>🎙️</span><span>MIC</span>
           </button>
-          <input
-            id="commandInput"
-            type="text"
-            autocomplete="off"
+          <input id="commandInput" type="text" autocomplete="off"
             placeholder="Issue command to M.A.T.R.I.X. (e.g., 'scan perimeter', 'combat mode')..."
-            class="flex-1 min-w-0 bg-slate-950/80 border border-cyan-500/30 rounded px-3 py-2 text-xs font-mono-hud text-cyan-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400"
-          />
-          <button type="submit" class="px-4 py-2 rounded bg-cyan-500/25 border border-cyan-400/50 text-cyan-100 font-hud text-xs tracking-wider hover:bg-cyan-500/40 transition shrink-0">
+            class="flex-1 min-w-0 bg-slate-950/80 border border-cyan-500/30 rounded px-3 py-2 text-xs font-mono-hud text-cyan-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+          <button type="submit"
+            class="px-4 py-2 rounded bg-cyan-500/25 border border-cyan-400/50 text-cyan-100 font-hud text-xs tracking-wider hover:bg-cyan-500/40 transition shrink-0">
             EXECUTE
           </button>
         </form>
@@ -726,7 +816,8 @@
       <div class="hud-panel rounded-lg p-4">
         <div class="flex items-center justify-between mb-2">
           <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300">Tactical Radar</h2>
-          <button id="scanBtn" class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition">
+          <button id="scanBtn"
+            class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition">
             PING
           </button>
         </div>
@@ -751,14 +842,10 @@
   </main>
 
   <!-- Special Floating Mic Button -->
-  <button
-    id="floatingMicBtn"
-    type="button"
-    title="Talk to M.A.T.R.I.X."
-    aria-label="Floating Voice Microphone"
-    class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-slate-950/90 border-2 border-cyan-400/75 text-cyan-200 shadow-[0_0_24px_rgba(0,240,255,0.45)] hover:scale-105 active:scale-95 transition-all flex flex-col items-center justify-center backdrop-blur-md"
-  >
-    <span id="floatingMicRing" class="absolute inset-0 rounded-full border border-cyan-300/60 animate-ping opacity-30 pointer-events-none"></span>
+  <button id="floatingMicBtn" type="button" title="Talk to M.A.T.R.I.X." aria-label="Floating Voice Microphone"
+    class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-slate-950/90 border-2 border-cyan-400/75 text-cyan-200 shadow-[0_0_24px_rgba(0,240,255,0.45)] hover:scale-105 active:scale-95 transition-all flex flex-col items-center justify-center backdrop-blur-md">
+    <span id="floatingMicRing"
+      class="absolute inset-0 rounded-full border border-cyan-300/60 animate-ping opacity-30 pointer-events-none"></span>
     <span class="text-xl leading-none">🎙️</span>
     <span id="floatingMicLabel" class="font-hud text-[8px] tracking-widest text-cyan-300 mt-0.5">MIC</span>
   </button>
@@ -812,7 +899,7 @@
           if (Ctx) audioCtx = new Ctx();
         }
         if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
+          audioCtx.resume().catch(() => { });
         }
         return audioCtx;
       }
@@ -831,7 +918,7 @@
           gain.connect(ctx.destination);
           osc.start();
           osc.stop(ctx.currentTime + duration);
-        } catch (_) {}
+        } catch (_) { }
       }
 
       function playChime() {
@@ -883,7 +970,7 @@
         if (!state.audioEnabled || !('speechSynthesis' in window)) return;
         try {
           if (window.speechSynthesis.paused) window.speechSynthesis.resume();
-        } catch (_) {}
+        } catch (_) { }
       }
 
       function speak(text) {
@@ -909,7 +996,7 @@
               .replace(/M\.A\.T\.R\.I\.X\.?/gi, 'Matrix')
               .trim();
 
-          const utter = new SpeechSynthesisUtterance(cleanText);
+            const utter = new SpeechSynthesisUtterance(cleanText);
             selectedJarvisVoice = pickJarvisVoice();
             if (selectedJarvisVoice && selectedJarvisVoice.lang.toLowerCase().startsWith('en')) {
               utter.voice = selectedJarvisVoice;
@@ -927,7 +1014,7 @@
             utter.onend = () => {
               if (state.coreState === 'SPEAKING') setCoreState('STANDBY');
               if (state.handsFree && state.mode === 'ASSISTANT' && recognition) {
-                try { recognition.start(); } catch (_) {}
+                try { recognition.start(); } catch (_) { }
               }
             };
             synth.speak(utter);
@@ -939,7 +1026,7 @@
           } else {
             doSpeak();
           }
-        } catch (_) {}
+        } catch (_) { }
       }
 
       // --- DOM Elements ---
@@ -994,63 +1081,63 @@
         state.mode = mode;
         document.body.setAttribute('data-mode', mode);
         function updatePhysicsPanelMeta(mode) {
-        const configs = {
-          QUARRIE: {
-            title: 'Q.U.A.R.R.I.E. // QUANTUM-MECHANICAL MATRIX',
-            c: 'ħ = 1.054×10⁻³⁴ J·s',
-            l1: 'COHERENCE ψ', v1: '98.4%',
-            l2: 'ENTANGLEMENT', v2: '16 QUBITS',
-            l3: 'TORQUE τ', v3: '420 N·m',
-            l4: 'RESONANCE ω', v4: '62.8 rad/s'
-          },
-          RELATIVITY: {
-            title: 'RELATIVITY // SPACETIME & GRAVITATION',
-            c: 'c = 2.998×10⁸ m/s',
-            l1: 'LORENTZ γ', v1: '2.294 (0.9c)',
-            l2: 'SCHWARZSCHILD rₛ', v2: '2.95 km/M☉',
-            l3: 'E = mc²', v3: '8.99×10¹⁶ J/kg',
-            l4: 'CURVATURE R', v4: '1.42×10⁻⁶ m⁻²'
-          },
-          THERMO: {
-            title: 'THERMODYNAMICS // STATISTICAL MECHANICS',
-            c: 'kB = 1.381×10⁻²³ J/K',
-            l1: 'CARNOT η', v1: '75.8%',
-            l2: 'ENTROPY ΔS', v2: '+4.12 J/K',
-            l3: 'PRESSURE P', v3: '101.3 kPa',
-            l4: 'FREE ENERGY ΔG', v4: '-28.4 kJ'
-          },
-          ELECTRO: {
-            title: 'ELECTROMAGNETISM // MAXWELL & OPTICS',
-            c: 'ε₀ = 8.854×10⁻¹² F/m',
-            l1: 'E-FIELD |E|', v1: '4.80 kV/m',
-            l2: 'B-FIELD |B|', v2: '1.25 Tesla',
-            l3: 'POYNTING S', v3: '1.91 MW/m²',
-            l4: 'IMPEDANCE Z₀', v4: '376.7 Ω'
-          },
-          NUCLEAR: {
-            title: 'NUCLEAR // PARTICLE & STANDARD MODEL',
-            c: 'α ≈ 1/137.036',
-            l1: 'BINDING E/A', v1: '8.79 MeV',
-            l2: 'HALF-LIFE t½', v2: '5.27 yr',
-            l3: 'STRONG αs', v3: '0.118',
-            l4: 'HIGGS VEV', v4: '246 GeV'
-          }
-        };
-        const cfg = configs[mode];
-        if (!cfg) return;
-        document.getElementById('physTitle').textContent = cfg.title;
-        document.getElementById('physConst').textContent = cfg.c;
-        document.getElementById('physL1').textContent = cfg.l1;
-        document.getElementById('qCoherence').textContent = cfg.v1;
-        document.getElementById('physL2').textContent = cfg.l2;
-        document.getElementById('qEntangle').textContent = cfg.v2;
-        document.getElementById('physL3').textContent = cfg.l3;
-        document.getElementById('mTorque').textContent = cfg.v3;
-        document.getElementById('physL4').textContent = cfg.l4;
-        document.getElementById('mFreq').textContent = cfg.v4;
-      }
+          const configs = {
+            QUARRIE: {
+              title: 'Q.U.A.R.R.I.E. // QUANTUM-MECHANICAL MATRIX',
+              c: 'ħ = 1.054×10⁻³⁴ J·s',
+              l1: 'COHERENCE ψ', v1: '98.4%',
+              l2: 'ENTANGLEMENT', v2: '16 QUBITS',
+              l3: 'TORQUE τ', v3: '420 N·m',
+              l4: 'RESONANCE ω', v4: '62.8 rad/s'
+            },
+            RELATIVITY: {
+              title: 'RELATIVITY // SPACETIME & GRAVITATION',
+              c: 'c = 2.998×10⁸ m/s',
+              l1: 'LORENTZ γ', v1: '2.294 (0.9c)',
+              l2: 'SCHWARZSCHILD rₛ', v2: '2.95 km/M☉',
+              l3: 'E = mc²', v3: '8.99×10¹⁶ J/kg',
+              l4: 'CURVATURE R', v4: '1.42×10⁻⁶ m⁻²'
+            },
+            THERMO: {
+              title: 'THERMODYNAMICS // STATISTICAL MECHANICS',
+              c: 'kB = 1.381×10⁻²³ J/K',
+              l1: 'CARNOT η', v1: '75.8%',
+              l2: 'ENTROPY ΔS', v2: '+4.12 J/K',
+              l3: 'PRESSURE P', v3: '101.3 kPa',
+              l4: 'FREE ENERGY ΔG', v4: '-28.4 kJ'
+            },
+            ELECTRO: {
+              title: 'ELECTROMAGNETISM // MAXWELL & OPTICS',
+              c: 'ε₀ = 8.854×10⁻¹² F/m',
+              l1: 'E-FIELD |E|', v1: '4.80 kV/m',
+              l2: 'B-FIELD |B|', v2: '1.25 Tesla',
+              l3: 'POYNTING S', v3: '1.91 MW/m²',
+              l4: 'IMPEDANCE Z₀', v4: '376.7 Ω'
+            },
+            NUCLEAR: {
+              title: 'NUCLEAR // PARTICLE & STANDARD MODEL',
+              c: 'α ≈ 1/137.036',
+              l1: 'BINDING E/A', v1: '8.79 MeV',
+              l2: 'HALF-LIFE t½', v2: '5.27 yr',
+              l3: 'STRONG αs', v3: '0.118',
+              l4: 'HIGGS VEV', v4: '246 GeV'
+            }
+          };
+          const cfg = configs[mode];
+          if (!cfg) return;
+          document.getElementById('physTitle').textContent = cfg.title;
+          document.getElementById('physConst').textContent = cfg.c;
+          document.getElementById('physL1').textContent = cfg.l1;
+          document.getElementById('qCoherence').textContent = cfg.v1;
+          document.getElementById('physL2').textContent = cfg.l2;
+          document.getElementById('qEntangle').textContent = cfg.v2;
+          document.getElementById('physL3').textContent = cfg.l3;
+          document.getElementById('mTorque').textContent = cfg.v3;
+          document.getElementById('physL4').textContent = cfg.l4;
+          document.getElementById('mFreq').textContent = cfg.v4;
+        }
 
-      document.querySelectorAll('.mode-btn').forEach(btn => {
+        document.querySelectorAll('.mode-btn').forEach(btn => {
           const isMatch = btn.dataset.modeBtn === mode;
           btn.className = isMatch
             ? 'mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-cyan-400/60 bg-cyan-500/25 text-white transition'
@@ -1197,15 +1284,13 @@
         state.subsystems.forEach(sub => {
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `w-full flex items-center justify-between px-2.5 py-2 rounded border transition text-left ${
-            sub.active
-              ? 'border-cyan-500/35 bg-cyan-500/10 text-cyan-100'
-              : 'border-slate-700/70 bg-slate-900/50 text-slate-400'
-          }`;
+          btn.className = `w-full flex items-center justify-between px-2.5 py-2 rounded border transition text-left ${sub.active
+            ? 'border-cyan-500/35 bg-cyan-500/10 text-cyan-100'
+            : 'border-slate-700/70 bg-slate-900/50 text-slate-400'
+            }`;
           btn.innerHTML = `
             <span class="truncate pr-2">${sub.name}</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded ${
-              sub.active ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-slate-800 text-slate-400 border border-slate-700'
+            <span class="text-[10px] px-1.5 py-0.5 rounded ${sub.active ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-slate-800 text-slate-400 border border-slate-700'
             }">${sub.active ? 'ACTIVE' : 'OFFLINE'}</span>
           `;
           btn.addEventListener('click', () => {
@@ -1260,45 +1345,105 @@
             const sentences = data.extract.match(/[^.!?]+[.!?]+/g) || [data.extract];
             return sentences.slice(0, 2).join(' ').trim();
           }
-        } catch (_) {}
+        } catch (_) { }
         return null;
       }
 
-async function askAI(prompt) {
-    try {
-        const response = await fetch(
+      async function askAI(prompt) {
+        try {
+          const response = await fetch(
             "https://matrix-backend-tmqi.onrender.com/chat",
             {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    prompt: prompt
-                })
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                prompt: prompt
+              })
             }
-        );
+          );
 
-        const data = await response.json();
+          const data = await response.json();
 
-        if (!response.ok) {
+          if (!response.ok) {
             throw new Error(
-                data.answer || `Server Error: ${response.status}`
+              data.answer || `Server Error: ${response.status}`
             );
-        }
+          }
 
-        if (!data.answer) {
+          if (!data.answer) {
             throw new Error("AI returned an empty response.");
+          }
+
+          return data.answer;
+
+        } catch (error) {
+          console.error("MATRIX FRONTEND ERROR:", error);
+
+          throw error;
+        }
+      }
+
+      async function analyzeImage(prompt, image, mimeType) {
+        try {
+          const response = await fetch(
+            "https://matrix-backend-tmqi.onrender.com/analyze-image",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                prompt: prompt,
+                image: image,
+                mimeType: mimeType
+              })
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(
+              data.answer || `Server Error: ${response.status}`
+            );
+          }
+
+          if (!data.answer) {
+            throw new Error("Image analysis returned an empty response.");
+          }
+
+          return data.answer;
+
+        } catch (error) {
+          console.error("MATRIX IMAGE ERROR:", error);
+          throw error;
+        }
+      }
+
+      const imageUploadBtn = document.getElementById("imageUploadBtn");
+      const matrixImageInput = document.getElementById("matrixImageInput");
+
+      imageUploadBtn.addEventListener("click", () => {
+        matrixImageInput.click();
+      });
+
+      matrixImageInput.addEventListener("change", () => {
+        const file = matrixImageInput.files[0];
+
+        if (!file) return;
+
+        if (file.size > 5 * 1024 * 1024) {
+          alert("Image must be smaller than 5 MB.");
+          matrixImageInput.value = "";
+          return;
         }
 
-        return data.answer;
+        console.log("MATRIX image selected:", file.name);
 
-    } catch (error) {
-        console.error("MATRIX FRONTEND ERROR:", error);
-
-        throw error;
-    }
-}
+        alert("Image selected successfully: " + file.name);
+      });
 
       // --- Command & Question Processing ---
       async function processCommand(raw) {
@@ -1458,11 +1603,11 @@ async function askAI(prompt) {
                 reply = `The answer is ${Number(mathResult.toFixed(6))}, sir.`;
               } else {
                 // 3. Query the local Gemini server, then use Wikipedia or a graceful fallback
-try {
-    reply = await askAI(cmd);
-} catch (error) {
-    reply = "M.A.T.R.I.X. is unable to connect to the AI server. Please check the server.";
-}
+                try {
+                  reply = await askAI(cmd);
+                } catch (error) {
+                  reply = "M.A.T.R.I.X. is unable to connect to the AI server. Please check the server.";
+                }
               }
             }
           }
@@ -1475,11 +1620,63 @@ try {
         })();
       }
 
-      commandForm.addEventListener('submit', (e) => {
+      let selectedMatrixImage = null;
+
+      matrixImageInput.addEventListener("change", () => {
+        const file = matrixImageInput.files[0];
+
+        if (!file) return;
+
+        if (file.size > 5 * 1024 * 1024) {
+          alert("Image must be smaller than 5 MB.");
+          matrixImageInput.value = "";
+          return;
+        }
+
+        selectedMatrixImage = file;
+        appendLog("M.A.T.R.I.X.", "Image loaded: " + file.name);
+      });
+
+      commandForm.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const val = commandInput.value;
+
+        const val = commandInput.value.trim();
         commandInput.value = '';
-        processCommand(val);
+
+        if (!selectedMatrixImage) {
+          if (val) processCommand(val);
+          return;
+        }
+
+        const file = selectedMatrixImage;
+        selectedMatrixImage = null;
+        matrixImageInput.value = "";
+
+        try {
+          appendLog("M.A.T.R.I.X.", "Analysing image...");
+
+          const reader = new FileReader();
+
+          const imageData = await new Promise((resolve, reject) => {
+            reader.onload = () => resolve(reader.result.split(",")[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+
+          const reply = await analyzeImage(
+            val || "Describe this image in detail.",
+            imageData,
+            file.type
+          );
+
+          appendLog("M.A.T.R.I.X.", reply);
+          triggerAnswerVFX();
+          speak(reply);
+
+        } catch (error) {
+          console.error(error);
+          appendLog("M.A.T.R.I.X.", "Image analysis failed. Please try again.");
+        }
       });
 
       document.querySelectorAll('.quick-cmd').forEach(btn => {
@@ -2059,7 +2256,7 @@ try {
           ? 'px-2 py-0.5 rounded border border-amber-400/60 bg-amber-500/20 text-amber-200 transition text-[10px]'
           : 'px-2 py-0.5 rounded border border-teal-400/40 bg-teal-500/15 text-teal-200 hover:bg-teal-500/30 transition text-[10px]';
         if (state.handsFree && recognition) {
-          try { recognition.start(); } catch (_) {}
+          try { recognition.start(); } catch (_) { }
         }
       });
 
@@ -2205,7 +2402,7 @@ try {
           pingGain.connect(ctx.destination);
           ping.start(now + 0.3);
           ping.stop(now + 1.0);
-        } catch (_) {}
+        } catch (_) { }
       }
 
       function startThrillerSFX() {
@@ -2264,7 +2461,7 @@ try {
           gain.connect(ctx.destination);
           osc.start(now);
           osc.stop(now + 1.35);
-        } catch (_) {}
+        } catch (_) { }
       }
 
       function drawLockGraphics() {
@@ -2584,4 +2781,5 @@ try {
     })();
   </script>
 </body>
+
 </html>

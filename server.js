@@ -14,7 +14,7 @@ const PORT = process.env.PORT || 3000;
 
 // Middleware
 app.use(cors());
-app.use(express.json({ limit: "10kb" }));
+app.use(express.json({ limit: "7mb" }));
 
 // Check API key
 if (!process.env.GEMINI_API_KEY) {
@@ -95,6 +95,66 @@ const result = await genAI.models.generateContent({
     res.status(500).json({
         answer: "M.A.T.R.I.X could not process your request. Please try again."
     });
+    }
+});
+
+// IMAGE ANALYSIS ENDPOINT
+app.post("/analyze-image", async (req, res) => {
+    try {
+        const { prompt, image, mimeType } = req.body;
+
+        if (!image || !mimeType) {
+            return res.status(400).json({
+                answer: "Please upload an image."
+            });
+        }
+
+        const allowedTypes = [
+            "image/jpeg",
+            "image/png",
+            "image/webp"
+        ];
+
+        if (!allowedTypes.includes(mimeType)) {
+            return res.status(400).json({
+                answer: "Only JPG, PNG and WEBP images are supported."
+            });
+        }
+
+        console.log("MATRIX received an image analysis request.");
+
+        const result = await genAI.models.generateContent({
+            model: "gemini-3.5-flash-lite",
+
+            contents: [
+                {
+                    inlineData: {
+                        mimeType: mimeType,
+                        data: image
+                    }
+                },
+                {
+                    text: prompt || "Describe this image in detail. Reply in the same language as the user's prompt."
+                }
+            ]
+        });
+
+        const answer = result.text;
+
+        if (!answer) {
+            return res.status(502).json({
+                answer: "AI returned an empty response."
+            });
+        }
+
+        res.status(200).json({ answer });
+
+    } catch (error) {
+        console.error("IMAGE ANALYSIS ERROR:", error);
+
+        res.status(500).json({
+            answer: "MATRIX could not analyse this image. Please try again."
+        });
     }
 });
 
