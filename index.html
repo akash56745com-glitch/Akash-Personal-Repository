@@ -815,27 +815,28 @@
                 EXECUTE
               </button>
             </form>
+            <!-- MATRIX SEARCH HISTORY -->
+            <div class="mt-4 border border-cyan-500/30 rounded-lg p-3 bg-slate-950/70">
+
+              <div class="flex justify-between items-center mb-3">
+                <h3 class="text-cyan-300 font-bold text-xs tracking-widest">
+                  📁 SEARCH HISTORY
+                </h3>
+
+                <button id="clearHistoryBtn" class="text-red-400 text-xs hover:text-red-300">
+                  CLEAR HISTORY
+                </button>
+              </div>
+
+              <div id="historyList" class="space-y-2 max-h-48 overflow-y-auto text-xs">
+                <p class="text-slate-500">No previous searches.</p>
+              </div>
+
+            </div>
 
           </div>
 
-          <!-- SEARCH HISTORY SIDEBAR -->
-          <div class="md:w-64 shrink-0 border border-cyan-500/30 rounded p-3 bg-slate-950/70">
 
-            <div class="flex justify-between items-center mb-3">
-              <h3 class="text-cyan-300 font-bold text-xs tracking-widest">
-                📁 SEARCH HISTORY
-              </h3>
-
-              <button id="clearHistoryBtn" class="text-red-400 text-xs hover:text-red-300">
-                CLEAR
-              </button>
-            </div>
-
-            <div id="historyList" class="space-y-2 max-h-48 overflow-y-auto text-xs">
-              <p class="text-slate-500">No previous searches.</p>
-            </div>
-
-          </div>
 
         </div>
       </div>
