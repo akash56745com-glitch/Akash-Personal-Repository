@@ -902,6 +902,7 @@
               .replace(/[*_#`~]/g, '')
               .replace(/^\s*[-•]\s/gm, '')
               .replace(/\s+/g, ' ')
+              .replace(/M\.A\.T\.R\.I\.X\.?/gi, 'Matrix')
               .trim();
 
           const utter = new SpeechSynthesisUtterance(cleanText);
