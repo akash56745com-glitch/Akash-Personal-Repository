@@ -781,6 +781,25 @@
           </div>
         </div>
 
+        <!-- CHAT HISTORY -->
+        <div class="border border-cyan-500/30 rounded p-3 mb-3 bg-slate-950/70">
+
+          <div class="flex justify-between items-center mb-2">
+            <h3 class="text-cyan-300 font-bold text-xs tracking-widest">
+              📁 SEARCH HISTORY
+            </h3>
+
+            <button id="clearHistoryBtn" class="text-red-400 text-xs hover:text-red-300">
+              CLEAR HISTORY
+            </button>
+          </div>
+
+          <div id="historyList" class="space-y-2 max-h-40 overflow-y-auto text-xs">
+            <p class="text-slate-500">No previous searches.</p>
+          </div>
+
+        </div>
+
         <div id="terminalLog"
           class="hud-scroll h-40 overflow-y-auto space-y-2 pr-1 font-mono-hud text-xs bg-slate-950/60 border border-cyan-500/15 rounded p-3 mb-3">
           <!-- Messages injected by JS -->
@@ -1069,6 +1088,57 @@
         terminalLog.appendChild(row);
         terminalLog.scrollTop = terminalLog.scrollHeight;
       }
+
+      // ===== MATRIX SEARCH HISTORY SYSTEM =====
+
+      let matrixHistory = JSON.parse(localStorage.getItem('matrixHistory')) || [];
+
+      function saveMatrixHistory(question, answer) {
+        matrixHistory.unshift({
+          question: question,
+          answer: answer,
+          time: new Date().toLocaleString()
+        });
+
+        matrixHistory = matrixHistory.slice(0, 20);
+
+        localStorage.setItem('matrixHistory', JSON.stringify(matrixHistory));
+
+        renderMatrixHistory();
+      }
+
+      function renderMatrixHistory() {
+        const historyList = document.getElementById('historyList');
+        historyList.innerHTML = '';
+
+        if (matrixHistory.length === 0) {
+          historyList.innerHTML = '<p class="text-slate-500">No previous searches.</p>';
+          return;
+        }
+
+        matrixHistory.forEach((item, index) => {
+          const button = document.createElement('button');
+
+          button.className = 'block w-full text-left p-2 rounded bg-cyan-500/5 border border-cyan-500/20 hover:bg-cyan-500/15 text-cyan-200';
+
+          button.textContent = item.question;
+
+          button.addEventListener('click', () => {
+            appendLog('YOU', item.question, 'user');
+            appendLog('M.A.T.R.I.X.', item.answer);
+          });
+
+          historyList.appendChild(button);
+        });
+      }
+
+      document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+        matrixHistory = [];
+        localStorage.removeItem('matrixHistory');
+        renderMatrixHistory();
+      });
+
+      renderMatrixHistory();
 
       function setCoreState(newState) {
         state.coreState = newState;
@@ -1613,6 +1683,7 @@
           }
 
           triggerAnswerVFX();
+          saveMatrixHistory(cmd, reply);
           showTopNotification(reply, 10);
           appendLog('M.A.T.R.I.X.', reply, tone);
           speak(reply);
