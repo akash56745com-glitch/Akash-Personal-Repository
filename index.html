@@ -674,7 +674,8 @@
 
           <!-- Embedded YouTube Player (stays inside M.A.T.R.I.X.) -->
           <div class="relative w-full aspect-video rounded-lg overflow-hidden border border-pink-500/30 bg-black">
-            <iframe id="ytPlayerFrame" title="M.A.T.R.I.X. YouTube Music Player" class="w-full h-full" src="about:blank"
+            <iframe id="ytPlayerFrame" title="M.A.T.R.I.X. YouTube Music Player"
+              referrerpolicy="strict-origin-when-cross-origin" class="w-full h-full" src="about:blank"
               allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
             <div id="ytPlaceholder"
               class="absolute inset-0 flex flex-col items-center justify-center text-center p-4 bg-slate-950/90">
@@ -1401,8 +1402,12 @@
           state.reactorTemp = 305;
           state.telemetry.cpu = 48;
           syncPowerSliders();
-          appendLog('M.A.T.R.I.X.', 'YouTube Music mode active. Tell me any song to play right here.');
-          speak('Music mode active. Tell me which song you would like me to play.');
+          const mediaMessage = mediaSearchType === "music"
+            ? "Music mode active. Tell me any song to play right here."
+            : "Video mode active. Tell me which video you want to watch.";
+
+          appendLog('M.A.T.R.I.X.', mediaMessage);
+          speak(mediaMessage);
         } else {
           state.power = { propulsion: 75, shields: 65, weapons: 50, sensors: 85 };
           state.reactorTemp = 312;
