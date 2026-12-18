@@ -302,7 +302,7 @@
     <div id="lockCard"
       class="relative z-10 w-full max-w-md hud-panel rounded-xl p-6 sm:p-7 bg-slate-950/80 border border-cyan-400/40 shadow-2xl text-center">
       <div class="font-mono-hud text-[10px] tracking-[0.25em] text-cyan-400/80 mb-1">
-        OPERATOR // AYUSH RAJPUT AND AKASH SINGH (CLASS 10TH)
+        OPERATOR // AUTHORIZED USERS
       </div>
       <h2 class="font-hud text-2xl sm:text-3xl font-bold tracking-[0.2em] glow-text mb-1">
         M.A.T.R.I.X.
@@ -400,7 +400,7 @@
             M.A.T.R.I.X.
           </h1>
           <p class="font-mono-hud text-[11px] text-cyan-300/70 tracking-wider mt-0.5">
-            AYUSH RAJPUT and AKASH SINGH (CLASS 10TH) // <span id="headerStatusText">ONLINE - STANDBY</span>
+            SYSTEM INTERFACE // <span id="headerStatusText">ONLINE - STANDBY</span>
           </p>
         </div>
       </div>
@@ -916,7 +916,7 @@
     (() => {
       // --- State ---
       const state = {
-        userProfile: { name: 'Ayush Rajput and Akash Singh', grade: 'Class 10th Student' },
+        userProfile: { name: 'Sir', grade: '' },
         mode: 'NORMAL',
         coreState: 'STANDBY',
         audioEnabled: true,
@@ -1026,7 +1026,7 @@
         };
       }
 
-      let lastSpokenReply = 'Good evening, Ayush Rajput and Akash Singh. All systems are online.';
+      let lastSpokenReply = 'Good evening. All systems are online.';
 
       function primeSpeech() {
         if (!state.audioEnabled || !('speechSynthesis' in window)) return;
@@ -2019,7 +2019,7 @@
             voiceUnlockBtn.click();
           } else {
             playTone(320, 0.08, 'sine', 0.05);
-            speak('Please verify step one passkey first, Ayush and Akash.');
+            speak('Please verify the step one passkey first.');
           }
           return;
         }
@@ -2972,7 +2972,9 @@
         } else if (introElapsed < 60) {
           introPhaseText.textContent = 'PHASE 4/4 // QUANTUM PORTAL STABILIZED — READY TO ENTER';
         } else {
-          introPhaseText.textContent = 'MODEL DEVELOPED BY AYUSH RAJPUT AND AKASH SINGH';
+          introPhaseText.textContent = 'M.A.T.R.I.X. SYSTEM INITIALIZED';
+
+          speak('M.A.T.R.I.X. system initialized.');
           if (!hasSpokenLockCredit && !isUnlocked) {
             hasSpokenLockCredit = true;
             speak('Model developed by Ayush Rajput and Akash Singh.');
@@ -3049,8 +3051,8 @@
 
         hasSpokenWelcome = true;
         showTopNotification('Welcome back, sir!', 10);
-        speak('Welcome Ayush and AKash');
-        appendLog('M.A.T.R.I.X.', 'Welcome back, sir! (Ayush Rajput and Akash Singh — Class 10th)');
+        speak('Welcome back, sir.');
+        appendLog('M.A.T.R.I.X.', 'Welcome back, sir! All systems are online.');
       }
 
       togglePassVisBtn.addEventListener('click', () => {
@@ -3070,7 +3072,7 @@
           step2Badge.textContent = '● STEP 2: VOICE (E = mc²)';
           step2Badge.className = 'text-purple-300 font-semibold';
           playChime();
-          speak('Step one verified, Ayush and Akash. Now speak the voice passkey: E equals m c squared.');
+          speak('Step one verified. Now speak the voice passkey: E equals m c squared.');
         } else {
           lockErrorMsg.classList.remove('hidden');
           lockCard.classList.remove('animate-shake');
@@ -3159,7 +3161,7 @@
         syncPowerSliders();
         updateClockAndTelemetry();
         setInterval(updateClockAndTelemetry, 1000);
-        appendLog('M.A.T.R.I.X.', 'Good evening, Ayush Rajput and Akash Singh(Class 10th). All Mark VII systems are online and awaiting your command.');
+        appendLog('M.A.T.R.I.X.', 'Good evening, sir. All Mark VII systems are online and awaiting your command.');
         if (rafId) cancelAnimationFrame(rafId);
         animate();
         startLockSequence();
