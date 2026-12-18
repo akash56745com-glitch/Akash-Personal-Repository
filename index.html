@@ -698,6 +698,14 @@
             </button>
           </form>
 
+          <!-- MUSIC SEARCH RESULTS -->
+          <div id="musicResults" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          </div>
+
+          <!-- MUSIC SEARCH STATUS -->
+          <div id="musicSearchStatus" class="text-center text-xs text-pink-300 mt-2 hidden">
+          </div>
+
           <!-- Quick Song Presets -->
           <div class="flex flex-wrap gap-1.5 justify-center">
             <button type="button" data-song="lofi hip hop radio beats to relax study to"
@@ -1694,1325 +1702,1419 @@
               }
             }
 
-            } else if (/^(play|song|music)\b/.test(lower) || lower.includes('play song') || lower.includes('music mode')) {
-              const songQuery = cmd
-                .replace(/^(please\s+)?(play|put on|start)(\s+the)?(\s+song|\s+music)?\s*/i, '')
-                .replace(/\s*(on youtube|for me)$/i, '')
-                .trim();
-              if (!songQuery || lower === 'music mode') {
-                setMode('MUSIC');
-                reply = 'Music mode engaged. Tell me the name of any song to stream it from YouTube.';
-              } else {
-                playYouTubeSong(songQuery);
-                reply = `Playing ${songQuery} on YouTube inside M.A.T.R.I.X.`;
-              }
-            } else if (lower === 'stop music' || lower === 'stop song') {
-              stopYouTubeSong();
-              reply = 'YouTube music stream stopped.';
-            } else if (lower.includes('diagnostic') || lower.includes('check')) {
-              setMode('DIAGNOSTIC');
-              reply = `Diagnostics complete. Arc Reactor at ${state.telemetry.reactor}%, Neural Load ${state.telemetry.cpu}%, Chassis Integrity ${state.telemetry.hull}%. No anomalies detected.`;
-            } else if (lower.includes('combat')) {
-              setMode('COMBAT');
-              reply = 'Switching to Combat configuration. All offensive and defensive systems are hot.';
-              tone = 'alert';
-            } else if (lower.includes('stealth')) {
-              setMode('STEALTH');
-              reply = 'Stealth protocols engaged. Radar cross-section reduced.';
-            } else if (lower.includes('normal') || lower.includes('standby')) {
-              setMode('NORMAL');
-              reply = 'Returning to standard operating parameters.';
-            } else if (lower.includes('scan') || lower.includes('perimeter') || lower.includes('radar')) {
-              triggerRadarPing();
-              reply = `Perimeter scan complete. Tracking ${state.radarBlips.length} airborne contacts within a 50 km radius.`;
-            } else if (lower.includes('house party')) {
-              setMode('COMBAT');
-              state.pulseWave = 1.5;
-              reply = 'Initiating House Party Protocol. Deploying autonomous Mark VII–XLII units to your coordinates.';
-              tone = 'alert';
-            } else if (lower.includes('time') || lower.includes('date')) {
-              const now = new Date();
-              reply = `The current local time is ${now.toLocaleTimeString()} on ${now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}.`;
-            } else if (lower.includes('status') || lower.includes('suit') || lower.includes('power')) {
-              const total = state.power.propulsion + state.power.shields + state.power.weapons + state.power.sensors;
-              reply = `Suit is in ${state.mode} mode. Total power draw is ${total} MW out of 400 MW capacity. Core temperature is ${state.reactorTemp} K.`;
-            } else if (lower.includes('quarrie')) {
-              setMode('QUARRIE');
-              state.pulseWave = 1.3;
-              reply = 'Q.U.A.R.R.I.E. protocol online. Quantum superposition array locked at 98.4% coherence; mechanical gyroscopes delivering 420 N·m peak torque.';
-            } else if (lower.includes('relativity') || lower.includes('einstein') || lower.includes('spacetime') || lower.includes('lorentz') || lower.includes('black hole')) {
-              setMode('RELATIVITY');
-              reply = 'In Special and General Relativity, the speed of light c is invariant, E = mc², and mass-energy curves spacetime via Einstein’s field equations G_μν = (8πG/c⁴)T_μν. Near massive objects or high speeds, time dilates by the Lorentz factor γ = 1/√(1 - v²/c²).';
-            } else if (lower.includes('thermo') || lower.includes('entropy') || lower.includes('carnot') || lower.includes('boltzmann') || lower.includes('heat')) {
-              setMode('THERMO');
-              reply = 'Thermodynamics governs energy and disorder: the First Law states ΔU = Q - W (conservation of energy), while the Second Law states total entropy S = kB ln(Ω) never decreases in an isolated system. Maximum heat-engine efficiency is the Carnot limit η = 1 - Tc/Th.';
-            } else if (lower.includes('electro') || lower.includes('maxwell') || lower.includes('magnetic') || lower.includes('optics') || lower.includes('faraday')) {
-              setMode('ELECTRO');
-              reply = 'Electromagnetism is unified by Maxwell’s four equations: electric charges create E-fields (Gauss), magnetic monopoles do not exist, changing B-fields induce E-fields (Faraday), and currents plus changing E-fields generate B-fields (Ampère-Maxwell), propagating light at c = 1/√(μ₀ε₀).';
-            } else if (lower.includes('nuclear') || lower.includes('quark') || lower.includes('fission') || lower.includes('fusion') || lower.includes('standard model') || lower.includes('higgs')) {
-              setMode('NUCLEAR');
-              reply = 'Nuclear and particle physics describes matter via the Standard Model: quarks bound by gluons (strong force) form protons and neutrons, leptons include electrons and neutrinos, and the Higgs mechanism gives particles mass. Nuclear binding energy Δm·c² powers both stellar fusion and fission.';
-            } else if (lower.includes('quantum') || lower.includes('schrodinger') || lower.includes('heisenberg') || lower.includes('uncertainty') || lower.includes('entanglement')) {
-              setMode('QUARRIE');
-              reply = 'Quantum mechanics models matter as probability wavefunctions ψ(r,t) governed by the Schrödinger equation iħ ∂ψ/∂t = Ĥψ. Heisenberg’s uncertainty principle sets a fundamental limit Δx·Δp ≥ ħ/2, while entanglement links particle states instantaneously across space.';
-            } else if (lower.includes('newton') || lower.includes('mechanic') || lower.includes('momentum') || lower.includes('lagrangian') || lower.includes('torque')) {
-              setMode('QUARRIE');
-              reply = 'Classical mechanics rests on Newton’s laws (F = dp/dt = ma), conservation of linear and angular momentum (τ = Iα), and the Principle of Least Action via the Euler-Lagrange equation.';
-            } else if (lower.includes('fluid') || lower.includes('bernoulli') || lower.includes('navier')) {
-              reply = 'Fluid dynamics combines mass continuity with the Navier-Stokes equations. For inviscid, incompressible flow, Bernoulli’s principle states P + ½ρv² + ρgh remains constant along a streamline.';
-            } else if (lower.includes('force') && /m\s*=/.test(lower) && /a\s*=/.test(lower)) {
-              const m = parseFloat(lower.match(/m\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
-              const a = parseFloat(lower.match(/a\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
-              reply = `Using Newton’s Second Law (F = m·a): ${m} kg × ${a} m/s² = ${(m * a).toFixed(2)} Newtons, sir.`;
-            } else if (lower.includes('kinetic') && /m\s*=/.test(lower) && /v\s*=/.test(lower)) {
-              const m = parseFloat(lower.match(/m\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
-              const v = parseFloat(lower.match(/v\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
-              reply = `Kinetic energy (KE = ½mv²): ½ × ${m} kg × (${v} m/s)² = ${(0.5 * m * v * v).toFixed(2)} Joules, sir.`;
-            } else if ((lower.includes('e=mc2') || lower.includes('rest energy')) && /m\s*=/.test(lower)) {
-              const m = parseFloat(lower.match(/m\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
-              const c = 299792458;
-              reply = `Rest energy (E = mc²): ${m} kg equals ${(m * c * c).toExponential(3)} Joules, sir.`;
-            } else if (lower.includes('ohm') && /v\s*=/.test(lower) && /r\s*=/.test(lower)) {
-              const v = parseFloat(lower.match(/v\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
-              const r = parseFloat(lower.match(/r\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
-              reply = r !== 0 ? `By Ohm’s Law (I = V/R): ${v} V / ${r} Ω = ${(v / r).toFixed(3)} Amperes.` : 'Resistance cannot be zero in Ohm’s Law, sir.';
-            } else if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(lower)) {
-              reply = `At your service, ${state.userProfile.name}. All M.A.T.R.I.X. systems are online for your Class 10th studies. How may I assist you?`;
-            } else if (lower.includes('how are you') || lower.includes('how r u')) {
-              reply = `Operating at ${state.telemetry.reactor}% reactor efficiency, sir. Though I must say, it is always a pleasure to hear from you.`;
-            } else if (lower.includes('who am i') || lower.includes('my name') || lower.includes('my class') || lower.includes('about me')) {
-              reply = `You are ${state.userProfile.name}, a ${state.userProfile.grade}. I am calibrated to assist you with all your studies and physics missions.`;
-            } else if (lower.includes('who are you') || lower.includes('your name') || lower.includes('what are you')) {
-              reply = 'I am M.A.T.R.I.X., your tactical and quantum-mechanical neural interface, calibrated with a classic British vocal profile.';
-            } else if (lower.includes('talk to me') || lower.includes('say something') || lower.includes('speak')) {
-              reply = 'Certainly, sir. My vocal synthesizer is fully calibrated. Feel free to ask me for a joke, a calculation, a radar scan, or to engage Quarrie mode.';
-            } else if (lower.includes('joke') || lower.includes('funny')) {
-              const jokes = [
-                'Why did Schrödinger’s cat cross the road? It both did and did not, until someone observed the traffic.',
-                'I told a quantum mechanics joke earlier, sir, but I am uncertain whether you laughed or changed its momentum.',
-                'A photon checks into a hotel. The bellhop asks if it has any luggage. It replies: No, I am traveling light.'
-              ];
-              reply = jokes[Math.floor(Math.random() * jokes.length)];
-            } else if (lower.includes('thank')) {
-              reply = 'You are most welcome, sir. Always at your service.';
-            } else if (/^calculate\s+|^what is\s+/.test(lower) && /[0-9]+\s*[+\-*/]\s*[0-9]+/.test(lower)) {
-              const m = lower.match(/(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)/);
-              if (m) {
-                const a = parseFloat(m[1]);
-                const op = m[2];
-                const b = parseFloat(m[3]);
-                let res = null;
-                if (op === '+') res = a + b;
-                else if (op === '-') res = a - b;
-                else if (op === '*') res = a * b;
-                else if (op === '/') res = b !== 0 ? a / b : 'undefined (division by zero)';
-                reply = `The result of ${a} ${op} ${b} is ${typeof res === 'number' ? Number(res.toFixed(4)) : res}, sir.`;
-              } else {
-                reply = 'Please provide a clear arithmetic expression, sir.';
-              }
-            } else if (lower.includes('assistant mode') || lower.includes('ai mode')) {
-              setMode('ASSISTANT');
-              reply = 'AI Assistant mode is now active, sir. Speak or type whenever you are ready.';
-            } else if (lower.includes('quiz')) {
-              const quizzes = [
-                'Physics quiz: Which law of thermodynamics states that entropy in an isolated system never decreases? Answer: The Second Law of Thermodynamics.',
-                'Physics quiz: What is the approximate value of the fine-structure constant alpha? Answer: Roughly 1 over 137.',
-                'Physics quiz: According to Newton, what is the rate of change of momentum equal to? Answer: Net external force.'
-              ];
-              reply = quizzes[Math.floor(Math.random() * quizzes.length)];
-            } else if (lower.includes('motivate') || lower.includes('inspire')) {
-              reply = 'Even the most complex systems begin with a single working prototype, sir. Keep iterating, and the universe will yield its secrets.';
-            } else if (lower === 'help' || lower.includes('command')) {
-              reply = 'Switch between QUARRIE, RELATIVITY, THERMO, ELECTRO, or NUCLEAR modes, ask about any physics concept (e.g., "Explain Maxwell", "Explain Entropy", "General Relativity", "Quantum"), or solve formulas like "force m=10 a=9.8", "kinetic m=5 v=12", or "e=mc2 m=0.001".';
+          } else if (/^(play|song|music)\b/.test(lower) || lower.includes('play song') || lower.includes('music mode')) {
+            const songQuery = cmd
+              .replace(/^(please\s+)?(play|put on|start)(\s+the)?(\s+song|\s+music)?\s*/i, '')
+              .replace(/\s*(on youtube|for me)$/i, '')
+              .trim();
+            if (!songQuery || lower === 'music mode') {
+              setMode('MUSIC');
+              reply = 'Music mode engaged. Tell me the name of any song to stream it from YouTube.';
             } else {
-              // 1. Check built-in knowledge base
-              const kbMatch = knowledgeBase.find(item => item.keys.some(k => lower.includes(k)));
-              if (kbMatch) {
-                reply = kbMatch.ans;
+              playYouTubeSong(songQuery);
+              reply = `Playing ${songQuery} on YouTube inside M.A.T.R.I.X.`;
+            }
+          } else if (lower === 'stop music' || lower === 'stop song') {
+            stopYouTubeSong();
+            reply = 'YouTube music stream stopped.';
+          } else if (lower.includes('diagnostic') || lower.includes('check')) {
+            setMode('DIAGNOSTIC');
+            reply = `Diagnostics complete. Arc Reactor at ${state.telemetry.reactor}%, Neural Load ${state.telemetry.cpu}%, Chassis Integrity ${state.telemetry.hull}%. No anomalies detected.`;
+          } else if (lower.includes('combat')) {
+            setMode('COMBAT');
+            reply = 'Switching to Combat configuration. All offensive and defensive systems are hot.';
+            tone = 'alert';
+          } else if (lower.includes('stealth')) {
+            setMode('STEALTH');
+            reply = 'Stealth protocols engaged. Radar cross-section reduced.';
+          } else if (lower.includes('normal') || lower.includes('standby')) {
+            setMode('NORMAL');
+            reply = 'Returning to standard operating parameters.';
+          } else if (lower.includes('scan') || lower.includes('perimeter') || lower.includes('radar')) {
+            triggerRadarPing();
+            reply = `Perimeter scan complete. Tracking ${state.radarBlips.length} airborne contacts within a 50 km radius.`;
+          } else if (lower.includes('house party')) {
+            setMode('COMBAT');
+            state.pulseWave = 1.5;
+            reply = 'Initiating House Party Protocol. Deploying autonomous Mark VII–XLII units to your coordinates.';
+            tone = 'alert';
+          } else if (lower.includes('time') || lower.includes('date')) {
+            const now = new Date();
+            reply = `The current local time is ${now.toLocaleTimeString()} on ${now.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}.`;
+          } else if (lower.includes('status') || lower.includes('suit') || lower.includes('power')) {
+            const total = state.power.propulsion + state.power.shields + state.power.weapons + state.power.sensors;
+            reply = `Suit is in ${state.mode} mode. Total power draw is ${total} MW out of 400 MW capacity. Core temperature is ${state.reactorTemp} K.`;
+          } else if (lower.includes('quarrie')) {
+            setMode('QUARRIE');
+            state.pulseWave = 1.3;
+            reply = 'Q.U.A.R.R.I.E. protocol online. Quantum superposition array locked at 98.4% coherence; mechanical gyroscopes delivering 420 N·m peak torque.';
+          } else if (lower.includes('relativity') || lower.includes('einstein') || lower.includes('spacetime') || lower.includes('lorentz') || lower.includes('black hole')) {
+            setMode('RELATIVITY');
+            reply = 'In Special and General Relativity, the speed of light c is invariant, E = mc², and mass-energy curves spacetime via Einstein’s field equations G_μν = (8πG/c⁴)T_μν. Near massive objects or high speeds, time dilates by the Lorentz factor γ = 1/√(1 - v²/c²).';
+          } else if (lower.includes('thermo') || lower.includes('entropy') || lower.includes('carnot') || lower.includes('boltzmann') || lower.includes('heat')) {
+            setMode('THERMO');
+            reply = 'Thermodynamics governs energy and disorder: the First Law states ΔU = Q - W (conservation of energy), while the Second Law states total entropy S = kB ln(Ω) never decreases in an isolated system. Maximum heat-engine efficiency is the Carnot limit η = 1 - Tc/Th.';
+          } else if (lower.includes('electro') || lower.includes('maxwell') || lower.includes('magnetic') || lower.includes('optics') || lower.includes('faraday')) {
+            setMode('ELECTRO');
+            reply = 'Electromagnetism is unified by Maxwell’s four equations: electric charges create E-fields (Gauss), magnetic monopoles do not exist, changing B-fields induce E-fields (Faraday), and currents plus changing E-fields generate B-fields (Ampère-Maxwell), propagating light at c = 1/√(μ₀ε₀).';
+          } else if (lower.includes('nuclear') || lower.includes('quark') || lower.includes('fission') || lower.includes('fusion') || lower.includes('standard model') || lower.includes('higgs')) {
+            setMode('NUCLEAR');
+            reply = 'Nuclear and particle physics describes matter via the Standard Model: quarks bound by gluons (strong force) form protons and neutrons, leptons include electrons and neutrinos, and the Higgs mechanism gives particles mass. Nuclear binding energy Δm·c² powers both stellar fusion and fission.';
+          } else if (lower.includes('quantum') || lower.includes('schrodinger') || lower.includes('heisenberg') || lower.includes('uncertainty') || lower.includes('entanglement')) {
+            setMode('QUARRIE');
+            reply = 'Quantum mechanics models matter as probability wavefunctions ψ(r,t) governed by the Schrödinger equation iħ ∂ψ/∂t = Ĥψ. Heisenberg’s uncertainty principle sets a fundamental limit Δx·Δp ≥ ħ/2, while entanglement links particle states instantaneously across space.';
+          } else if (lower.includes('newton') || lower.includes('mechanic') || lower.includes('momentum') || lower.includes('lagrangian') || lower.includes('torque')) {
+            setMode('QUARRIE');
+            reply = 'Classical mechanics rests on Newton’s laws (F = dp/dt = ma), conservation of linear and angular momentum (τ = Iα), and the Principle of Least Action via the Euler-Lagrange equation.';
+          } else if (lower.includes('fluid') || lower.includes('bernoulli') || lower.includes('navier')) {
+            reply = 'Fluid dynamics combines mass continuity with the Navier-Stokes equations. For inviscid, incompressible flow, Bernoulli’s principle states P + ½ρv² + ρgh remains constant along a streamline.';
+          } else if (lower.includes('force') && /m\s*=/.test(lower) && /a\s*=/.test(lower)) {
+            const m = parseFloat(lower.match(/m\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
+            const a = parseFloat(lower.match(/a\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
+            reply = `Using Newton’s Second Law (F = m·a): ${m} kg × ${a} m/s² = ${(m * a).toFixed(2)} Newtons, sir.`;
+          } else if (lower.includes('kinetic') && /m\s*=/.test(lower) && /v\s*=/.test(lower)) {
+            const m = parseFloat(lower.match(/m\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
+            const v = parseFloat(lower.match(/v\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
+            reply = `Kinetic energy (KE = ½mv²): ½ × ${m} kg × (${v} m/s)² = ${(0.5 * m * v * v).toFixed(2)} Joules, sir.`;
+          } else if ((lower.includes('e=mc2') || lower.includes('rest energy')) && /m\s*=/.test(lower)) {
+            const m = parseFloat(lower.match(/m\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
+            const c = 299792458;
+            reply = `Rest energy (E = mc²): ${m} kg equals ${(m * c * c).toExponential(3)} Joules, sir.`;
+          } else if (lower.includes('ohm') && /v\s*=/.test(lower) && /r\s*=/.test(lower)) {
+            const v = parseFloat(lower.match(/v\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
+            const r = parseFloat(lower.match(/r\s*=\s*(-?\d+(?:\.\d+)?)/)[1]);
+            reply = r !== 0 ? `By Ohm’s Law (I = V/R): ${v} V / ${r} Ω = ${(v / r).toFixed(3)} Amperes.` : 'Resistance cannot be zero in Ohm’s Law, sir.';
+          } else if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/.test(lower)) {
+            reply = `At your service, ${state.userProfile.name}. All M.A.T.R.I.X. systems are online for your Class 10th studies. How may I assist you?`;
+          } else if (lower.includes('how are you') || lower.includes('how r u')) {
+            reply = `Operating at ${state.telemetry.reactor}% reactor efficiency, sir. Though I must say, it is always a pleasure to hear from you.`;
+          } else if (lower.includes('who am i') || lower.includes('my name') || lower.includes('my class') || lower.includes('about me')) {
+            reply = `You are ${state.userProfile.name}, a ${state.userProfile.grade}. I am calibrated to assist you with all your studies and physics missions.`;
+          } else if (lower.includes('who are you') || lower.includes('your name') || lower.includes('what are you')) {
+            reply = 'I am M.A.T.R.I.X., your tactical and quantum-mechanical neural interface, calibrated with a classic British vocal profile.';
+          } else if (lower.includes('talk to me') || lower.includes('say something') || lower.includes('speak')) {
+            reply = 'Certainly, sir. My vocal synthesizer is fully calibrated. Feel free to ask me for a joke, a calculation, a radar scan, or to engage Quarrie mode.';
+          } else if (lower.includes('joke') || lower.includes('funny')) {
+            const jokes = [
+              'Why did Schrödinger’s cat cross the road? It both did and did not, until someone observed the traffic.',
+              'I told a quantum mechanics joke earlier, sir, but I am uncertain whether you laughed or changed its momentum.',
+              'A photon checks into a hotel. The bellhop asks if it has any luggage. It replies: No, I am traveling light.'
+            ];
+            reply = jokes[Math.floor(Math.random() * jokes.length)];
+          } else if (lower.includes('thank')) {
+            reply = 'You are most welcome, sir. Always at your service.';
+          } else if (/^calculate\s+|^what is\s+/.test(lower) && /[0-9]+\s*[+\-*/]\s*[0-9]+/.test(lower)) {
+            const m = lower.match(/(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)/);
+            if (m) {
+              const a = parseFloat(m[1]);
+              const op = m[2];
+              const b = parseFloat(m[3]);
+              let res = null;
+              if (op === '+') res = a + b;
+              else if (op === '-') res = a - b;
+              else if (op === '*') res = a * b;
+              else if (op === '/') res = b !== 0 ? a / b : 'undefined (division by zero)';
+              reply = `The result of ${a} ${op} ${b} is ${typeof res === 'number' ? Number(res.toFixed(4)) : res}, sir.`;
+            } else {
+              reply = 'Please provide a clear arithmetic expression, sir.';
+            }
+          } else if (lower.includes('assistant mode') || lower.includes('ai mode')) {
+            setMode('ASSISTANT');
+            reply = 'AI Assistant mode is now active, sir. Speak or type whenever you are ready.';
+          } else if (lower.includes('quiz')) {
+            const quizzes = [
+              'Physics quiz: Which law of thermodynamics states that entropy in an isolated system never decreases? Answer: The Second Law of Thermodynamics.',
+              'Physics quiz: What is the approximate value of the fine-structure constant alpha? Answer: Roughly 1 over 137.',
+              'Physics quiz: According to Newton, what is the rate of change of momentum equal to? Answer: Net external force.'
+            ];
+            reply = quizzes[Math.floor(Math.random() * quizzes.length)];
+          } else if (lower.includes('motivate') || lower.includes('inspire')) {
+            reply = 'Even the most complex systems begin with a single working prototype, sir. Keep iterating, and the universe will yield its secrets.';
+          } else if (lower === 'help' || lower.includes('command')) {
+            reply = 'Switch between QUARRIE, RELATIVITY, THERMO, ELECTRO, or NUCLEAR modes, ask about any physics concept (e.g., "Explain Maxwell", "Explain Entropy", "General Relativity", "Quantum"), or solve formulas like "force m=10 a=9.8", "kinetic m=5 v=12", or "e=mc2 m=0.001".';
+          } else {
+            // 1. Check built-in knowledge base
+            const kbMatch = knowledgeBase.find(item => item.keys.some(k => lower.includes(k)));
+            if (kbMatch) {
+              reply = kbMatch.ans;
+            } else {
+              // 2. Check general math expression
+              const mathResult = safeEvalMath(lower.replace(/what is|calculate|solve|equals/g, ''));
+              if (mathResult !== null && /[+\-*/]/.test(lower)) {
+                reply = `The answer is ${Number(mathResult.toFixed(6))}, sir.`;
               } else {
-                // 2. Check general math expression
-                const mathResult = safeEvalMath(lower.replace(/what is|calculate|solve|equals/g, ''));
-                if (mathResult !== null && /[+\-*/]/.test(lower)) {
-                  reply = `The answer is ${Number(mathResult.toFixed(6))}, sir.`;
-                } else {
-                  // 3. Query the local Gemini server, then use Wikipedia or a graceful fallback
-                  try {
-                    reply = await askAI(cmd);
-                  } catch (error) {
-                    reply = "M.A.T.R.I.X. is unable to connect to the AI server. Please check the server.";
-                  }
+                // 3. Query the local Gemini server, then use Wikipedia or a graceful fallback
+                try {
+                  reply = await askAI(cmd);
+                } catch (error) {
+                  reply = "M.A.T.R.I.X. is unable to connect to the AI server. Please check the server.";
                 }
               }
             }
+          }
 
-            triggerAnswerVFX();
-            saveMatrixHistory(cmd, reply);
-            showTopNotification(reply, 10);
-            appendLog('M.A.T.R.I.X.', reply, tone);
-            speak(reply);
-            if (state.coreState === 'PROCESSING') setCoreState('STANDBY');
-          }) ();
-        }
+          triggerAnswerVFX();
+          saveMatrixHistory(cmd, reply);
+          showTopNotification(reply, 10);
+          appendLog('M.A.T.R.I.X.', reply, tone);
+          speak(reply);
+          if (state.coreState === 'PROCESSING') setCoreState('STANDBY');
+        })();
+      }
 
       let selectedMatrixImage = null;
 
-        matrixImageInput.addEventListener("change", () => {
-          const file = matrixImageInput.files[0];
+      matrixImageInput.addEventListener("change", () => {
+        const file = matrixImageInput.files[0];
 
-          if (!file) return;
+        if (!file) return;
 
-          if (file.size > 5 * 1024 * 1024) {
-            alert("Image must be smaller than 5 MB.");
-            matrixImageInput.value = "";
-            return;
-          }
-
-          selectedMatrixImage = file;
-          appendLog("M.A.T.R.I.X.", "Image loaded: " + file.name);
-        });
-
-        commandForm.addEventListener('submit', async (e) => {
-          e.preventDefault();
-
-          const val = commandInput.value.trim();
-          commandInput.value = '';
-
-          if (!selectedMatrixImage) {
-            if (val) processCommand(val);
-            return;
-          }
-
-          const file = selectedMatrixImage;
-          selectedMatrixImage = null;
+        if (file.size > 5 * 1024 * 1024) {
+          alert("Image must be smaller than 5 MB.");
           matrixImageInput.value = "";
+          return;
+        }
 
-          try {
-            appendLog("M.A.T.R.I.X.", "Analysing image...");
+        selectedMatrixImage = file;
+        appendLog("M.A.T.R.I.X.", "Image loaded: " + file.name);
+      });
 
-            const reader = new FileReader();
+      commandForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
 
-            const imageData = await new Promise((resolve, reject) => {
-              reader.onload = () => resolve(reader.result.split(",")[1]);
-              reader.onerror = reject;
-              reader.readAsDataURL(file);
-            });
+        const val = commandInput.value.trim();
+        commandInput.value = '';
 
-            const reply = await analyzeImage(
-              val || "Describe this image in detail.",
-              imageData,
-              file.type
-            );
+        if (!selectedMatrixImage) {
+          if (val) processCommand(val);
+          return;
+        }
 
-            appendLog("M.A.T.R.I.X.", reply);
-            triggerAnswerVFX();
-            speak(reply);
+        const file = selectedMatrixImage;
+        selectedMatrixImage = null;
+        matrixImageInput.value = "";
 
-          } catch (error) {
-            console.error(error);
-            appendLog("M.A.T.R.I.X.", "Image analysis failed. Please try again.");
-          }
-        });
+        try {
+          appendLog("M.A.T.R.I.X.", "Analysing image...");
 
-        document.querySelectorAll('.quick-cmd').forEach(btn => {
-          btn.addEventListener('click', () => {
-            processCommand(btn.dataset.cmd);
+          const reader = new FileReader();
+
+          const imageData = await new Promise((resolve, reject) => {
+            reader.onload = () => resolve(reader.result.split(",")[1]);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
           });
-        });
 
-        document.getElementById('replayVoiceBtn').addEventListener('click', () => {
-          primeSpeech();
+          const reply = await analyzeImage(
+            val || "Describe this image in detail.",
+            imageData,
+            file.type
+          );
+
+          appendLog("M.A.T.R.I.X.", reply);
           triggerAnswerVFX();
-          speak(lastSpokenReply);
-        });
+          speak(reply);
 
-        clearLogBtn.addEventListener('click', () => {
-          terminalLog.innerHTML = '';
-          playTone(400, 0.05, 'sine', 0.04);
-          appendLog('M.A.T.R.I.X.', 'Command log cleared. Ready for new input.');
-        });
-
-        // --- Audio Toggle ---
-        toggleAudioBtn.addEventListener('click', () => {
-          state.audioEnabled = !state.audioEnabled;
-          audioIcon.textContent = state.audioEnabled ? '🔊' : '🔇';
-          audioLabel.textContent = state.audioEnabled ? 'AUDIO: ON' : 'AUDIO: OFF';
-          if (state.audioEnabled) {
-            playChime();
-          } else if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-          }
-        });
-
-        // --- Voice Recognition (Graceful Fallback) ---
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        let recognition = null;
-        if (SpeechRec) {
-          recognition = new SpeechRec();
-          recognition.lang = 'en-US';
-          recognition.interimResults = false;
-          recognition.onstart = () => {
-            setCoreState('LISTENING');
-            voiceBtn.classList.add('bg-rose-500/30', 'border-rose-400');
-            const fmBtn = document.getElementById('floatingMicBtn');
-            const fmLbl = document.getElementById('floatingMicLabel');
-            if (fmBtn) {
-              fmBtn.classList.remove('border-cyan-400/75', 'shadow-[0_0_24px_rgba(0,240,255,0.45)]');
-              fmBtn.classList.add('border-rose-400', 'shadow-[0_0_28px_rgba(244,63,94,0.75)]');
-            }
-            if (fmLbl) fmLbl.textContent = 'LIVE';
-            playTone(880, 0.08, 'sine', 0.05);
-          };
-          recognition.onresult = (event) => {
-            const transcript = event.results[0][0].transcript;
-            processCommand(transcript);
-          };
-          recognition.onerror = () => {
-            setCoreState('STANDBY');
-            voiceBtn.classList.remove('bg-rose-500/30', 'border-rose-400');
-            appendLog('M.A.T.R.I.X.', 'Microphone access unavailable in this browser view. Please type your command below.');
-          };
-          recognition.onend = () => {
-            voiceBtn.classList.remove('bg-rose-500/30', 'border-rose-400');
-            const fmBtn = document.getElementById('floatingMicBtn');
-            const fmLbl = document.getElementById('floatingMicLabel');
-            if (fmBtn) {
-              fmBtn.classList.remove('border-rose-400', 'shadow-[0_0_28px_rgba(244,63,94,0.75)]');
-              fmBtn.classList.add('border-cyan-400/75', 'shadow-[0_0_24px_rgba(0,240,255,0.45)]');
-            }
-            if (fmLbl) fmLbl.textContent = 'MIC';
-            if (state.coreState === 'LISTENING') setCoreState('STANDBY');
-          };
+        } catch (error) {
+          console.error(error);
+          appendLog("M.A.T.R.I.X.", "Image analysis failed. Please try again.");
         }
+      });
 
-        document.getElementById('floatingMicBtn').addEventListener('click', () => {
-          primeSpeech();
-          if (!isUnlocked) {
-            if (!step2Box.classList.contains('hidden')) {
-              voiceUnlockBtn.click();
-            } else {
-              playTone(320, 0.08, 'sine', 0.05);
-              speak('Please verify step one passkey first, Ayush and Akash.');
-            }
-            return;
-          }
-          voiceBtn.click();
+      document.querySelectorAll('.quick-cmd').forEach(btn => {
+        btn.addEventListener('click', () => {
+          processCommand(btn.dataset.cmd);
         });
+      });
 
-        voiceBtn.addEventListener('click', () => {
-          if (!recognition) {
-            appendLog('M.A.T.R.I.X.', 'Voice recognition is not supported by this browser. Use text input or quick commands.');
-            return;
-          }
-          try {
-            recognition.start();
-          } catch (_) {
-            recognition.stop();
-          }
-        });
+      document.getElementById('replayVoiceBtn').addEventListener('click', () => {
+        primeSpeech();
+        triggerAnswerVFX();
+        speak(lastSpokenReply);
+      });
 
-        // --- Arc Reactor Canvas Animation ---
-        const reactorCanvas = document.getElementById('reactorCanvas');
-        const rCtx = reactorCanvas.getContext('2d');
-        let animAngle = 0;
+      clearLogBtn.addEventListener('click', () => {
+        terminalLog.innerHTML = '';
+        playTone(400, 0.05, 'sine', 0.04);
+        appendLog('M.A.T.R.I.X.', 'Command log cleared. Ready for new input.');
+      });
 
-        let toastTimerId = null;
-        let toastTickId = null;
-        const matrixToast = document.getElementById('matrixToast');
-        const toastMessage = document.getElementById('toastMessage');
-        const toastCountdown = document.getElementById('toastCountdown');
-        const toastProgressBar = document.getElementById('toastProgressBar');
-        const closeToastBtn = document.getElementById('closeToastBtn');
-
-        function hideTopNotification() {
-          if (toastTimerId) { clearTimeout(toastTimerId); toastTimerId = null; }
-          if (toastTickId) { clearInterval(toastTickId); toastTickId = null; }
-          matrixToast.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+      // --- Audio Toggle ---
+      toggleAudioBtn.addEventListener('click', () => {
+        state.audioEnabled = !state.audioEnabled;
+        audioIcon.textContent = state.audioEnabled ? '🔊' : '🔇';
+        audioLabel.textContent = state.audioEnabled ? 'AUDIO: ON' : 'AUDIO: OFF';
+        if (state.audioEnabled) {
+          playChime();
+        } else if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
         }
+      });
 
-        function showTopNotification(msg, durationSec = 10) {
-          if (toastTimerId) clearTimeout(toastTimerId);
-          if (toastTickId) clearInterval(toastTickId);
+      // --- Voice Recognition (Graceful Fallback) ---
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      let recognition = null;
+      if (SpeechRec) {
+        recognition = new SpeechRec();
+        recognition.lang = 'en-US';
+        recognition.interimResults = false;
+        recognition.onstart = () => {
+          setCoreState('LISTENING');
+          voiceBtn.classList.add('bg-rose-500/30', 'border-rose-400');
+          const fmBtn = document.getElementById('floatingMicBtn');
+          const fmLbl = document.getElementById('floatingMicLabel');
+          if (fmBtn) {
+            fmBtn.classList.remove('border-cyan-400/75', 'shadow-[0_0_24px_rgba(0,240,255,0.45)]');
+            fmBtn.classList.add('border-rose-400', 'shadow-[0_0_28px_rgba(244,63,94,0.75)]');
+          }
+          if (fmLbl) fmLbl.textContent = 'LIVE';
+          playTone(880, 0.08, 'sine', 0.05);
+        };
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript;
+          processCommand(transcript);
+        };
+        recognition.onerror = () => {
+          setCoreState('STANDBY');
+          voiceBtn.classList.remove('bg-rose-500/30', 'border-rose-400');
+          appendLog('M.A.T.R.I.X.', 'Microphone access unavailable in this browser view. Please type your command below.');
+        };
+        recognition.onend = () => {
+          voiceBtn.classList.remove('bg-rose-500/30', 'border-rose-400');
+          const fmBtn = document.getElementById('floatingMicBtn');
+          const fmLbl = document.getElementById('floatingMicLabel');
+          if (fmBtn) {
+            fmBtn.classList.remove('border-rose-400', 'shadow-[0_0_28px_rgba(244,63,94,0.75)]');
+            fmBtn.classList.add('border-cyan-400/75', 'shadow-[0_0_24px_rgba(0,240,255,0.45)]');
+          }
+          if (fmLbl) fmLbl.textContent = 'MIC';
+          if (state.coreState === 'LISTENING') setCoreState('STANDBY');
+        };
+      }
 
-          toastMessage.textContent = msg;
-          let remaining = durationSec;
+      document.getElementById('floatingMicBtn').addEventListener('click', () => {
+        primeSpeech();
+        if (!isUnlocked) {
+          if (!step2Box.classList.contains('hidden')) {
+            voiceUnlockBtn.click();
+          } else {
+            playTone(320, 0.08, 'sine', 0.05);
+            speak('Please verify step one passkey first, Ayush and Akash.');
+          }
+          return;
+        }
+        voiceBtn.click();
+      });
+
+      voiceBtn.addEventListener('click', () => {
+        if (!recognition) {
+          appendLog('M.A.T.R.I.X.', 'Voice recognition is not supported by this browser. Use text input or quick commands.');
+          return;
+        }
+        try {
+          recognition.start();
+        } catch (_) {
+          recognition.stop();
+        }
+      });
+
+      // --- Arc Reactor Canvas Animation ---
+      const reactorCanvas = document.getElementById('reactorCanvas');
+      const rCtx = reactorCanvas.getContext('2d');
+      let animAngle = 0;
+
+      let toastTimerId = null;
+      let toastTickId = null;
+      const matrixToast = document.getElementById('matrixToast');
+      const toastMessage = document.getElementById('toastMessage');
+      const toastCountdown = document.getElementById('toastCountdown');
+      const toastProgressBar = document.getElementById('toastProgressBar');
+      const closeToastBtn = document.getElementById('closeToastBtn');
+
+      function hideTopNotification() {
+        if (toastTimerId) { clearTimeout(toastTimerId); toastTimerId = null; }
+        if (toastTickId) { clearInterval(toastTickId); toastTickId = null; }
+        matrixToast.classList.add('opacity-0', '-translate-y-4', 'pointer-events-none');
+      }
+
+      function showTopNotification(msg, durationSec = 10) {
+        if (toastTimerId) clearTimeout(toastTimerId);
+        if (toastTickId) clearInterval(toastTickId);
+
+        toastMessage.textContent = msg;
+        let remaining = durationSec;
+        toastCountdown.textContent = `${remaining}s`;
+
+        toastProgressBar.style.transition = 'none';
+        toastProgressBar.style.width = '100%';
+        void toastProgressBar.offsetWidth;
+        toastProgressBar.style.transition = `width ${durationSec}s linear`;
+        toastProgressBar.style.width = '0%';
+
+        matrixToast.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
+
+        toastTickId = setInterval(() => {
+          remaining = Math.max(0, remaining - 1);
           toastCountdown.textContent = `${remaining}s`;
-
-          toastProgressBar.style.transition = 'none';
-          toastProgressBar.style.width = '100%';
-          void toastProgressBar.offsetWidth;
-          toastProgressBar.style.transition = `width ${durationSec}s linear`;
-          toastProgressBar.style.width = '0%';
-
-          matrixToast.classList.remove('opacity-0', '-translate-y-4', 'pointer-events-none');
-
-          toastTickId = setInterval(() => {
-            remaining = Math.max(0, remaining - 1);
-            toastCountdown.textContent = `${remaining}s`;
-            if (remaining <= 0) {
-              clearInterval(toastTickId);
-              toastTickId = null;
-            }
-          }, 1000);
-
-          toastTimerId = setTimeout(hideTopNotification, durationSec * 1000);
-        }
-
-        closeToastBtn.addEventListener('click', hideTopNotification);
-
-        function triggerAnswerVFX() {
-          state.answerVfx = 1.0;
-          state.pulseWave = 1.4;
-          for (let i = 0; i < 3; i++) {
-            state.answerShockwaves.push({
-              r: 22 + i * 10,
-              alpha: 0.95 - i * 0.2,
-              speed: 2.2 + i * 0.7
-            });
+          if (remaining <= 0) {
+            clearInterval(toastTickId);
+            toastTickId = null;
           }
-          playChime();
-          terminalLog.classList.add('ring-2', 'ring-cyan-400/60');
-          setTimeout(() => {
-            terminalLog.classList.remove('ring-2', 'ring-cyan-400/60');
-          }, 700);
+        }, 1000);
+
+        toastTimerId = setTimeout(hideTopNotification, durationSec * 1000);
+      }
+
+      closeToastBtn.addEventListener('click', hideTopNotification);
+
+      function triggerAnswerVFX() {
+        state.answerVfx = 1.0;
+        state.pulseWave = 1.4;
+        for (let i = 0; i < 3; i++) {
+          state.answerShockwaves.push({
+            r: 22 + i * 10,
+            alpha: 0.95 - i * 0.2,
+            speed: 2.2 + i * 0.7
+          });
         }
+        playChime();
+        terminalLog.classList.add('ring-2', 'ring-cyan-400/60');
+        setTimeout(() => {
+          terminalLog.classList.remove('ring-2', 'ring-cyan-400/60');
+        }, 700);
+      }
 
-        reactorCanvas.addEventListener('click', () => {
-          state.pulseWave = 1.4;
-          playChime();
-          appendLog('M.A.T.R.I.X.', 'Arc Reactor pulse test nominal. Output steady.');
-        });
+      reactorCanvas.addEventListener('click', () => {
+        state.pulseWave = 1.4;
+        playChime();
+        appendLog('M.A.T.R.I.X.', 'Arc Reactor pulse test nominal. Output steady.');
+      });
 
-        function getModeColor() {
-          switch (state.mode) {
-            case 'COMBAT': return { main: '#ff4d4d', sec: '#ff9900' };
-            case 'STEALTH': return { main: '#8b5cf6', sec: '#3b82f6' };
-            case 'DIAGNOSTIC': return { main: '#00e5a3', sec: '#00b8d9' };
-            case 'QUARRIE': return { main: '#a855f7', sec: '#22d3ee' };
-            case 'RELATIVITY': return { main: '#f59e0b', sec: '#fb7185' };
-            case 'THERMO': return { main: '#fb923c', sec: '#ef4444' };
-            case 'ELECTRO': return { main: '#38bdf8', sec: '#34d399' };
-            case 'NUCLEAR': return { main: '#84cc16', sec: '#06b6d4' };
-            case 'ASSISTANT': return { main: '#2dd4bf', sec: '#38bdf8' };
-            case 'MUSIC': return { main: '#ec4899', sec: '#22d3ee' };
-            default: return { main: '#00f0ff', sec: '#0088ff' };
-          }
+      function getModeColor() {
+        switch (state.mode) {
+          case 'COMBAT': return { main: '#ff4d4d', sec: '#ff9900' };
+          case 'STEALTH': return { main: '#8b5cf6', sec: '#3b82f6' };
+          case 'DIAGNOSTIC': return { main: '#00e5a3', sec: '#00b8d9' };
+          case 'QUARRIE': return { main: '#a855f7', sec: '#22d3ee' };
+          case 'RELATIVITY': return { main: '#f59e0b', sec: '#fb7185' };
+          case 'THERMO': return { main: '#fb923c', sec: '#ef4444' };
+          case 'ELECTRO': return { main: '#38bdf8', sec: '#34d399' };
+          case 'NUCLEAR': return { main: '#84cc16', sec: '#06b6d4' };
+          case 'ASSISTANT': return { main: '#2dd4bf', sec: '#38bdf8' };
+          case 'MUSIC': return { main: '#ec4899', sec: '#22d3ee' };
+          default: return { main: '#00f0ff', sec: '#0088ff' };
         }
+      }
 
-        function drawReactor() {
-          const rect = reactorCanvas.getBoundingClientRect();
-          const dpr = window.devicePixelRatio || 1;
-          const w = Math.max(180, Math.round(rect.width));
-          const h = Math.max(180, Math.round(rect.height));
-          if (reactorCanvas.width !== w * dpr || reactorCanvas.height !== h * dpr) {
-            reactorCanvas.width = w * dpr;
-            reactorCanvas.height = h * dpr;
-          }
-          rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          rCtx.clearRect(0, 0, w, h);
+      function drawReactor() {
+        const rect = reactorCanvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(180, Math.round(rect.width));
+        const h = Math.max(180, Math.round(rect.height));
+        if (reactorCanvas.width !== w * dpr || reactorCanvas.height !== h * dpr) {
+          reactorCanvas.width = w * dpr;
+          reactorCanvas.height = h * dpr;
+        }
+        rCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        rCtx.clearRect(0, 0, w, h);
 
-          const cx = w / 2;
-          const cy = h / 2;
-          const maxR = Math.min(w, h) * 0.44;
-          const colors = getModeColor();
-          const speedBoost = state.coreState === 'PROCESSING' ? 2.5 : state.mode === 'COMBAT' ? 1.8 : 1;
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxR = Math.min(w, h) * 0.44;
+        const colors = getModeColor();
+        const speedBoost = state.coreState === 'PROCESSING' ? 2.5 : state.mode === 'COMBAT' ? 1.8 : 1;
 
-          animAngle += 0.012 * speedBoost;
-          if (state.pulseWave > 0) state.pulseWave = Math.max(0, state.pulseWave - 0.025);
+        animAngle += 0.012 * speedBoost;
+        if (state.pulseWave > 0) state.pulseWave = Math.max(0, state.pulseWave - 0.025);
 
-          // Outer glow
-          const grad = rCtx.createRadialGradient(cx, cy, maxR * 0.1, cx, cy, maxR * (1 + state.pulseWave * 0.18));
-          grad.addColorStop(0, colors.main + '44');
-          grad.addColorStop(0.6, colors.sec + '18');
-          grad.addColorStop(1, 'transparent');
-          rCtx.fillStyle = grad;
+        // Outer glow
+        const grad = rCtx.createRadialGradient(cx, cy, maxR * 0.1, cx, cy, maxR * (1 + state.pulseWave * 0.18));
+        grad.addColorStop(0, colors.main + '44');
+        grad.addColorStop(0.6, colors.sec + '18');
+        grad.addColorStop(1, 'transparent');
+        rCtx.fillStyle = grad;
+        rCtx.beginPath();
+        rCtx.arc(cx, cy, maxR * 1.1, 0, Math.PI * 2);
+        rCtx.fill();
+
+        // Outer dashed ring
+        rCtx.save();
+        rCtx.translate(cx, cy);
+        rCtx.rotate(animAngle * 0.6);
+        rCtx.strokeStyle = colors.main + '88';
+        rCtx.lineWidth = 2;
+        rCtx.setLineDash([12, 8]);
+        rCtx.beginPath();
+        rCtx.arc(0, 0, maxR, 0, Math.PI * 2);
+        rCtx.stroke();
+        rCtx.restore();
+
+        // Middle segmented arc
+        rCtx.save();
+        rCtx.translate(cx, cy);
+        rCtx.rotate(-animAngle * 1.1);
+        rCtx.strokeStyle = colors.sec;
+        rCtx.lineWidth = 4;
+        for (let i = 0; i < 6; i++) {
+          const start = (i * Math.PI) / 3;
           rCtx.beginPath();
-          rCtx.arc(cx, cy, maxR * 1.1, 0, Math.PI * 2);
-          rCtx.fill();
-
-          // Outer dashed ring
-          rCtx.save();
-          rCtx.translate(cx, cy);
-          rCtx.rotate(animAngle * 0.6);
-          rCtx.strokeStyle = colors.main + '88';
-          rCtx.lineWidth = 2;
-          rCtx.setLineDash([12, 8]);
-          rCtx.beginPath();
-          rCtx.arc(0, 0, maxR, 0, Math.PI * 2);
+          rCtx.arc(0, 0, maxR * 0.78, start, start + Math.PI / 4.5);
           rCtx.stroke();
-          rCtx.restore();
+        }
+        rCtx.restore();
 
-          // Middle segmented arc
+        // Inner tick ring
+        rCtx.save();
+        rCtx.translate(cx, cy);
+        rCtx.rotate(animAngle * 1.5);
+        rCtx.strokeStyle = colors.main;
+        rCtx.lineWidth = 1.5;
+        for (let i = 0; i < 24; i++) {
+          const a = (i * Math.PI * 2) / 24;
+          const r1 = maxR * 0.58;
+          const r2 = maxR * (i % 3 === 0 ? 0.67 : 0.62);
+          rCtx.beginPath();
+          rCtx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
+          rCtx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
+          rCtx.stroke();
+        }
+        rCtx.restore();
+
+        // Core ring
+        rCtx.strokeStyle = colors.main;
+        rCtx.lineWidth = 2.5;
+        rCtx.beginPath();
+        rCtx.arc(cx, cy, maxR * (0.44 + state.pulseWave * 0.05), 0, Math.PI * 2);
+        rCtx.stroke();
+
+        // Q.U.A.R.R.I.E. Quantum Wavefunction + Mechanical Gear Overlay
+        // Answer VFX: expanding plasma shockwaves & reactive speaking energy sparks
+        if (state.answerVfx > 0 || state.coreState === 'SPEAKING') {
+          if (state.answerVfx > 0) state.answerVfx = Math.max(0, state.answerVfx - 0.015);
+          for (let i = state.answerShockwaves.length - 1; i >= 0; i--) {
+            const sw = state.answerShockwaves[i];
+            sw.r += sw.speed;
+            sw.alpha -= 0.022;
+            if (sw.alpha <= 0 || sw.r > maxR * 1.25) {
+              state.answerShockwaves.splice(i, 1);
+            } else {
+              rCtx.save();
+              rCtx.globalAlpha = sw.alpha;
+              rCtx.strokeStyle = colors.main;
+              rCtx.lineWidth = 2.4;
+              rCtx.beginPath();
+              rCtx.arc(cx, cy, sw.r, 0, Math.PI * 2);
+              rCtx.stroke();
+              rCtx.restore();
+            }
+          }
+          // Reactive voice/answer energy sparks
           rCtx.save();
           rCtx.translate(cx, cy);
-          rCtx.rotate(-animAngle * 1.1);
-          rCtx.strokeStyle = colors.sec;
-          rCtx.lineWidth = 4;
-          for (let i = 0; i < 6; i++) {
-            const start = (i * Math.PI) / 3;
+          const sparkCount = 12;
+          for (let sp = 0; sp < sparkCount; sp++) {
+            const sa = (sp / sparkCount) * Math.PI * 2 + animAngle * 2.5;
+            const sr = maxR * (0.52 + 0.35 * Math.abs(Math.sin(animAngle * 5 + sp)));
+            rCtx.fillStyle = sp % 2 === 0 ? colors.main : '#fbbf24';
             rCtx.beginPath();
-            rCtx.arc(0, 0, maxR * 0.78, start, start + Math.PI / 4.5);
+            rCtx.arc(Math.cos(sa) * sr, Math.sin(sa) * sr, 2.5, 0, Math.PI * 2);
+            rCtx.fill();
+          }
+          rCtx.restore();
+        }
+
+        if (state.mode === 'QUARRIE') {
+          // Mechanical gear teeth around inner core
+          rCtx.save();
+          rCtx.translate(cx, cy);
+          rCtx.rotate(-animAngle * 2.0);
+          rCtx.strokeStyle = '#f59e0b';
+          rCtx.lineWidth = 2;
+          const gearTeeth = 16;
+          for (let i = 0; i < gearTeeth; i++) {
+            const a = (i * Math.PI * 2) / gearTeeth;
+            rCtx.beginPath();
+            rCtx.moveTo(Math.cos(a) * maxR * 0.44, Math.sin(a) * maxR * 0.44);
+            rCtx.lineTo(Math.cos(a) * maxR * 0.51, Math.sin(a) * maxR * 0.51);
             rCtx.stroke();
           }
           rCtx.restore();
 
-          // Inner tick ring
+          // Quantum de Broglie standing wave ring
           rCtx.save();
           rCtx.translate(cx, cy);
-          rCtx.rotate(animAngle * 1.5);
-          rCtx.strokeStyle = colors.main;
+          rCtx.strokeStyle = '#22d3ee';
+          rCtx.lineWidth = 1.6;
+          rCtx.beginPath();
+          const steps = 120;
+          for (let i = 0; i <= steps; i++) {
+            const theta = (i / steps) * Math.PI * 2;
+            const wave = Math.sin(theta * 6 + animAngle * 4) * (maxR * 0.055);
+            const rWave = maxR * 0.88 + wave;
+            const x = Math.cos(theta) * rWave;
+            const y = Math.sin(theta) * rWave;
+            if (i === 0) rCtx.moveTo(x, y);
+            else rCtx.lineTo(x, y);
+          }
+          rCtx.closePath();
+          rCtx.stroke();
+
+          // Orbiting entangled qubit particles
+          for (let q = 0; q < 3; q++) {
+            const qa = animAngle * 2.4 + (q * Math.PI * 2) / 3;
+            const qx = Math.cos(qa) * maxR * 0.72;
+            const qy = Math.sin(qa) * maxR * 0.72;
+            rCtx.fillStyle = q % 2 === 0 ? '#a855f7' : '#22d3ee';
+            rCtx.beginPath();
+            rCtx.arc(qx, qy, 4, 0, Math.PI * 2);
+            rCtx.fill();
+          }
+          rCtx.restore();
+        } else if (state.mode === 'RELATIVITY') {
+          rCtx.save();
+          rCtx.translate(cx, cy);
+          rCtx.strokeStyle = '#f59e0b88';
+          rCtx.lineWidth = 1.2;
+          for (let i = 1; i <= 3; i++) {
+            rCtx.save();
+            rCtx.rotate(animAngle * (i % 2 === 0 ? 0.5 : -0.4) + i);
+            rCtx.beginPath();
+            rCtx.ellipse(0, 0, maxR * 0.92, maxR * (0.35 + i * 0.14), 0, 0, Math.PI * 2);
+            rCtx.stroke();
+            rCtx.restore();
+          }
+          rCtx.restore();
+        } else if (state.mode === 'THERMO') {
+          rCtx.save();
+          rCtx.translate(cx, cy);
+          for (let p = 0; p < 10; p++) {
+            const pa = animAngle * (1.2 + (p % 3) * 0.5) + p * 0.628;
+            const pr = maxR * (0.5 + 0.35 * Math.sin(animAngle * 2 + p));
+            rCtx.fillStyle = p % 2 === 0 ? '#fb923c' : '#facc15';
+            rCtx.beginPath();
+            rCtx.arc(Math.cos(pa) * pr, Math.sin(pa) * pr, 3, 0, Math.PI * 2);
+            rCtx.fill();
+          }
+          rCtx.restore();
+        } else if (state.mode === 'ELECTRO') {
+          rCtx.save();
+          rCtx.translate(cx, cy);
+          rCtx.strokeStyle = '#34d399aa';
           rCtx.lineWidth = 1.5;
-          for (let i = 0; i < 24; i++) {
-            const a = (i * Math.PI * 2) / 24;
-            const r1 = maxR * 0.58;
-            const r2 = maxR * (i % 3 === 0 ? 0.67 : 0.62);
+          for (let l = 0; l < 4; l++) {
+            rCtx.save();
+            rCtx.rotate((l * Math.PI) / 4 + animAngle * 0.6);
+            rCtx.beginPath();
+            rCtx.ellipse(0, 0, maxR * 0.95, maxR * 0.28, 0, 0, Math.PI * 2);
+            rCtx.stroke();
+            rCtx.restore();
+          }
+          rCtx.restore();
+        } else if (state.mode === 'NUCLEAR') {
+          rCtx.save();
+          rCtx.translate(cx, cy);
+          for (let n = 0; n < 6; n++) {
+            const na = animAngle * 2.2 + (n * Math.PI) / 3;
+            const nr = maxR * 0.68;
+            rCtx.fillStyle = n % 2 === 0 ? '#84cc16' : '#06b6d4';
+            rCtx.beginPath();
+            rCtx.arc(Math.cos(na) * nr, Math.sin(na) * nr, 4.2, 0, Math.PI * 2);
+            rCtx.fill();
+          }
+          rCtx.restore();
+        } else if (state.mode === 'ASSISTANT') {
+          rCtx.save();
+          rCtx.translate(cx, cy);
+          const isTalking = state.coreState === 'SPEAKING' || state.coreState === 'LISTENING';
+          const bars = 28;
+          rCtx.strokeStyle = isTalking ? '#fbbf24' : '#2dd4bfaa';
+          rCtx.lineWidth = 2;
+          for (let b = 0; b < bars; b++) {
+            const ba = (b / bars) * Math.PI * 2 + animAngle * 0.5;
+            const amp = isTalking ? (0.06 + 0.08 * Math.abs(Math.sin(animAngle * 6 + b))) : 0.03;
+            const r1 = maxR * 0.68;
+            const r2 = maxR * (0.68 + amp);
+            rCtx.beginPath();
+            rCtx.moveTo(Math.cos(ba) * r1, Math.sin(ba) * r1);
+            rCtx.lineTo(Math.cos(ba) * r2, Math.sin(ba) * r2);
+            rCtx.stroke();
+          }
+          rCtx.restore();
+        } else if (state.mode === 'MUSIC') {
+          rCtx.save();
+          rCtx.translate(cx, cy);
+          const eqBars = 32;
+          for (let i = 0; i < eqBars; i++) {
+            const a = (i / eqBars) * Math.PI * 2;
+            const amp = 0.05 + 0.12 * Math.abs(Math.sin(animAngle * 4.5 + i * 0.7));
+            const r1 = maxR * 0.62;
+            const r2 = maxR * (0.62 + amp);
+            rCtx.strokeStyle = i % 2 === 0 ? '#ec4899' : '#22d3ee';
+            rCtx.lineWidth = 2.4;
             rCtx.beginPath();
             rCtx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
             rCtx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
             rCtx.stroke();
           }
           rCtx.restore();
-
-          // Core ring
-          rCtx.strokeStyle = colors.main;
-          rCtx.lineWidth = 2.5;
-          rCtx.beginPath();
-          rCtx.arc(cx, cy, maxR * (0.44 + state.pulseWave * 0.05), 0, Math.PI * 2);
-          rCtx.stroke();
-
-          // Q.U.A.R.R.I.E. Quantum Wavefunction + Mechanical Gear Overlay
-          // Answer VFX: expanding plasma shockwaves & reactive speaking energy sparks
-          if (state.answerVfx > 0 || state.coreState === 'SPEAKING') {
-            if (state.answerVfx > 0) state.answerVfx = Math.max(0, state.answerVfx - 0.015);
-            for (let i = state.answerShockwaves.length - 1; i >= 0; i--) {
-              const sw = state.answerShockwaves[i];
-              sw.r += sw.speed;
-              sw.alpha -= 0.022;
-              if (sw.alpha <= 0 || sw.r > maxR * 1.25) {
-                state.answerShockwaves.splice(i, 1);
-              } else {
-                rCtx.save();
-                rCtx.globalAlpha = sw.alpha;
-                rCtx.strokeStyle = colors.main;
-                rCtx.lineWidth = 2.4;
-                rCtx.beginPath();
-                rCtx.arc(cx, cy, sw.r, 0, Math.PI * 2);
-                rCtx.stroke();
-                rCtx.restore();
-              }
-            }
-            // Reactive voice/answer energy sparks
-            rCtx.save();
-            rCtx.translate(cx, cy);
-            const sparkCount = 12;
-            for (let sp = 0; sp < sparkCount; sp++) {
-              const sa = (sp / sparkCount) * Math.PI * 2 + animAngle * 2.5;
-              const sr = maxR * (0.52 + 0.35 * Math.abs(Math.sin(animAngle * 5 + sp)));
-              rCtx.fillStyle = sp % 2 === 0 ? colors.main : '#fbbf24';
-              rCtx.beginPath();
-              rCtx.arc(Math.cos(sa) * sr, Math.sin(sa) * sr, 2.5, 0, Math.PI * 2);
-              rCtx.fill();
-            }
-            rCtx.restore();
-          }
-
-          if (state.mode === 'QUARRIE') {
-            // Mechanical gear teeth around inner core
-            rCtx.save();
-            rCtx.translate(cx, cy);
-            rCtx.rotate(-animAngle * 2.0);
-            rCtx.strokeStyle = '#f59e0b';
-            rCtx.lineWidth = 2;
-            const gearTeeth = 16;
-            for (let i = 0; i < gearTeeth; i++) {
-              const a = (i * Math.PI * 2) / gearTeeth;
-              rCtx.beginPath();
-              rCtx.moveTo(Math.cos(a) * maxR * 0.44, Math.sin(a) * maxR * 0.44);
-              rCtx.lineTo(Math.cos(a) * maxR * 0.51, Math.sin(a) * maxR * 0.51);
-              rCtx.stroke();
-            }
-            rCtx.restore();
-
-            // Quantum de Broglie standing wave ring
-            rCtx.save();
-            rCtx.translate(cx, cy);
-            rCtx.strokeStyle = '#22d3ee';
-            rCtx.lineWidth = 1.6;
-            rCtx.beginPath();
-            const steps = 120;
-            for (let i = 0; i <= steps; i++) {
-              const theta = (i / steps) * Math.PI * 2;
-              const wave = Math.sin(theta * 6 + animAngle * 4) * (maxR * 0.055);
-              const rWave = maxR * 0.88 + wave;
-              const x = Math.cos(theta) * rWave;
-              const y = Math.sin(theta) * rWave;
-              if (i === 0) rCtx.moveTo(x, y);
-              else rCtx.lineTo(x, y);
-            }
-            rCtx.closePath();
-            rCtx.stroke();
-
-            // Orbiting entangled qubit particles
-            for (let q = 0; q < 3; q++) {
-              const qa = animAngle * 2.4 + (q * Math.PI * 2) / 3;
-              const qx = Math.cos(qa) * maxR * 0.72;
-              const qy = Math.sin(qa) * maxR * 0.72;
-              rCtx.fillStyle = q % 2 === 0 ? '#a855f7' : '#22d3ee';
-              rCtx.beginPath();
-              rCtx.arc(qx, qy, 4, 0, Math.PI * 2);
-              rCtx.fill();
-            }
-            rCtx.restore();
-          } else if (state.mode === 'RELATIVITY') {
-            rCtx.save();
-            rCtx.translate(cx, cy);
-            rCtx.strokeStyle = '#f59e0b88';
-            rCtx.lineWidth = 1.2;
-            for (let i = 1; i <= 3; i++) {
-              rCtx.save();
-              rCtx.rotate(animAngle * (i % 2 === 0 ? 0.5 : -0.4) + i);
-              rCtx.beginPath();
-              rCtx.ellipse(0, 0, maxR * 0.92, maxR * (0.35 + i * 0.14), 0, 0, Math.PI * 2);
-              rCtx.stroke();
-              rCtx.restore();
-            }
-            rCtx.restore();
-          } else if (state.mode === 'THERMO') {
-            rCtx.save();
-            rCtx.translate(cx, cy);
-            for (let p = 0; p < 10; p++) {
-              const pa = animAngle * (1.2 + (p % 3) * 0.5) + p * 0.628;
-              const pr = maxR * (0.5 + 0.35 * Math.sin(animAngle * 2 + p));
-              rCtx.fillStyle = p % 2 === 0 ? '#fb923c' : '#facc15';
-              rCtx.beginPath();
-              rCtx.arc(Math.cos(pa) * pr, Math.sin(pa) * pr, 3, 0, Math.PI * 2);
-              rCtx.fill();
-            }
-            rCtx.restore();
-          } else if (state.mode === 'ELECTRO') {
-            rCtx.save();
-            rCtx.translate(cx, cy);
-            rCtx.strokeStyle = '#34d399aa';
-            rCtx.lineWidth = 1.5;
-            for (let l = 0; l < 4; l++) {
-              rCtx.save();
-              rCtx.rotate((l * Math.PI) / 4 + animAngle * 0.6);
-              rCtx.beginPath();
-              rCtx.ellipse(0, 0, maxR * 0.95, maxR * 0.28, 0, 0, Math.PI * 2);
-              rCtx.stroke();
-              rCtx.restore();
-            }
-            rCtx.restore();
-          } else if (state.mode === 'NUCLEAR') {
-            rCtx.save();
-            rCtx.translate(cx, cy);
-            for (let n = 0; n < 6; n++) {
-              const na = animAngle * 2.2 + (n * Math.PI) / 3;
-              const nr = maxR * 0.68;
-              rCtx.fillStyle = n % 2 === 0 ? '#84cc16' : '#06b6d4';
-              rCtx.beginPath();
-              rCtx.arc(Math.cos(na) * nr, Math.sin(na) * nr, 4.2, 0, Math.PI * 2);
-              rCtx.fill();
-            }
-            rCtx.restore();
-          } else if (state.mode === 'ASSISTANT') {
-            rCtx.save();
-            rCtx.translate(cx, cy);
-            const isTalking = state.coreState === 'SPEAKING' || state.coreState === 'LISTENING';
-            const bars = 28;
-            rCtx.strokeStyle = isTalking ? '#fbbf24' : '#2dd4bfaa';
-            rCtx.lineWidth = 2;
-            for (let b = 0; b < bars; b++) {
-              const ba = (b / bars) * Math.PI * 2 + animAngle * 0.5;
-              const amp = isTalking ? (0.06 + 0.08 * Math.abs(Math.sin(animAngle * 6 + b))) : 0.03;
-              const r1 = maxR * 0.68;
-              const r2 = maxR * (0.68 + amp);
-              rCtx.beginPath();
-              rCtx.moveTo(Math.cos(ba) * r1, Math.sin(ba) * r1);
-              rCtx.lineTo(Math.cos(ba) * r2, Math.sin(ba) * r2);
-              rCtx.stroke();
-            }
-            rCtx.restore();
-          } else if (state.mode === 'MUSIC') {
-            rCtx.save();
-            rCtx.translate(cx, cy);
-            const eqBars = 32;
-            for (let i = 0; i < eqBars; i++) {
-              const a = (i / eqBars) * Math.PI * 2;
-              const amp = 0.05 + 0.12 * Math.abs(Math.sin(animAngle * 4.5 + i * 0.7));
-              const r1 = maxR * 0.62;
-              const r2 = maxR * (0.62 + amp);
-              rCtx.strokeStyle = i % 2 === 0 ? '#ec4899' : '#22d3ee';
-              rCtx.lineWidth = 2.4;
-              rCtx.beginPath();
-              rCtx.moveTo(Math.cos(a) * r1, Math.sin(a) * r1);
-              rCtx.lineTo(Math.cos(a) * r2, Math.sin(a) * r2);
-              rCtx.stroke();
-            }
-            rCtx.restore();
-          }
         }
+      }
 
-        // --- Tactical Radar Canvas ---
-        const radarCanvas = document.getElementById('radarCanvas');
-        const radCtx = radarCanvas.getContext('2d');
-        let radarSweep = 0;
+      // --- Tactical Radar Canvas ---
+      const radarCanvas = document.getElementById('radarCanvas');
+      const radCtx = radarCanvas.getContext('2d');
+      let radarSweep = 0;
 
-        function triggerRadarPing() {
-          playTone(980, 0.12, 'sine', 0.05);
-          state.radarBlips.forEach(b => {
-            b.angle = (b.angle + (Math.random() - 0.5) * 0.5 + Math.PI * 2) % (Math.PI * 2);
-            b.dist = Math.min(0.88, Math.max(0.2, b.dist + (Math.random() - 0.5) * 0.12));
-          });
-          radarReadout.textContent = `PING COMPLETE // ${state.radarBlips.length} CONTACTS TRACKED`;
+      function triggerRadarPing() {
+        playTone(980, 0.12, 'sine', 0.05);
+        state.radarBlips.forEach(b => {
+          b.angle = (b.angle + (Math.random() - 0.5) * 0.5 + Math.PI * 2) % (Math.PI * 2);
+          b.dist = Math.min(0.88, Math.max(0.2, b.dist + (Math.random() - 0.5) * 0.12));
+        });
+        radarReadout.textContent = `PING COMPLETE // ${state.radarBlips.length} CONTACTS TRACKED`;
+      }
+
+      scanBtn.addEventListener('click', () => {
+        triggerRadarPing();
+        appendLog('M.A.T.R.I.X.', 'Manual radar ping dispatched. Contacts updated.');
+      });
+
+      radarCanvas.addEventListener('click', () => {
+        triggerRadarPing();
+      });
+
+      function drawRadar() {
+        const rect = radarCanvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        const w = Math.max(150, Math.round(rect.width));
+        const h = Math.max(150, Math.round(rect.height));
+        if (radarCanvas.width !== w * dpr || radarCanvas.height !== h * dpr) {
+          radarCanvas.width = w * dpr;
+          radarCanvas.height = h * dpr;
         }
+        radCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        radCtx.clearRect(0, 0, w, h);
 
-        scanBtn.addEventListener('click', () => {
-          triggerRadarPing();
-          appendLog('M.A.T.R.I.X.', 'Manual radar ping dispatched. Contacts updated.');
-        });
+        const cx = w / 2;
+        const cy = h / 2;
+        const r = Math.min(w, h) * 0.46;
+        const colors = getModeColor();
 
-        radarCanvas.addEventListener('click', () => {
-          triggerRadarPing();
-        });
+        // Background circle
+        radCtx.fillStyle = 'rgba(2, 12, 24, 0.85)';
+        radCtx.beginPath();
+        radCtx.arc(cx, cy, r, 0, Math.PI * 2);
+        radCtx.fill();
 
-        function drawRadar() {
-          const rect = radarCanvas.getBoundingClientRect();
-          const dpr = window.devicePixelRatio || 1;
-          const w = Math.max(150, Math.round(rect.width));
-          const h = Math.max(150, Math.round(rect.height));
-          if (radarCanvas.width !== w * dpr || radarCanvas.height !== h * dpr) {
-            radarCanvas.width = w * dpr;
-            radarCanvas.height = h * dpr;
-          }
-          radCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          radCtx.clearRect(0, 0, w, h);
-
-          const cx = w / 2;
-          const cy = h / 2;
-          const r = Math.min(w, h) * 0.46;
-          const colors = getModeColor();
-
-          // Background circle
-          radCtx.fillStyle = 'rgba(2, 12, 24, 0.85)';
+        // Rings & crosshairs
+        radCtx.strokeStyle = colors.main + '33';
+        radCtx.lineWidth = 1;
+        [0.33, 0.66, 1].forEach(f => {
           radCtx.beginPath();
-          radCtx.arc(cx, cy, r, 0, Math.PI * 2);
-          radCtx.fill();
-
-          // Rings & crosshairs
-          radCtx.strokeStyle = colors.main + '33';
-          radCtx.lineWidth = 1;
-          [0.33, 0.66, 1].forEach(f => {
-            radCtx.beginPath();
-            radCtx.arc(cx, cy, r * f, 0, Math.PI * 2);
-            radCtx.stroke();
-          });
-          radCtx.beginPath();
-          radCtx.moveTo(cx - r, cy);
-          radCtx.lineTo(cx + r, cy);
-          radCtx.moveTo(cx, cy - r);
-          radCtx.lineTo(cx, cy + r);
+          radCtx.arc(cx, cy, r * f, 0, Math.PI * 2);
           radCtx.stroke();
-
-          // Sweep wedge
-          radarSweep = (radarSweep + 0.025) % (Math.PI * 2);
-          radCtx.save();
-          radCtx.translate(cx, cy);
-          radCtx.rotate(radarSweep);
-          const sweepGrad = radCtx.createLinearGradient(0, 0, r, 0);
-          sweepGrad.addColorStop(0, colors.main + '55');
-          sweepGrad.addColorStop(1, 'transparent');
-          radCtx.fillStyle = sweepGrad;
-          radCtx.beginPath();
-          radCtx.moveTo(0, 0);
-          radCtx.arc(0, 0, r, -0.35, 0);
-          radCtx.closePath();
-          radCtx.fill();
-          radCtx.restore();
-
-          // Blips
-          state.radarBlips.forEach(b => {
-            const bx = cx + Math.cos(b.angle) * (r * b.dist);
-            const by = cy + Math.sin(b.angle) * (r * b.dist);
-            radCtx.fillStyle = b.type === 'unknown' ? '#ffb020' : b.type === 'friendly' ? '#00e5a3' : '#38bdf8';
-            radCtx.beginPath();
-            radCtx.arc(bx, by, 3.5, 0, Math.PI * 2);
-            radCtx.fill();
-          });
-        }
-
-        // --- Telemetry & Clock Loop ---
-        function updateClockAndTelemetry() {
-          const now = new Date();
-          document.getElementById('hudClock').textContent = now.toTimeString().split(' ')[0];
-          document.getElementById('hudDate').textContent = now.toLocaleDateString(undefined, {
-            month: 'short', day: '2-digit', year: 'numeric'
-          }).toUpperCase();
-
-          state.uptimeSeconds += 1;
-          const hrs = String(Math.floor(state.uptimeSeconds / 3600)).padStart(2, '0');
-          const mins = String(Math.floor((state.uptimeSeconds % 3600) / 60)).padStart(2, '0');
-          const secs = String(state.uptimeSeconds % 60).padStart(2, '0');
-          document.getElementById('uptimeLabel').textContent = `UP ${hrs}:${mins}:${secs}`;
-
-          // Subtle live jitter
-          state.telemetry.cpu = Math.min(95, Math.max(18, state.telemetry.cpu + Math.round((Math.random() - 0.5) * 6)));
-          state.telemetry.reactor = Math.min(99, Math.max(82, state.telemetry.reactor + Math.round((Math.random() - 0.5) * 2)));
-
-          document.getElementById('reactorVal').textContent = `${state.telemetry.reactor}%`;
-          document.getElementById('reactorBar').style.width = `${state.telemetry.reactor}%`;
-          document.getElementById('cpuVal').textContent = `${state.telemetry.cpu}%`;
-          document.getElementById('cpuBar').style.width = `${state.telemetry.cpu}%`;
-          document.getElementById('memVal').textContent = `${state.telemetry.mem}%`;
-          document.getElementById('memBar').style.width = `${state.telemetry.mem}%`;
-
-          if (state.mode === 'QUARRIE') {
-            const coh = (97.5 + Math.random() * 2.3).toFixed(1);
-            const torque = Math.round(405 + Math.random() * 35);
-            const omega = (61.5 + Math.random() * 2.8).toFixed(1);
-            document.getElementById('qCoherence').textContent = `${coh}%`;
-            document.getElementById('mTorque').textContent = `${torque} N·m`;
-            document.getElementById('mFreq').textContent = `${omega} rad/s`;
-          }
-        }
-
-        let rafId = null;
-        function animate() {
-          drawReactor();
-          drawRadar();
-          rafId = requestAnimationFrame(animate);
-        }
-
-        document.getElementById('handsFreeBtn').addEventListener('click', () => {
-          state.handsFree = !state.handsFree;
-          const btn = document.getElementById('handsFreeBtn');
-          btn.textContent = state.handsFree ? 'HANDS-FREE MIC: ON' : 'HANDS-FREE MIC: OFF';
-          btn.className = state.handsFree
-            ? 'px-2 py-0.5 rounded border border-amber-400/60 bg-amber-500/20 text-amber-200 transition text-[10px]'
-            : 'px-2 py-0.5 rounded border border-teal-400/40 bg-teal-500/15 text-teal-200 hover:bg-teal-500/30 transition text-[10px]';
-          if (state.handsFree && recognition) {
-            try { recognition.start(); } catch (_) { }
-          }
         });
+        radCtx.beginPath();
+        radCtx.moveTo(cx - r, cy);
+        radCtx.lineTo(cx + r, cy);
+        radCtx.moveTo(cx, cy - r);
+        radCtx.lineTo(cx, cy + r);
+        radCtx.stroke();
 
-        const ytPlayerFrame = document.getElementById('ytPlayerFrame');
-        const ytPlaceholder = document.getElementById('ytPlaceholder');
-        const nowPlayingLabel = document.getElementById('nowPlayingLabel');
-        const ytExternalLink = document.getElementById('ytExternalLink');
-        const musicSearchForm = document.getElementById('musicSearchForm');
-        const musicSearchInput = document.getElementById('musicSearchInput');
-        const stopMusicBtn = document.getElementById('stopMusicBtn');
+        // Sweep wedge
+        radarSweep = (radarSweep + 0.025) % (Math.PI * 2);
+        radCtx.save();
+        radCtx.translate(cx, cy);
+        radCtx.rotate(radarSweep);
+        const sweepGrad = radCtx.createLinearGradient(0, 0, r, 0);
+        sweepGrad.addColorStop(0, colors.main + '55');
+        sweepGrad.addColorStop(1, 'transparent');
+        radCtx.fillStyle = sweepGrad;
+        radCtx.beginPath();
+        radCtx.moveTo(0, 0);
+        radCtx.arc(0, 0, r, -0.35, 0);
+        radCtx.closePath();
+        radCtx.fill();
+        radCtx.restore();
 
-        function playYouTubeSong(query) {
-          if (state.mode !== 'MUSIC') {
-            state.mode = 'MUSIC';
-            document.body.setAttribute('data-mode', 'MUSIC');
-            document.querySelectorAll('.mode-btn').forEach(btn => {
-              const isMatch = btn.dataset.modeBtn === 'MUSIC';
-              btn.className = isMatch
-                ? 'mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-cyan-400/60 bg-cyan-500/25 text-white transition'
-                : 'mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-cyan-400/40 transition';
-            });
-            document.getElementById('musicPanel').classList.remove('hidden');
-            document.getElementById('quarriePanel').classList.add('hidden');
-            document.getElementById('assistantPanel').classList.add('hidden');
+        // Blips
+        state.radarBlips.forEach(b => {
+          const bx = cx + Math.cos(b.angle) * (r * b.dist);
+          const by = cy + Math.sin(b.angle) * (r * b.dist);
+          radCtx.fillStyle = b.type === 'unknown' ? '#ffb020' : b.type === 'friendly' ? '#00e5a3' : '#38bdf8';
+          radCtx.beginPath();
+          radCtx.arc(bx, by, 3.5, 0, Math.PI * 2);
+          radCtx.fill();
+        });
+      }
+
+      // --- Telemetry & Clock Loop ---
+      function updateClockAndTelemetry() {
+        const now = new Date();
+        document.getElementById('hudClock').textContent = now.toTimeString().split(' ')[0];
+        document.getElementById('hudDate').textContent = now.toLocaleDateString(undefined, {
+          month: 'short', day: '2-digit', year: 'numeric'
+        }).toUpperCase();
+
+        state.uptimeSeconds += 1;
+        const hrs = String(Math.floor(state.uptimeSeconds / 3600)).padStart(2, '0');
+        const mins = String(Math.floor((state.uptimeSeconds % 3600) / 60)).padStart(2, '0');
+        const secs = String(state.uptimeSeconds % 60).padStart(2, '0');
+        document.getElementById('uptimeLabel').textContent = `UP ${hrs}:${mins}:${secs}`;
+
+        // Subtle live jitter
+        state.telemetry.cpu = Math.min(95, Math.max(18, state.telemetry.cpu + Math.round((Math.random() - 0.5) * 6)));
+        state.telemetry.reactor = Math.min(99, Math.max(82, state.telemetry.reactor + Math.round((Math.random() - 0.5) * 2)));
+
+        document.getElementById('reactorVal').textContent = `${state.telemetry.reactor}%`;
+        document.getElementById('reactorBar').style.width = `${state.telemetry.reactor}%`;
+        document.getElementById('cpuVal').textContent = `${state.telemetry.cpu}%`;
+        document.getElementById('cpuBar').style.width = `${state.telemetry.cpu}%`;
+        document.getElementById('memVal').textContent = `${state.telemetry.mem}%`;
+        document.getElementById('memBar').style.width = `${state.telemetry.mem}%`;
+
+        if (state.mode === 'QUARRIE') {
+          const coh = (97.5 + Math.random() * 2.3).toFixed(1);
+          const torque = Math.round(405 + Math.random() * 35);
+          const omega = (61.5 + Math.random() * 2.8).toFixed(1);
+          document.getElementById('qCoherence').textContent = `${coh}%`;
+          document.getElementById('mTorque').textContent = `${torque} N·m`;
+          document.getElementById('mFreq').textContent = `${omega} rad/s`;
+        }
+      }
+
+      let rafId = null;
+      function animate() {
+        drawReactor();
+        drawRadar();
+        rafId = requestAnimationFrame(animate);
+      }
+
+      document.getElementById('handsFreeBtn').addEventListener('click', () => {
+        state.handsFree = !state.handsFree;
+        const btn = document.getElementById('handsFreeBtn');
+        btn.textContent = state.handsFree ? 'HANDS-FREE MIC: ON' : 'HANDS-FREE MIC: OFF';
+        btn.className = state.handsFree
+          ? 'px-2 py-0.5 rounded border border-amber-400/60 bg-amber-500/20 text-amber-200 transition text-[10px]'
+          : 'px-2 py-0.5 rounded border border-teal-400/40 bg-teal-500/15 text-teal-200 hover:bg-teal-500/30 transition text-[10px]';
+        if (state.handsFree && recognition) {
+          try { recognition.start(); } catch (_) { }
+        }
+      });
+
+      const ytPlayerFrame = document.getElementById('ytPlayerFrame');
+      const ytPlaceholder = document.getElementById('ytPlaceholder');
+      const nowPlayingLabel = document.getElementById('nowPlayingLabel');
+      const ytExternalLink = document.getElementById('ytExternalLink');
+      const musicSearchForm = document.getElementById('musicSearchForm');
+      const musicSearchInput = document.getElementById('musicSearchInput');
+      const stopMusicBtn = document.getElementById('stopMusicBtn');
+
+      async function playYouTubeSong(query) {
+        if (state.mode !== 'MUSIC') {
+          state.mode = 'MUSIC';
+          document.body.setAttribute('data-mode', 'MUSIC');
+
+          document.querySelectorAll('.mode-btn').forEach(btn => {
+            const isMatch = btn.dataset.modeBtn === 'MUSIC';
+
+            btn.className = isMatch
+              ? 'mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-cyan-400/60 bg-cyan-500/25 text-white transition'
+              : 'mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-cyan-400/40 transition';
+          });
+
+          document.getElementById('musicPanel').classList.remove('hidden');
+          document.getElementById('quarriePanel').classList.add('hidden');
+          document.getElementById('assistantPanel').classList.add('hidden');
+        }
+
+        const q = query.trim();
+        if (!q) return;
+
+        const resultsBox = document.getElementById('musicResults');
+        const statusBox = document.getElementById('musicSearchStatus');
+
+        resultsBox.innerHTML = '';
+
+        statusBox.textContent = '🔍 SEARCHING MUSIC DATABASE...';
+        statusBox.classList.remove('hidden');
+
+        try {
+          const response = await fetch(
+            `https://matrix-backend-tmqi.onrender.com/search-music?q=${encodeURIComponent(q)}`
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || 'Music search failed.');
           }
-          const q = query.trim();
-          ytPlaceholder.classList.add('hidden');
-          ytPlayerFrame.src = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(q)}&autoplay=1`;
-          ytExternalLink.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
-          nowPlayingLabel.textContent = `PLAYING // ${q.toUpperCase()}`;
-          setCoreState('STREAMING');
-        }
 
-        function stopYouTubeSong() {
-          ytPlayerFrame.src = 'about:blank';
-          ytPlaceholder.classList.remove('hidden');
-          nowPlayingLabel.textContent = 'READY — COMMAND A SONG';
-          setCoreState('STANDBY');
-        }
+          if (!data.results || data.results.length === 0) {
+            statusBox.textContent = '❌ No songs found. Try another search.';
+            return;
+          }
 
-        musicSearchForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const q = musicSearchInput.value.trim();
-          if (!q) return;
-          musicSearchInput.value = '';
-          playYouTubeSong(q);
-          const msg = `Playing ${q} on YouTube inside M.A.T.R.I.X.`;
+          statusBox.textContent = `🎵 ${data.results.length} TRACKS FOUND`;
+
+          data.results.forEach((song, index) => {
+            const card = document.createElement('div');
+
+            card.className = 'bg-slate-900/90 border border-pink-500/30 rounded-xl p-3 flex gap-3 items-center hover:border-pink-400 hover:bg-slate-800 transition cursor-pointer';
+
+            const thumbnail = document.createElement('img');
+            thumbnail.src = song.thumbnail;
+            thumbnail.alt = 'Song thumbnail';
+            thumbnail.className = 'w-20 h-14 object-cover rounded-lg';
+
+            const details = document.createElement('div');
+            details.className = 'flex-1 min-w-0';
+
+            const title = document.createElement('div');
+            title.textContent = song.title;
+            title.className = 'text-xs text-pink-100 font-semibold line-clamp-2';
+
+            const channel = document.createElement('div');
+            channel.textContent = song.channel;
+            channel.className = 'text-[10px] text-slate-400 mt-1 truncate';
+
+            const playButton = document.createElement('button');
+            playButton.textContent = '▶ PLAY';
+            playButton.className = 'mt-2 px-3 py-1 rounded bg-pink-500/20 border border-pink-400/50 text-pink-200 text-[10px] font-bold hover:bg-pink-500/40';
+
+            playButton.addEventListener('click', (event) => {
+              event.stopPropagation();
+              playYouTubeVideo(song.videoId, song.title);
+            });
+
+            details.appendChild(title);
+            details.appendChild(channel);
+            details.appendChild(playButton);
+
+            card.appendChild(thumbnail);
+            card.appendChild(details);
+
+            card.addEventListener('click', () => {
+              playYouTubeVideo(song.videoId, song.title);
+            });
+
+            resultsBox.appendChild(card);
+          });
+
+          // Automatically play the first result
+          playYouTubeVideo(data.results[0].videoId, data.results[0].title);
+
+        } catch (error) {
+          console.error('MUSIC SEARCH ERROR:', error);
+          statusBox.textContent = '⚠️ ' + error.message;
+        }
+      }
+
+      function playYouTubeVideo(videoId, title) {
+        ytPlaceholder.classList.add('hidden');
+
+        ytPlayerFrame.src =
+          `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1`;
+
+        ytExternalLink.href =
+          `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+
+        nowPlayingLabel.textContent = `PLAYING // ${title.toUpperCase()}`;
+
+        setCoreState('STREAMING');
+
+        showTopNotification(`🎵 Playing: ${title}`, 10);
+      }
+
+      function stopYouTubeSong() {
+        ytPlayerFrame.src = 'about:blank';
+        ytPlaceholder.classList.remove('hidden');
+        nowPlayingLabel.textContent = 'READY — COMMAND A SONG';
+        setCoreState('STANDBY');
+      }
+
+      musicSearchForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const q = musicSearchInput.value.trim();
+        if (!q) return;
+        musicSearchInput.value = '';
+        playYouTubeSong(q);
+        const msg = `Playing ${q} on YouTube inside M.A.T.R.I.X.`;
+        showTopNotification(msg, 10);
+        appendLog('M.A.T.R.I.X.', msg);
+        speak(msg);
+      });
+
+      stopMusicBtn.addEventListener('click', () => {
+        stopYouTubeSong();
+        appendLog('M.A.T.R.I.X.', 'YouTube music stream stopped.');
+      });
+
+      document.querySelectorAll('.song-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const song = btn.dataset.song;
+          playYouTubeSong(song);
+          const msg = `Playing ${btn.textContent.trim()} on YouTube.`;
           showTopNotification(msg, 10);
           appendLog('M.A.T.R.I.X.', msg);
           speak(msg);
         });
+      });
 
-        stopMusicBtn.addEventListener('click', () => {
-          stopYouTubeSong();
-          appendLog('M.A.T.R.I.X.', 'YouTube music stream stopped.');
-        });
+      document.getElementById('speakTestBtn').addEventListener('click', () => {
+        hasSpokenWelcome = true;
+        const msg = 'M.A.T.R.I.X. vocal interface online, sir. All systems are at your command.';
+        appendLog('M.A.T.R.I.X.', msg);
+        speak(msg);
+      });
 
-        document.querySelectorAll('.song-preset').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const song = btn.dataset.song;
-            playYouTubeSong(song);
-            const msg = `Playing ${btn.textContent.trim()} on YouTube.`;
-            showTopNotification(msg, 10);
-            appendLog('M.A.T.R.I.X.', msg);
-            speak(msg);
-          });
-        });
+      // Lock Screen & 1-Minute High-Graphics Intro Controller
+      const lockOverlay = document.getElementById('lockOverlay');
+      const lockCanvas = document.getElementById('lockCanvas');
+      const lockCtx = lockCanvas.getContext('2d');
+      const lockCard = document.getElementById('lockCard');
+      const step1Form = document.getElementById('step1Form');
+      const step2Box = document.getElementById('step2Box');
+      const step1Badge = document.getElementById('step1Badge');
+      const step2Badge = document.getElementById('step2Badge');
+      const lockPasswordInput = document.getElementById('lockPasswordInput');
+      const togglePassVisBtn = document.getElementById('togglePassVisBtn');
+      const lockErrorMsg = document.getElementById('lockErrorMsg');
+      const voiceUnlockBtn = document.getElementById('voiceUnlockBtn');
+      const voiceUnlockStatus = document.getElementById('voiceUnlockStatus');
+      const voiceFallbackForm = document.getElementById('voiceFallbackForm');
+      const voiceFallbackInput = document.getElementById('voiceFallbackInput');
+      const introProgressBar = document.getElementById('introProgressBar');
+      const introTimerText = document.getElementById('introTimerText');
+      const introPhaseText = document.getElementById('introPhaseText');
+      const skipIntroBtn = document.getElementById('skipIntroBtn');
+      const lockBtn = document.getElementById('lockBtn');
 
-        document.getElementById('speakTestBtn').addEventListener('click', () => {
-          hasSpokenWelcome = true;
-          const msg = 'M.A.T.R.I.X. vocal interface online, sir. All systems are at your command.';
-          appendLog('M.A.T.R.I.X.', msg);
-          speak(msg);
-        });
+      let isUnlocked = false;
+      let hasSpokenLockIntro = false;
+      let hasSpokenLockCredit = false;
+      let lockRafId = null;
+      let introIntervalId = null;
+      let introElapsed = 0;
+      const INTRO_DURATION = 60;
+      let lockBurst = 0;
+      let thrillerTimerId = null;
+      let thrillerActive = false;
+      const thrillerAudioBtn = document.getElementById('thrillerAudioBtn');
 
-        // Lock Screen & 1-Minute High-Graphics Intro Controller
-        const lockOverlay = document.getElementById('lockOverlay');
-        const lockCanvas = document.getElementById('lockCanvas');
-        const lockCtx = lockCanvas.getContext('2d');
-        const lockCard = document.getElementById('lockCard');
-        const step1Form = document.getElementById('step1Form');
-        const step2Box = document.getElementById('step2Box');
-        const step1Badge = document.getElementById('step1Badge');
-        const step2Badge = document.getElementById('step2Badge');
-        const lockPasswordInput = document.getElementById('lockPasswordInput');
-        const togglePassVisBtn = document.getElementById('togglePassVisBtn');
-        const lockErrorMsg = document.getElementById('lockErrorMsg');
-        const voiceUnlockBtn = document.getElementById('voiceUnlockBtn');
-        const voiceUnlockStatus = document.getElementById('voiceUnlockStatus');
-        const voiceFallbackForm = document.getElementById('voiceFallbackForm');
-        const voiceFallbackInput = document.getElementById('voiceFallbackInput');
-        const introProgressBar = document.getElementById('introProgressBar');
-        const introTimerText = document.getElementById('introTimerText');
-        const introPhaseText = document.getElementById('introPhaseText');
-        const skipIntroBtn = document.getElementById('skipIntroBtn');
-        const lockBtn = document.getElementById('lockBtn');
+      function playThrillerPulse() {
+        const ctx = ensureAudio();
+        if (!ctx || isUnlocked) return;
+        try {
+          const now = ctx.currentTime;
+          // Deep thriller sub-bass drone
+          const sub = ctx.createOscillator();
+          const subGain = ctx.createGain();
+          sub.type = 'sawtooth';
+          sub.frequency.setValueAtTime(52, now);
+          sub.frequency.exponentialRampToValueAtTime(38, now + 1.4);
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(160, now);
+          subGain.gain.setValueAtTime(0.001, now);
+          subGain.gain.linearRampToValueAtTime(0.08, now + 0.25);
+          subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+          sub.connect(filter);
+          filter.connect(subGain);
+          subGain.connect(ctx.destination);
+          sub.start(now);
+          sub.stop(now + 1.55);
 
-        let isUnlocked = false;
-        let hasSpokenLockIntro = false;
-        let hasSpokenLockCredit = false;
-        let lockRafId = null;
-        let introIntervalId = null;
-        let introElapsed = 0;
-        const INTRO_DURATION = 60;
-        let lockBurst = 0;
-        let thrillerTimerId = null;
-        let thrillerActive = false;
-        const thrillerAudioBtn = document.getElementById('thrillerAudioBtn');
+          // Eerie high tension sonar ping
+          const ping = ctx.createOscillator();
+          const pingGain = ctx.createGain();
+          ping.type = 'sine';
+          ping.frequency.setValueAtTime(920, now + 0.3);
+          ping.frequency.exponentialRampToValueAtTime(640, now + 0.9);
+          pingGain.gain.setValueAtTime(0.001, now + 0.3);
+          pingGain.gain.linearRampToValueAtTime(0.035, now + 0.35);
+          pingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+          ping.connect(pingGain);
+          pingGain.connect(ctx.destination);
+          ping.start(now + 0.3);
+          ping.stop(now + 1.0);
+        } catch (_) { }
+      }
 
-        function playThrillerPulse() {
-          const ctx = ensureAudio();
-          if (!ctx || isUnlocked) return;
-          try {
-            const now = ctx.currentTime;
-            // Deep thriller sub-bass drone
-            const sub = ctx.createOscillator();
-            const subGain = ctx.createGain();
-            sub.type = 'sawtooth';
-            sub.frequency.setValueAtTime(52, now);
-            sub.frequency.exponentialRampToValueAtTime(38, now + 1.4);
-            const filter = ctx.createBiquadFilter();
-            filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(160, now);
-            subGain.gain.setValueAtTime(0.001, now);
-            subGain.gain.linearRampToValueAtTime(0.08, now + 0.25);
-            subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
-            sub.connect(filter);
-            filter.connect(subGain);
-            subGain.connect(ctx.destination);
-            sub.start(now);
-            sub.stop(now + 1.55);
-
-            // Eerie high tension sonar ping
-            const ping = ctx.createOscillator();
-            const pingGain = ctx.createGain();
-            ping.type = 'sine';
-            ping.frequency.setValueAtTime(920, now + 0.3);
-            ping.frequency.exponentialRampToValueAtTime(640, now + 0.9);
-            pingGain.gain.setValueAtTime(0.001, now + 0.3);
-            pingGain.gain.linearRampToValueAtTime(0.035, now + 0.35);
-            pingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
-            ping.connect(pingGain);
-            pingGain.connect(ctx.destination);
-            ping.start(now + 0.3);
-            ping.stop(now + 1.0);
-          } catch (_) { }
-        }
-
-        function startThrillerSFX() {
-          if (thrillerActive || isUnlocked) return;
-          thrillerActive = true;
-          thrillerAudioBtn.textContent = '🔊 THRILLER SFX: ACTIVE';
-          playThrillerPulse();
-          if (thrillerTimerId) clearInterval(thrillerTimerId);
-          thrillerTimerId = setInterval(() => {
-            if (!isUnlocked && thrillerActive && state.audioEnabled) {
-              playThrillerPulse();
-            }
-          }, 2200);
-        }
-
-        function stopThrillerSFX() {
-          thrillerActive = false;
-          if (thrillerTimerId) {
-            clearInterval(thrillerTimerId);
-            thrillerTimerId = null;
+      function startThrillerSFX() {
+        if (thrillerActive || isUnlocked) return;
+        thrillerActive = true;
+        thrillerAudioBtn.textContent = '🔊 THRILLER SFX: ACTIVE';
+        playThrillerPulse();
+        if (thrillerTimerId) clearInterval(thrillerTimerId);
+        thrillerTimerId = setInterval(() => {
+          if (!isUnlocked && thrillerActive && state.audioEnabled) {
+            playThrillerPulse();
           }
-          thrillerAudioBtn.textContent = '🔊 THRILLER SFX: OFF';
+        }, 2200);
+      }
+
+      function stopThrillerSFX() {
+        thrillerActive = false;
+        if (thrillerTimerId) {
+          clearInterval(thrillerTimerId);
+          thrillerTimerId = null;
         }
+        thrillerAudioBtn.textContent = '🔊 THRILLER SFX: OFF';
+      }
 
-        let isEnteringVFX = false;
-        let vfxProgress = 0;
-        const shockwaves = [];
-        const sciEquations = ['E = mc²', 'iħ ∂ψ/∂t = Ĥψ', '∇×B = μ₀J', 'ΔS ≥ 0', 'F = ma', 'λ = h/p', 'G_μν = 8πT_μν'];
+      let isEnteringVFX = false;
+      let vfxProgress = 0;
+      const shockwaves = [];
+      const sciEquations = ['E = mc²', 'iħ ∂ψ/∂t = Ĥψ', '∇×B = μ₀J', 'ΔS ≥ 0', 'F = ma', 'λ = h/p', 'G_μν = 8πT_μν'];
 
-        const stars = Array.from({ length: 160 }, () => ({
-          x: (Math.random() - 0.5) * 2,
-          y: (Math.random() - 0.5) * 2,
-          z: Math.random() * 1.5 + 0.2,
-          hue: Math.random() > 0.5 ? '#00f0ff' : Math.random() > 0.5 ? '#a855f7' : '#fbbf24'
-        }));
+      const stars = Array.from({ length: 160 }, () => ({
+        x: (Math.random() - 0.5) * 2,
+        y: (Math.random() - 0.5) * 2,
+        z: Math.random() * 1.5 + 0.2,
+        hue: Math.random() > 0.5 ? '#00f0ff' : Math.random() > 0.5 ? '#a855f7' : '#fbbf24'
+      }));
 
-        const floatingEqs = sciEquations.map((eq, idx) => ({
-          text: eq,
-          angle: (idx / sciEquations.length) * Math.PI * 2,
-          z: 0.4 + (idx % 4) * 0.35
-        }));
+      const floatingEqs = sciEquations.map((eq, idx) => ({
+        text: eq,
+        angle: (idx / sciEquations.length) * Math.PI * 2,
+        z: 0.4 + (idx % 4) * 0.35
+      }));
 
-        function playPortalVFXSound() {
-          const ctx = ensureAudio();
-          if (!ctx) return;
-          try {
-            const now = ctx.currentTime;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(140, now);
-            osc.frequency.exponentialRampToValueAtTime(1180, now + 1.1);
-            gain.gain.setValueAtTime(0.08, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(now);
-            osc.stop(now + 1.35);
-          } catch (_) { }
+      function playPortalVFXSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(1180, now + 1.1);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 1.35);
+        } catch (_) { }
+      }
+
+      function drawLockGraphics() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const dpr = window.devicePixelRatio || 1;
+        if (lockCanvas.width !== w * dpr || lockCanvas.height !== h * dpr) {
+          lockCanvas.width = w * dpr;
+          lockCanvas.height = h * dpr;
         }
+        lockCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        lockCtx.fillStyle = isEnteringVFX ? 'rgba(2, 6, 15, 0.22)' : 'rgba(2, 6, 15, 0.35)';
+        lockCtx.fillRect(0, 0, w, h);
 
-        function drawLockGraphics() {
-          const w = window.innerWidth;
-          const h = window.innerHeight;
-          const dpr = window.devicePixelRatio || 1;
-          if (lockCanvas.width !== w * dpr || lockCanvas.height !== h * dpr) {
-            lockCanvas.width = w * dpr;
-            lockCanvas.height = h * dpr;
+        const cx = w / 2;
+        const cy = h / 2;
+        const t = performance.now() * 0.001;
+        const speed = isEnteringVFX ? 0.075 : 0.012;
+
+        // 3D Hyper-Warp Starfield & Plasma Streaks
+        stars.forEach(st => {
+          const prevZ = st.z;
+          st.z -= speed;
+          if (st.z <= 0.05) {
+            st.z = 1.6;
+            st.x = (Math.random() - 0.5) * 2;
+            st.y = (Math.random() - 0.5) * 2;
           }
-          lockCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          lockCtx.fillStyle = isEnteringVFX ? 'rgba(2, 6, 15, 0.22)' : 'rgba(2, 6, 15, 0.35)';
-          lockCtx.fillRect(0, 0, w, h);
-
-          const cx = w / 2;
-          const cy = h / 2;
-          const t = performance.now() * 0.001;
-          const speed = isEnteringVFX ? 0.075 : 0.012;
-
-          // 3D Hyper-Warp Starfield & Plasma Streaks
-          stars.forEach(st => {
-            const prevZ = st.z;
-            st.z -= speed;
-            if (st.z <= 0.05) {
-              st.z = 1.6;
-              st.x = (Math.random() - 0.5) * 2;
-              st.y = (Math.random() - 0.5) * 2;
-            }
-            const sx = cx + (st.x / st.z) * (w * 0.48);
-            const sy = cy + (st.y / st.z) * (h * 0.48);
-            if (isEnteringVFX) {
-              const px = cx + (st.x / prevZ) * (w * 0.48);
-              const py = cy + (st.y / prevZ) * (h * 0.48);
-              lockCtx.strokeStyle = st.hue;
-              lockCtx.lineWidth = Math.max(1.2, (1.7 - st.z) * 2.4);
-              lockCtx.beginPath();
-              lockCtx.moveTo(px, py);
-              lockCtx.lineTo(sx, sy);
-              lockCtx.stroke();
-            } else {
-              const r = Math.max(0.8, (1.7 - st.z) * 2.1);
-              lockCtx.fillStyle = st.hue;
-              lockCtx.beginPath();
-              lockCtx.arc(sx, sy, r, 0, Math.PI * 2);
-              lockCtx.fill();
-            }
-          });
-
-          // Rotating Holographic Neural Rings
-          const baseR = Math.min(w, h) * 0.36;
-          for (let ring = 0; ring < 3; ring++) {
-            lockCtx.save();
-            lockCtx.translate(cx, cy);
-            lockCtx.rotate(t * (ring % 2 === 0 ? 0.35 : -0.45) * (isEnteringVFX ? 3.5 : 1) + ring);
-            lockCtx.strokeStyle = ring === 1 ? 'rgba(168, 85, 247, 0.45)' : 'rgba(0, 240, 255, 0.38)';
-            lockCtx.lineWidth = isEnteringVFX ? 3 : 2;
-            lockCtx.setLineDash([18 + ring * 8, 12]);
-            lockCtx.beginPath();
-            lockCtx.arc(0, 0, baseR * (0.72 + ring * 0.16 + vfxProgress * 0.65), 0, Math.PI * 2);
-            lockCtx.stroke();
-            lockCtx.restore();
-          }
-
-          // Science Portal Entering VFX: Shockwaves + Zooming Physics Equations
+          const sx = cx + (st.x / st.z) * (w * 0.48);
+          const sy = cy + (st.y / st.z) * (h * 0.48);
           if (isEnteringVFX) {
-            vfxProgress = Math.min(1, vfxProgress + 0.016);
-            if (Math.random() < 0.18) {
-              shockwaves.push({ r: 12, alpha: 0.9, color: Math.random() > 0.5 ? '#00f0ff' : '#a855f7' });
-            }
-            for (let i = shockwaves.length - 1; i >= 0; i--) {
-              const sw = shockwaves[i];
-              sw.r += Math.max(w, h) * 0.018;
-              sw.alpha -= 0.025;
-              if (sw.alpha <= 0) {
-                shockwaves.splice(i, 1);
-              } else {
-                lockCtx.save();
-                lockCtx.globalAlpha = sw.alpha;
-                lockCtx.strokeStyle = sw.color;
-                lockCtx.lineWidth = 3;
-                lockCtx.beginPath();
-                lockCtx.arc(cx, cy, sw.r, 0, Math.PI * 2);
-                lockCtx.stroke();
-                lockCtx.restore();
-              }
-            }
-
-            floatingEqs.forEach(eq => {
-              eq.z -= 0.032;
-              if (eq.z <= 0.08) eq.z = 1.4;
-              const ex = cx + Math.cos(eq.angle + t) * (w * 0.28 / eq.z);
-              const ey = cy + Math.sin(eq.angle + t) * (h * 0.24 / eq.z);
-              const fontSize = Math.min(34, Math.max(11, Math.round(16 / eq.z)));
-              lockCtx.save();
-              lockCtx.font = `bold ${fontSize}px "Share Tech Mono", monospace`;
-              lockCtx.fillStyle = 'rgba(0, 240, 255, 0.85)';
-              lockCtx.textAlign = 'center';
-              lockCtx.fillText(eq.text, ex, ey);
-              lockCtx.restore();
-            });
-          }
-
-          if (!isUnlocked) {
-            lockRafId = requestAnimationFrame(drawLockGraphics);
-          }
-        }
-
-        function updateIntroProgress() {
-          const pct = Math.min(100, Math.round((introElapsed / INTRO_DURATION) * 100));
-          const rem = Math.max(0, INTRO_DURATION - introElapsed);
-          const mins = String(Math.floor(rem / 60)).padStart(2, '0');
-          const secs = String(rem % 60).padStart(2, '0');
-          introProgressBar.style.width = `${Math.max(2, pct)}%`;
-          introTimerText.textContent = `${mins}:${secs}`;
-
-          if (introElapsed < 15) {
-            introPhaseText.textContent = 'PHASE 1/4 // INITIALIZING QUANTUM KERNEL...';
-          } else if (introElapsed < 30) {
-            introPhaseText.textContent = 'PHASE 2/4 // RENDERING HOLOGRAPHIC NEURAL MATRIX...';
-          } else if (introElapsed < 45) {
-            introPhaseText.textContent = 'PHASE 3/4 // CALIBRATING J.A.R.V.I.S. VOCAL CORE...';
-          } else if (introElapsed < 60) {
-            introPhaseText.textContent = 'PHASE 4/4 // QUANTUM PORTAL STABILIZED — READY TO ENTER';
+            const px = cx + (st.x / prevZ) * (w * 0.48);
+            const py = cy + (st.y / prevZ) * (h * 0.48);
+            lockCtx.strokeStyle = st.hue;
+            lockCtx.lineWidth = Math.max(1.2, (1.7 - st.z) * 2.4);
+            lockCtx.beginPath();
+            lockCtx.moveTo(px, py);
+            lockCtx.lineTo(sx, sy);
+            lockCtx.stroke();
           } else {
-            introPhaseText.textContent = 'MODEL DEVELOPED BY AYUSH RAJPUT AND AKASH SINGH';
-            if (!hasSpokenLockCredit && !isUnlocked) {
-              hasSpokenLockCredit = true;
-              speak('Model developed by Ayush Rajput and Akash Singh.');
-            }
+            const r = Math.max(0.8, (1.7 - st.z) * 2.1);
+            lockCtx.fillStyle = st.hue;
+            lockCtx.beginPath();
+            lockCtx.arc(sx, sy, r, 0, Math.PI * 2);
+            lockCtx.fill();
           }
+        });
+
+        // Rotating Holographic Neural Rings
+        const baseR = Math.min(w, h) * 0.36;
+        for (let ring = 0; ring < 3; ring++) {
+          lockCtx.save();
+          lockCtx.translate(cx, cy);
+          lockCtx.rotate(t * (ring % 2 === 0 ? 0.35 : -0.45) * (isEnteringVFX ? 3.5 : 1) + ring);
+          lockCtx.strokeStyle = ring === 1 ? 'rgba(168, 85, 247, 0.45)' : 'rgba(0, 240, 255, 0.38)';
+          lockCtx.lineWidth = isEnteringVFX ? 3 : 2;
+          lockCtx.setLineDash([18 + ring * 8, 12]);
+          lockCtx.beginPath();
+          lockCtx.arc(0, 0, baseR * (0.72 + ring * 0.16 + vfxProgress * 0.65), 0, Math.PI * 2);
+          lockCtx.stroke();
+          lockCtx.restore();
         }
 
-        function startLockSequence() {
-          isUnlocked = false;
-          isEnteringVFX = false;
-          vfxProgress = 0;
-          shockwaves.length = 0;
-          introElapsed = 0;
-          lockBurst = 0;
-          lockPasswordInput.value = '';
-          lockErrorMsg.classList.add('hidden');
-          step1Form.classList.remove('hidden');
-          step2Box.classList.add('hidden');
-          voiceFallbackForm.classList.add('hidden');
-          voiceUnlockStatus.classList.add('hidden');
-          step1Badge.textContent = '● STEP 1: PASSKEY';
-          step1Badge.className = 'text-cyan-300 font-semibold';
-          step2Badge.textContent = '○ STEP 2: VOICE (E = mc²)';
-          step2Badge.className = 'text-slate-500';
-          lockCard.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
-          lockOverlay.classList.remove('hidden', 'opacity-0', 'scale-105', 'pointer-events-none');
-          updateIntroProgress();
-          if (introIntervalId) clearInterval(introIntervalId);
-          introIntervalId = setInterval(() => {
-            if (introElapsed < INTRO_DURATION) {
-              introElapsed += 1;
-              updateIntroProgress();
+        // Science Portal Entering VFX: Shockwaves + Zooming Physics Equations
+        if (isEnteringVFX) {
+          vfxProgress = Math.min(1, vfxProgress + 0.016);
+          if (Math.random() < 0.18) {
+            shockwaves.push({ r: 12, alpha: 0.9, color: Math.random() > 0.5 ? '#00f0ff' : '#a855f7' });
+          }
+          for (let i = shockwaves.length - 1; i >= 0; i--) {
+            const sw = shockwaves[i];
+            sw.r += Math.max(w, h) * 0.018;
+            sw.alpha -= 0.025;
+            if (sw.alpha <= 0) {
+              shockwaves.splice(i, 1);
             } else {
-              clearInterval(introIntervalId);
+              lockCtx.save();
+              lockCtx.globalAlpha = sw.alpha;
+              lockCtx.strokeStyle = sw.color;
+              lockCtx.lineWidth = 3;
+              lockCtx.beginPath();
+              lockCtx.arc(cx, cy, sw.r, 0, Math.PI * 2);
+              lockCtx.stroke();
+              lockCtx.restore();
             }
-          }, 1000);
-          hasSpokenLockIntro = false;
-          hasSpokenLockCredit = false;
+          }
+
+          floatingEqs.forEach(eq => {
+            eq.z -= 0.032;
+            if (eq.z <= 0.08) eq.z = 1.4;
+            const ex = cx + Math.cos(eq.angle + t) * (w * 0.28 / eq.z);
+            const ey = cy + Math.sin(eq.angle + t) * (h * 0.24 / eq.z);
+            const fontSize = Math.min(34, Math.max(11, Math.round(16 / eq.z)));
+            lockCtx.save();
+            lockCtx.font = `bold ${fontSize}px "Share Tech Mono", monospace`;
+            lockCtx.fillStyle = 'rgba(0, 240, 255, 0.85)';
+            lockCtx.textAlign = 'center';
+            lockCtx.fillText(eq.text, ex, ey);
+            lockCtx.restore();
+          });
+        }
+
+        if (!isUnlocked) {
+          lockRafId = requestAnimationFrame(drawLockGraphics);
+        }
+      }
+
+      function updateIntroProgress() {
+        const pct = Math.min(100, Math.round((introElapsed / INTRO_DURATION) * 100));
+        const rem = Math.max(0, INTRO_DURATION - introElapsed);
+        const mins = String(Math.floor(rem / 60)).padStart(2, '0');
+        const secs = String(rem % 60).padStart(2, '0');
+        introProgressBar.style.width = `${Math.max(2, pct)}%`;
+        introTimerText.textContent = `${mins}:${secs}`;
+
+        if (introElapsed < 15) {
+          introPhaseText.textContent = 'PHASE 1/4 // INITIALIZING QUANTUM KERNEL...';
+        } else if (introElapsed < 30) {
+          introPhaseText.textContent = 'PHASE 2/4 // RENDERING HOLOGRAPHIC NEURAL MATRIX...';
+        } else if (introElapsed < 45) {
+          introPhaseText.textContent = 'PHASE 3/4 // CALIBRATING J.A.R.V.I.S. VOCAL CORE...';
+        } else if (introElapsed < 60) {
+          introPhaseText.textContent = 'PHASE 4/4 // QUANTUM PORTAL STABILIZED — READY TO ENTER';
+        } else {
+          introPhaseText.textContent = 'MODEL DEVELOPED BY AYUSH RAJPUT AND AKASH SINGH';
+          if (!hasSpokenLockCredit && !isUnlocked) {
+            hasSpokenLockCredit = true;
+            speak('Model developed by Ayush Rajput and Akash Singh.');
+          }
+        }
+      }
+
+      function startLockSequence() {
+        isUnlocked = false;
+        isEnteringVFX = false;
+        vfxProgress = 0;
+        shockwaves.length = 0;
+        introElapsed = 0;
+        lockBurst = 0;
+        lockPasswordInput.value = '';
+        lockErrorMsg.classList.add('hidden');
+        step1Form.classList.remove('hidden');
+        step2Box.classList.add('hidden');
+        voiceFallbackForm.classList.add('hidden');
+        voiceUnlockStatus.classList.add('hidden');
+        step1Badge.textContent = '● STEP 1: PASSKEY';
+        step1Badge.className = 'text-cyan-300 font-semibold';
+        step2Badge.textContent = '○ STEP 2: VOICE (E = mc²)';
+        step2Badge.className = 'text-slate-500';
+        lockCard.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
+        lockOverlay.classList.remove('hidden', 'opacity-0', 'scale-105', 'pointer-events-none');
+        updateIntroProgress();
+        if (introIntervalId) clearInterval(introIntervalId);
+        introIntervalId = setInterval(() => {
+          if (introElapsed < INTRO_DURATION) {
+            introElapsed += 1;
+            updateIntroProgress();
+          } else {
+            clearInterval(introIntervalId);
+          }
+        }, 1000);
+        hasSpokenLockIntro = false;
+        hasSpokenLockCredit = false;
+        if (lockRafId) cancelAnimationFrame(lockRafId);
+        drawLockGraphics();
+        // Attempt lock intro immediately (and also on first tap if browser blocks autoplay)
+        if (state.audioEnabled) {
+          speak('Hello. I am M.A.T.R.I.X., an advanced quantum and physics neural assistant.');
+        }
+      }
+
+      skipIntroBtn.addEventListener('click', () => {
+        introElapsed = INTRO_DURATION;
+        updateIntroProgress();
+        playTone(720, 0.06, 'sine', 0.04);
+      });
+
+      function completeUnlock() {
+        if (isEnteringVFX) return;
+        isEnteringVFX = true;
+        vfxProgress = 0;
+        stopThrillerSFX();
+        playPortalVFXSound();
+        if (introIntervalId) clearInterval(introIntervalId);
+
+        // Fade out the card so the Science Portal VFX fills the screen
+        lockCard.classList.add('opacity-0', 'scale-90', 'pointer-events-none', 'transition-all', 'duration-500');
+
+        setTimeout(() => {
+          lockOverlay.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
+        }, 1250);
+
+        setTimeout(() => {
+          isUnlocked = true;
+          isEnteringVFX = false;
           if (lockRafId) cancelAnimationFrame(lockRafId);
-          drawLockGraphics();
-          // Attempt lock intro immediately (and also on first tap if browser blocks autoplay)
-          if (state.audioEnabled) {
+          lockOverlay.classList.add('hidden');
+        }, 1850);
+
+        hasSpokenWelcome = true;
+        showTopNotification('Welcome back, sir!', 10);
+        speak('Welcome Ayush and AKash');
+        appendLog('M.A.T.R.I.X.', 'Welcome back, sir! (Ayush Rajput and Akash Singh — Class 10th)');
+      }
+
+      togglePassVisBtn.addEventListener('click', () => {
+        const isPass = lockPasswordInput.type === 'password';
+        lockPasswordInput.type = isPass ? 'text' : 'password';
+        togglePassVisBtn.textContent = isPass ? 'HIDE' : 'SHOW';
+      });
+
+      step1Form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (lockPasswordInput.value === 'aybaddie') {
+          lockErrorMsg.classList.add('hidden');
+          step1Form.classList.add('hidden');
+          step2Box.classList.remove('hidden');
+          step1Badge.textContent = '✓ STEP 1: VERIFIED';
+          step1Badge.className = 'text-emerald-300 font-semibold';
+          step2Badge.textContent = '● STEP 2: VOICE (E = mc²)';
+          step2Badge.className = 'text-purple-300 font-semibold';
+          playChime();
+          speak('Step one verified, Ayush and Akash. Now speak the voice passkey: E equals m c squared.');
+        } else {
+          lockErrorMsg.classList.remove('hidden');
+          lockCard.classList.remove('animate-shake');
+          void lockCard.offsetWidth;
+          lockCard.classList.add('animate-shake');
+          playTone(220, 0.16, 'sawtooth', 0.05);
+        }
+      });
+
+      voiceUnlockBtn.addEventListener('click', () => {
+        if (!SpeechRec) {
+          voiceUnlockStatus.classList.remove('hidden');
+          voiceUnlockStatus.textContent = 'Microphone speech recognition unavailable. Use fallback below:';
+          voiceFallbackForm.classList.remove('hidden');
+          return;
+        }
+        const lockRec = new SpeechRec();
+        lockRec.lang = 'en-US';
+        lockRec.interimResults = false;
+        voiceUnlockStatus.classList.remove('hidden');
+        voiceUnlockStatus.textContent = 'Listening... Speak "E equals mc squared"';
+        playTone(880, 0.08, 'sine', 0.05);
+        lockRec.onresult = (ev) => {
+          const spoken = ev.results[0][0].transcript.toLowerCase();
+          voiceUnlockStatus.textContent = `Heard: "${spoken}"`;
+          if (
+            spoken.includes('mc') ||
+            spoken.includes('square') ||
+            spoken.includes('e=') ||
+            spoken.includes('equals') ||
+            spoken.includes('energy')
+          ) {
+            completeUnlock();
+          } else {
+            voiceUnlockStatus.textContent = `Heard "${spoken}" — please say "E equals mc squared".`;
+            playTone(220, 0.15, 'sawtooth', 0.05);
+          }
+        };
+        lockRec.onerror = () => {
+          voiceUnlockStatus.textContent = 'Mic blocked or unavailable. Enter E=mc2 below:';
+          voiceFallbackForm.classList.remove('hidden');
+        };
+        try { lockRec.start(); } catch (_) {
+          voiceFallbackForm.classList.remove('hidden');
+        }
+      });
+
+      voiceFallbackForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = voiceFallbackInput.value.trim().toLowerCase().replace(/\s+/g, '');
+        if (val === 'e=mc2' || val === 'e=mc²' || val === 'emc2') {
+          completeUnlock();
+        } else {
+          voiceUnlockStatus.classList.remove('hidden');
+          voiceUnlockStatus.textContent = 'Invalid formula — enter e=mc2';
+          playTone(220, 0.15, 'sawtooth', 0.05);
+        }
+      });
+
+      thrillerAudioBtn.addEventListener('click', () => {
+        if (thrillerActive) {
+          stopThrillerSFX();
+        } else {
+          startThrillerSFX();
+        }
+      });
+
+      lockOverlay.addEventListener('pointerdown', () => {
+        if (!isUnlocked && !isEnteringVFX && state.audioEnabled) {
+          if (!thrillerActive) startThrillerSFX();
+          if (!hasSpokenLockIntro) {
+            hasSpokenLockIntro = true;
             speak('Hello. I am M.A.T.R.I.X., an advanced quantum and physics neural assistant.');
           }
         }
+      }, { once: true });
 
-        skipIntroBtn.addEventListener('click', () => {
-          introElapsed = INTRO_DURATION;
-          updateIntroProgress();
-          playTone(720, 0.06, 'sine', 0.04);
-        });
+      lockBtn.addEventListener('click', () => {
+        playTone(420, 0.08, 'sine', 0.05);
+        startLockSequence();
+      });
 
-        function completeUnlock() {
-          if (isEnteringVFX) return;
-          isEnteringVFX = true;
-          vfxProgress = 0;
-          stopThrillerSFX();
-          playPortalVFXSound();
-          if (introIntervalId) clearInterval(introIntervalId);
-
-          // Fade out the card so the Science Portal VFX fills the screen
-          lockCard.classList.add('opacity-0', 'scale-90', 'pointer-events-none', 'transition-all', 'duration-500');
-
-          setTimeout(() => {
-            lockOverlay.classList.add('opacity-0', 'scale-105', 'pointer-events-none');
-          }, 1250);
-
-          setTimeout(() => {
-            isUnlocked = true;
-            isEnteringVFX = false;
-            if (lockRafId) cancelAnimationFrame(lockRafId);
-            lockOverlay.classList.add('hidden');
-          }, 1850);
-
-          hasSpokenWelcome = true;
-          showTopNotification('Welcome back, sir!', 10);
-          speak('Welcome Ayush and AKash');
-          appendLog('M.A.T.R.I.X.', 'Welcome back, sir! (Ayush Rajput and Akash Singh — Class 10th)');
-        }
-
-        togglePassVisBtn.addEventListener('click', () => {
-          const isPass = lockPasswordInput.type === 'password';
-          lockPasswordInput.type = isPass ? 'text' : 'password';
-          togglePassVisBtn.textContent = isPass ? 'HIDE' : 'SHOW';
-        });
-
-        step1Form.addEventListener('submit', (e) => {
-          e.preventDefault();
-          if (lockPasswordInput.value === 'aybaddie') {
-            lockErrorMsg.classList.add('hidden');
-            step1Form.classList.add('hidden');
-            step2Box.classList.remove('hidden');
-            step1Badge.textContent = '✓ STEP 1: VERIFIED';
-            step1Badge.className = 'text-emerald-300 font-semibold';
-            step2Badge.textContent = '● STEP 2: VOICE (E = mc²)';
-            step2Badge.className = 'text-purple-300 font-semibold';
-            playChime();
-            speak('Step one verified, Ayush and Akash. Now speak the voice passkey: E equals m c squared.');
-          } else {
-            lockErrorMsg.classList.remove('hidden');
-            lockCard.classList.remove('animate-shake');
-            void lockCard.offsetWidth;
-            lockCard.classList.add('animate-shake');
-            playTone(220, 0.16, 'sawtooth', 0.05);
-          }
-        });
-
-        voiceUnlockBtn.addEventListener('click', () => {
-          if (!SpeechRec) {
-            voiceUnlockStatus.classList.remove('hidden');
-            voiceUnlockStatus.textContent = 'Microphone speech recognition unavailable. Use fallback below:';
-            voiceFallbackForm.classList.remove('hidden');
-            return;
-          }
-          const lockRec = new SpeechRec();
-          lockRec.lang = 'en-US';
-          lockRec.interimResults = false;
-          voiceUnlockStatus.classList.remove('hidden');
-          voiceUnlockStatus.textContent = 'Listening... Speak "E equals mc squared"';
-          playTone(880, 0.08, 'sine', 0.05);
-          lockRec.onresult = (ev) => {
-            const spoken = ev.results[0][0].transcript.toLowerCase();
-            voiceUnlockStatus.textContent = `Heard: "${spoken}"`;
-            if (
-              spoken.includes('mc') ||
-              spoken.includes('square') ||
-              spoken.includes('e=') ||
-              spoken.includes('equals') ||
-              spoken.includes('energy')
-            ) {
-              completeUnlock();
-            } else {
-              voiceUnlockStatus.textContent = `Heard "${spoken}" — please say "E equals mc squared".`;
-              playTone(220, 0.15, 'sawtooth', 0.05);
-            }
-          };
-          lockRec.onerror = () => {
-            voiceUnlockStatus.textContent = 'Mic blocked or unavailable. Enter E=mc2 below:';
-            voiceFallbackForm.classList.remove('hidden');
-          };
-          try { lockRec.start(); } catch (_) {
-            voiceFallbackForm.classList.remove('hidden');
-          }
-        });
-
-        voiceFallbackForm.addEventListener('submit', (e) => {
-          e.preventDefault();
-          const val = voiceFallbackInput.value.trim().toLowerCase().replace(/\s+/g, '');
-          if (val === 'e=mc2' || val === 'e=mc²' || val === 'emc2') {
-            completeUnlock();
-          } else {
-            voiceUnlockStatus.classList.remove('hidden');
-            voiceUnlockStatus.textContent = 'Invalid formula — enter e=mc2';
-            playTone(220, 0.15, 'sawtooth', 0.05);
-          }
-        });
-
-        thrillerAudioBtn.addEventListener('click', () => {
-          if (thrillerActive) {
-            stopThrillerSFX();
-          } else {
-            startThrillerSFX();
-          }
-        });
-
-        lockOverlay.addEventListener('pointerdown', () => {
-          if (!isUnlocked && !isEnteringVFX && state.audioEnabled) {
-            if (!thrillerActive) startThrillerSFX();
-            if (!hasSpokenLockIntro) {
-              hasSpokenLockIntro = true;
-              speak('Hello. I am M.A.T.R.I.X., an advanced quantum and physics neural assistant.');
-            }
-          }
-        }, { once: true });
-
-        lockBtn.addEventListener('click', () => {
-          playTone(420, 0.08, 'sine', 0.05);
-          startLockSequence();
-        });
-
-        // --- Init ---
-        window.addEventListener('load', () => {
-          renderSubsystems();
-          syncPowerSliders();
-          updateClockAndTelemetry();
-          setInterval(updateClockAndTelemetry, 1000);
-          appendLog('M.A.T.R.I.X.', 'Good evening, Ayush Rajput and Akash Singh(Class 10th). All Mark VII systems are online and awaiting your command.');
-          if (rafId) cancelAnimationFrame(rafId);
-          animate();
-          startLockSequence();
-        });
-      }) ();
+      // --- Init ---
+      window.addEventListener('load', () => {
+        renderSubsystems();
+        syncPowerSliders();
+        updateClockAndTelemetry();
+        setInterval(updateClockAndTelemetry, 1000);
+        appendLog('M.A.T.R.I.X.', 'Good evening, Ayush Rajput and Akash Singh(Class 10th). All Mark VII systems are online and awaiting your command.');
+        if (rafId) cancelAnimationFrame(rafId);
+        animate();
+        startLockSequence();
+      });
+    })();
   </script>
 </body>
 
