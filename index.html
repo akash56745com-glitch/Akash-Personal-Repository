@@ -294,6 +294,85 @@
     </div>
   </div>
 
+  <!-- MATRIX LOGIN SCREEN -->
+  <div id="loginOverlay" class="fixed inset-0 z-[70] bg-[#02060f] flex items-center justify-center p-4">
+
+    <div class="w-full max-w-md hud-panel rounded-xl p-7 bg-slate-950/95 border border-cyan-400/40 shadow-2xl">
+
+      <div class="text-center mb-6">
+        <h1 class="font-hud text-3xl font-bold tracking-widest glow-text">
+          M.A.T.R.I.X.
+        </h1>
+
+        <p class="text-cyan-300 text-xs mt-2 tracking-widest">
+          SECURE AUTHENTICATION SYSTEM
+        </p>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form id="loginForm" class="space-y-4">
+
+        <h2 class="text-cyan-300 font-bold text-center tracking-widest">
+          USER LOGIN
+        </h2>
+
+        <input id="loginEmail" type="email" placeholder="Email Address" required autocomplete="email"
+          class="w-full p-3 rounded-lg bg-slate-900 border border-cyan-400/30 text-white outline-none">
+
+        <input id="loginPassword" type="password" placeholder="Password" required autocomplete="current-password"
+          class="w-full p-3 rounded-lg bg-slate-900 border border-cyan-400/30 text-white outline-none">
+
+        <button type="submit"
+          class="w-full py-3 rounded-lg bg-cyan-500/20 border border-cyan-400 text-cyan-200 font-bold tracking-widest hover:bg-cyan-500/30 transition">
+          LOGIN
+        </button>
+
+        <p class="text-center text-xs text-slate-400">
+          New user?
+          <button type="button" id="showSignupBtn" class="text-cyan-300 font-bold">
+            CREATE ACCOUNT
+          </button>
+        </p>
+
+      </form>
+
+      <!-- SIGNUP FORM -->
+      <form id="signupForm" class="space-y-4 hidden">
+
+        <h2 class="text-cyan-300 font-bold text-center tracking-widest">
+          CREATE ACCOUNT
+        </h2>
+
+        <input id="signupName" type="text" placeholder="Your Name" required autocomplete="name"
+          class="w-full p-3 rounded-lg bg-slate-900 border border-cyan-400/30 text-white outline-none">
+
+        <input id="signupEmail" type="email" placeholder="Email Address" required autocomplete="email"
+          class="w-full p-3 rounded-lg bg-slate-900 border border-cyan-400/30 text-white outline-none">
+
+        <input id="signupPassword" type="password" placeholder="Create Password" required minlength="8"
+          autocomplete="new-password"
+          class="w-full p-3 rounded-lg bg-slate-900 border border-cyan-400/30 text-white outline-none">
+
+        <button type="submit"
+          class="w-full py-3 rounded-lg bg-purple-500/20 border border-purple-400 text-purple-200 font-bold tracking-widest">
+          SIGN UP
+        </button>
+
+        <p class="text-center text-xs text-slate-400">
+          Already registered?
+          <button type="button" id="showLoginBtn" class="text-cyan-300 font-bold">
+            LOGIN
+          </button>
+        </p>
+
+      </form>
+
+      <p id="authStatus" class="text-center text-xs text-amber-300 mt-4 hidden">
+      </p>
+
+    </div>
+  </div>
+
   <!-- High-Graphics Lock Screen & 1-Minute Cinematic Intro -->
   <div id="lockOverlay"
     class="fixed inset-0 z-50 bg-[#02060f] flex items-center justify-center p-4 transition-all duration-700">
@@ -2529,6 +2608,134 @@
       const musicSearchForm = document.getElementById('musicSearchForm');
       const musicSearchInput = document.getElementById('musicSearchInput');
       const stopMusicBtn = document.getElementById('stopMusicBtn');
+
+      // MATRIX AUTH SCREEN SWITCHING
+
+      const loginForm = document.getElementById("loginForm");
+      const signupForm = document.getElementById("signupForm");
+
+      const showSignupBtn = document.getElementById("showSignupBtn");
+      const showLoginBtn = document.getElementById("showLoginBtn");
+
+      showSignupBtn.addEventListener("click", () => {
+        loginForm.classList.add("hidden");
+        signupForm.classList.remove("hidden");
+      });
+
+      showLoginBtn.addEventListener("click", () => {
+        signupForm.classList.add("hidden");
+        loginForm.classList.remove("hidden");
+      });
+
+      // MATRIX AUTHENTICATION
+
+      const loginOverlay = document.getElementById("loginOverlay");
+      const authStatus = document.getElementById("authStatus");
+
+      const AUTH_API = "http://localhost:3000";
+
+      // SIGNUP
+      signupForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        authStatus.classList.remove("hidden");
+        authStatus.textContent = "Creating your account...";
+
+        try {
+          const response = await fetch(`${AUTH_API}/auth/signup`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            credentials: "include",
+            body: JSON.stringify({
+              name: document.getElementById("signupName").value,
+              email: document.getElementById("signupEmail").value,
+              password: document.getElementById("signupPassword").value
+            })
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message);
+          }
+
+          authStatus.textContent = "Account created successfully!";
+          loginOverlay.classList.add("hidden");
+
+          appendLog("M.A.T.R.I.X.", "Account created successfully. Welcome!");
+          speak("Account created successfully. Welcome!");
+
+        } catch (error) {
+          authStatus.textContent = error.message;
+        }
+      });
+
+      // LOGIN
+      loginForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        authStatus.classList.remove("hidden");
+        authStatus.textContent = "Authenticating...";
+
+        try {
+          const response = await fetch(`${AUTH_API}/auth/login`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            credentials: "include",
+            body: JSON.stringify({
+              email: document.getElementById("loginEmail").value,
+              password: document.getElementById("loginPassword").value
+            })
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message);
+          }
+
+          authStatus.textContent = "Login successful!";
+          loginOverlay.classList.add("hidden");
+
+          appendLog("M.A.T.R.I.X.", "Authentication successful. Welcome back!");
+          speak("Authentication successful. Welcome back!");
+
+        } catch (error) {
+          authStatus.textContent = error.message;
+        }
+      });
+
+      // AUTO LOGIN CHECK
+      async function checkLoginStatus() {
+        try {
+          const response = await fetch(`${AUTH_API}/auth/me`, {
+            credentials: "include"
+          });
+
+          const data = await response.json();
+
+          if (data.loggedIn) {
+            loginOverlay.classList.add("hidden");
+
+            appendLog(
+              "M.A.T.R.I.X.",
+              `Welcome back, ${data.user.name}!`
+            );
+          } else {
+            loginOverlay.classList.remove("hidden");
+          }
+
+        } catch (error) {
+          console.error("LOGIN CHECK ERROR:", error);
+          loginOverlay.classList.remove("hidden");
+        }
+      }
+
+      checkLoginStatus();
 
       // MEDIA PLAYER SEARCH MODE
       let mediaSearchType = "music";

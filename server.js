@@ -10,11 +10,52 @@ dotenv.config({
 });
 
 const app = express();
+
+// MONGODB DATABASE CONNECTION
+const mongoose = require("mongoose");
+
+const bcrypt = require("bcryptjs");
+const session = require("express-session");
+const MongoStore = require("connect-mongo").default;
+
+mongoose.connect(process.env.MONGODB_URI)
+    .then(() => console.log("MONGODB CONNECTED SUCCESSFULLY"))
+    .catch((error) => console.error("MONGODB CONNECTION ERROR:", error));
+
 const PORT = process.env.PORT || 3000;
 
 // Middleware
-app.use(cors());
+app.use(cors({
+    origin: [
+        "https://matrix-ai-dusky.vercel.app",
+        "http://localhost:5500",
+        "http://127.0.0.1:5500"
+    ],
+    credentials: true
+}));
+
 app.use(express.json({ limit: "7mb" }));
+
+// PERSISTENT LOGIN SESSION
+app.set("trust proxy", 1);
+
+app.use(session({
+    name: "matrix.sid",
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    store: MongoStore.create({
+        mongoUrl: process.env.MONGODB_URI,
+        collectionName: "sessions",
+        ttl: 30 * 24 * 60 * 60
+    }),
+    cookie: {
+        httpOnly: true,
+        secure: true,
+        sameSite: "none",
+        maxAge: 30 * 24 * 60 * 60 * 1000
+    }
+}));
 
 // Check API key
 if (!process.env.GEMINI_API_KEY) {
@@ -22,9 +63,230 @@ if (!process.env.GEMINI_API_KEY) {
     process.exit(1);
 }
 
+// USER ACCOUNT MODEL
+const userSchema = new mongoose.Schema({
+    name: {
+        type: String,
+        required: true
+    },
+    email: {
+        type: String,
+        required: true,
+        unique: true,
+        lowercase: true
+    },
+    password: {
+        type: String,
+        required: true
+    }
+}, {
+    timestamps: true
+});
+
+const User = mongoose.model("User", userSchema);
+
 // Initialize Gemini
 const genAI = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY
+});
+
+// USER SIGNUP API
+app.post("/auth/signup", async (req, res) => {
+    try {
+        const { name, email, password } = req.body;
+
+        if (!name || !email || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required."
+            });
+        }
+
+        if (password.length < 8) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 8 characters."
+            });
+        }
+
+        const existingUser = await User.findOne({
+            email: email.trim().toLowerCase()
+        });
+
+        if (existingUser) {
+            return res.status(409).json({
+                success: false,
+                message: "Email already registered."
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 12);
+
+        const newUser = await User.create({
+            name: name.trim(),
+            email: email.trim().toLowerCase(),
+            password: hashedPassword
+        });
+
+        req.session.userId = newUser._id.toString();
+
+        req.session.save((error) => {
+            if (error) {
+                return res.status(500).json({
+                    success: false,
+                    message: "Session creation failed."
+                });
+            }
+
+            res.status(201).json({
+                success: true,
+                message: "Account created successfully!",
+                user: {
+                    name: newUser.name,
+                    email: newUser.email
+                }
+            });
+        });
+
+    } catch (error) {
+        console.error("SIGNUP ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Signup failed."
+        });
+    }
+});
+
+// USER LOGIN API
+app.post("/auth/login", async (req, res) => {
+    try {
+        const { email, password } = req.body;
+
+        if (!email || !password) {
+            return res.status(400).json({
+                success: false,
+                message: "Email and password are required."
+            });
+        }
+
+        const user = await User.findOne({
+            email: email.trim().toLowerCase()
+        });
+
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password."
+            });
+        }
+
+        const passwordMatch = await bcrypt.compare(
+            password,
+            user.password
+        );
+
+        if (!passwordMatch) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid email or password."
+            });
+        }
+
+        req.session.regenerate((error) => {
+            if (error) {
+                return res.status(500).json({
+                    success: false,
+                    message: "Login session failed."
+                });
+            }
+
+            req.session.userId = user._id.toString();
+
+            req.session.save((error) => {
+                if (error) {
+                    return res.status(500).json({
+                        success: false,
+                        message: "Could not save login session."
+                    });
+                }
+
+                res.json({
+                    success: true,
+                    message: "Login successful!",
+                    user: {
+                        name: user.name,
+                        email: user.email
+                    }
+                });
+            });
+        });
+
+    } catch (error) {
+        console.error("LOGIN ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Login failed."
+        });
+    }
+});
+
+// CHECK LOGIN STATUS
+app.get("/auth/me", async (req, res) => {
+    try {
+        if (!req.session.userId) {
+            return res.json({
+                loggedIn: false
+            });
+        }
+
+        const user = await User.findById(req.session.userId)
+            .select("name email");
+
+        if (!user) {
+            return res.json({
+                loggedIn: false
+            });
+        }
+
+        res.json({
+            loggedIn: true,
+            user: {
+                name: user.name,
+                email: user.email
+            }
+        });
+
+    } catch (error) {
+        console.error("AUTH CHECK ERROR:", error);
+        res.status(500).json({
+            loggedIn: false
+        });
+    }
+});
+
+// USER LOGOUT API
+app.post("/auth/logout", (req, res) => {
+    req.session.destroy((error) => {
+        if (error) {
+            return res.status(500).json({
+                success: false,
+                message: "Logout failed."
+            });
+        }
+
+        res.clearCookie("matrix.sid", {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none"
+        });
+
+        res.json({
+            success: true,
+            message: "Logged out successfully."
+        });
+    });
 });
 
 // Health check
