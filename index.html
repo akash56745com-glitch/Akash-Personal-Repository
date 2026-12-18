@@ -1084,7 +1084,7 @@
         return now.toTimeString().split(' ')[0];
       }
 
-    
+
       function appendLog(sender, message, tone = 'matrix') {
         const row = document.createElement('div');
         row.className = 'leading-relaxed mb-3';
@@ -1141,16 +1141,28 @@
 
             if (/^[-•*]\s/.test(trimmed)) {
               item.className = 'pl-3 text-cyan-100';
-              item.textContent = '🔹 ' + trimmed.replace(/^[-•*]\s/, '');
+              trimmed = '🔹 ' + trimmed.replace(/^[-•*]\s/, '');
             } else if (/^#{1,3}\s/.test(trimmed)) {
               item.className = 'text-cyan-300 font-bold text-sm mt-3';
-              item.textContent = trimmed.replace(/^#{1,3}\s/, '');
+              trimmed = trimmed.replace(/^#{1,3}\s/, '');
             } else if (/^\*\*.*\*\*$/.test(trimmed)) {
               item.className = 'text-cyan-300 font-bold mt-2';
-              item.textContent = trimmed.replace(/\*\*/g, '');
-            } else {
-              item.textContent = trimmed.replace(/\*\*/g, '');
+              trimmed = trimmed.replace(/\*\*/g, '');
             }
+
+            // Inline bold formatting
+            const parts = trimmed.split(/(\*\*.*?\*\*)/g);
+
+            parts.forEach(part => {
+              if (part.startsWith('**') && part.endsWith('**')) {
+                const bold = document.createElement('strong');
+                bold.className = 'text-cyan-300 font-bold';
+                bold.textContent = part.slice(2, -2);
+                item.appendChild(bold);
+              } else {
+                item.appendChild(document.createTextNode(part));
+              }
+            });
 
             content.appendChild(item);
           });
