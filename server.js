@@ -271,14 +271,19 @@ app.get("/search-music", async (req, res) => {
             "https://www.googleapis.com/youtube/v3/search"
         );
 
-        url.search = new URLSearchParams({
+        const searchParams = {
             part: "snippet",
             type: "video",
-            videoCategoryId: "10",
             maxResults: "10",
             q: query.trim(),
             key: apiKey
-        }).toString();
+        };
+
+        if (req.query.type !== "video") {
+            searchParams.videoCategoryId = "10";
+        }
+
+        url.search = new URLSearchParams(searchParams).toString();
 
         const response = await fetch(url);
         const data = await response.json();
