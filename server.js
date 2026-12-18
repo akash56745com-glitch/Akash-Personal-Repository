@@ -192,31 +192,45 @@ app.post("/generate-image", async (req, res) => {
             });
         }
 
-        console.log("MATRIX received an image generation request.");
+        const accountId = process.env.CLOUDFLARE_ACCOUNT_ID;
+        const apiToken = process.env.CLOUDFLARE_API_TOKEN;
 
-        const result = await genAI.models.generateContent({
-            model: "gemini-2.5-flash-image",
+        if (!accountId || !apiToken) {
+            return res.status(500).json({
+                error: "Cloudflare credentials are missing."
+            });
+        }
 
-            contents: prompt.trim(),
+        console.log("MATRIX: Cloudflare FLUX image generation started.");
 
-            config: {
-                responseModalities: ["TEXT", "IMAGE"]
+        const response = await fetch(
+            `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
+            {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${apiToken}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    prompt: prompt.trim(),
+                    steps: 4
+                })
             }
-        });
+        );
 
-        const parts = result.candidates?.[0]?.content?.parts || [];
+        const data = await response.json();
 
-        const imagePart = parts.find(part => part.inlineData?.data);
+        if (!response.ok || !data.success || !data.result?.image) {
+            console.error("CLOUDFLARE ERROR:", data);
 
-        if (!imagePart) {
             return res.status(502).json({
-                error: "MATRIX could not generate an image. Please try another prompt."
+                error: "Cloudflare could not generate the image. Please try again."
             });
         }
 
         res.status(200).json({
-            image: imagePart.inlineData.data,
-            mimeType: imagePart.inlineData.mimeType || "image/png"
+            image: data.result.image,
+            mimeType: "image/jpeg"
         });
 
     } catch (error) {
