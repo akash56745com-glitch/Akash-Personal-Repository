@@ -242,6 +242,78 @@ app.post("/generate-image", async (req, res) => {
     }
 });
 
+// YOUTUBE MUSIC SEARCH ENDPOINT
+app.get("/search-music", async (req, res) => {
+    try {
+        const query = req.query.q;
+
+        if (typeof query !== "string" || !query.trim()) {
+            return res.status(400).json({
+                error: "Please enter a song name."
+            });
+        }
+
+        if (query.length > 200) {
+            return res.status(400).json({
+                error: "Search query is too long."
+            });
+        }
+
+        const apiKey = process.env.YOUTUBE_API_KEY;
+
+        if (!apiKey) {
+            return res.status(500).json({
+                error: "YouTube API key is missing."
+            });
+        }
+
+        const url = new URL(
+            "https://www.googleapis.com/youtube/v3/search"
+        );
+
+        url.search = new URLSearchParams({
+            part: "snippet",
+            type: "video",
+            videoCategoryId: "10",
+            maxResults: "10",
+            q: query.trim(),
+            key: apiKey
+        }).toString();
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        if (!response.ok) {
+            console.error("YOUTUBE API ERROR:", data);
+
+            return res.status(502).json({
+                error: "YouTube search failed. Please try again."
+            });
+        }
+
+        const results = (data.items || []).map(item => ({
+            videoId: item.id.videoId,
+            title: item.snippet.title,
+            channel: item.snippet.channelTitle,
+            thumbnail:
+                item.snippet.thumbnails.high?.url ||
+                item.snippet.thumbnails.medium?.url ||
+                item.snippet.thumbnails.default?.url
+        }));
+
+        res.status(200).json({
+            results: results
+        });
+
+    } catch (error) {
+        console.error("MUSIC SEARCH ERROR:", error);
+
+        res.status(500).json({
+            error: "MATRIX music search failed."
+        });
+    }
+});
+
 // Start server
 app.listen(PORT, () => {
     console.log("--------------------------------");
