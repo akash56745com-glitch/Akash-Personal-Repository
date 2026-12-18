@@ -175,6 +175,59 @@ app.post("/analyze-image", async (req, res) => {
     }
 });
 
+// IMAGE GENERATION ENDPOINT
+app.post("/generate-image", async (req, res) => {
+    try {
+        const { prompt } = req.body;
+
+        if (typeof prompt !== "string" || !prompt.trim()) {
+            return res.status(400).json({
+                error: "Please describe the image you want to generate."
+            });
+        }
+
+        if (prompt.length > 2000) {
+            return res.status(413).json({
+                error: "Image prompt is too long. Maximum 2000 characters."
+            });
+        }
+
+        console.log("MATRIX received an image generation request.");
+
+        const result = await genAI.models.generateContent({
+            model: "gemini-2.5-flash-image",
+
+            contents: prompt.trim(),
+
+            config: {
+                responseModalities: ["TEXT", "IMAGE"]
+            }
+        });
+
+        const parts = result.candidates?.[0]?.content?.parts || [];
+
+        const imagePart = parts.find(part => part.inlineData?.data);
+
+        if (!imagePart) {
+            return res.status(502).json({
+                error: "MATRIX could not generate an image. Please try another prompt."
+            });
+        }
+
+        res.status(200).json({
+            image: imagePart.inlineData.data,
+            mimeType: imagePart.inlineData.mimeType || "image/png"
+        });
+
+    } catch (error) {
+        console.error("IMAGE GENERATION ERROR:", error);
+
+        res.status(500).json({
+            error: "MATRIX image generation failed. Please try again."
+        });
+    }
+});
+
 // Start server
 app.listen(PORT, () => {
     console.log("--------------------------------");
