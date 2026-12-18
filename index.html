@@ -1084,23 +1084,83 @@
         return now.toTimeString().split(' ')[0];
       }
 
+    
       function appendLog(sender, message, tone = 'matrix') {
         const row = document.createElement('div');
-        row.className = 'leading-relaxed';
+        row.className = 'leading-relaxed mb-3';
+
         const time = getTimeStr();
-        if (tone === 'user') {
-          row.innerHTML = `<span class="text-slate-500">[${time}]</span> <span class="text-amber-300 font-semibold">YOU &gt;</span> <span class="text-slate-100"></span>`;
-          row.querySelector('span:last-child').textContent = message;
-        } else if (tone === 'alert') {
-          row.innerHTML = `<span class="text-slate-500">[${time}]</span> <span class="text-rose-400 font-semibold">ALERT //</span> <span class="text-rose-200"></span>`;
-          row.querySelector('span:last-child').textContent = message;
+
+        const isUser = tone === 'user';
+        const isAlert = tone === 'alert';
+
+        const header = document.createElement('div');
+        header.className = 'mb-2';
+
+        const timeSpan = document.createElement('span');
+        timeSpan.className = 'text-slate-500 text-xs';
+        timeSpan.textContent = `[${time}] `;
+
+        const senderSpan = document.createElement('span');
+
+        if (isUser) {
+          senderSpan.className = 'text-amber-300 font-semibold';
+          senderSpan.textContent = 'YOU >';
+        } else if (isAlert) {
+          senderSpan.className = 'text-rose-400 font-semibold';
+          senderSpan.textContent = 'ALERT //';
         } else {
-          row.innerHTML = `<span class="text-slate-500">[${time}]</span> <span class="text-cyan-400 font-semibold">M.A.T.R.I.X. &gt;</span> <span class="text-cyan-100"></span>`;
-          row.querySelector('span:last-child').textContent = message;
+          senderSpan.className = 'text-cyan-400 font-semibold';
+          senderSpan.textContent = 'M.A.T.R.I.X. >';
         }
+
+        header.append(timeSpan, senderSpan);
+        row.appendChild(header);
+
+        const content = document.createElement('div');
+
+        if (isUser || isAlert) {
+          content.textContent = message;
+          content.className = isUser ? 'text-slate-100' : 'text-rose-200';
+        } else {
+          content.className = 'text-cyan-100 space-y-2';
+
+          const lines = String(message).split('\n');
+
+          lines.forEach(line => {
+            const trimmed = line.trim();
+
+            if (!trimmed) {
+              const spacer = document.createElement('div');
+              spacer.className = 'h-1';
+              content.appendChild(spacer);
+              return;
+            }
+
+            const item = document.createElement('div');
+
+            if (/^[-•*]\s/.test(trimmed)) {
+              item.className = 'pl-3 text-cyan-100';
+              item.textContent = '🔹 ' + trimmed.replace(/^[-•*]\s/, '');
+            } else if (/^#{1,3}\s/.test(trimmed)) {
+              item.className = 'text-cyan-300 font-bold text-sm mt-3';
+              item.textContent = trimmed.replace(/^#{1,3}\s/, '');
+            } else if (/^\*\*.*\*\*$/.test(trimmed)) {
+              item.className = 'text-cyan-300 font-bold mt-2';
+              item.textContent = trimmed.replace(/\*\*/g, '');
+            } else {
+              item.textContent = trimmed.replace(/\*\*/g, '');
+            }
+
+            content.appendChild(item);
+          });
+        }
+
+        row.appendChild(content);
         terminalLog.appendChild(row);
         terminalLog.scrollTop = terminalLog.scrollHeight;
       }
+
 
       // ===== MATRIX SEARCH HISTORY SYSTEM =====
 
