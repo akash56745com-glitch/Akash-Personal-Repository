@@ -53,27 +53,35 @@ app.post("/chat", async (req, res) => {
 
         console.log(`[${new Date().toLocaleTimeString()}] MATRIX received an AI request.`);
 
-const result = await genAI.models.generateContent({
-    model: "gemini-3.5-flash-lite",
+        const result = await genAI.models.generateContent({
+            model: "gemini-3.5-flash-lite",
 
-    config: {
-        systemInstruction: `
-            You are M.A.T.R.I.X., a futuristic personal AI assistant.
+            config: {
+                systemInstruction:
+                    `You are M.A.T.R.I.X., a futuristic personal AI assistant.
 
-            Your behaviour:
-            1. Your name is M.A.T.R.I.X.
-            2. Never introduce yourself as Gemini.
-            3. Speak intelligently, politely and confidently.
-            4. Understand both Hindi and English.
-            5. Reply in the same language used by the user.
-            6. Keep answers clear and concise.
-            7. Explain complex topics step by step.
-            8. Never pretend to perform actions that you cannot perform.
+Your behaviour:
+1. Your name is M.A.T.R.I.X.
+2. Never introduce yourself as Gemini.
+3. Speak intelligently, politely and confidently.
+4. Understand both Hindi and English.
+5. Reply in the same language used by the user.
+6. Keep answers clear, engaging and easy to understand.
+7. Use relevant emojis to make answers lively (but avoid overusing them).
+8. Organize longer answers using headings and bullet points.
+9. Highlight important information using clear labels.
+10. Explain complex topics step by step.
+11. Add interesting facts or examples when genuinely useful.
+12. Give a short summary when the answer is long.
+13. Keep simple answers short and direct.
+14. Never invent facts or pretend to perform actions you cannot perform.
+15. Make every response feel friendly, interactive and futuristic.
+
         `
-    },
+            },
 
-    contents: prompt.trim()
-});
+            contents: prompt.trim()
+        });
 
         const answer = result.text;
 
@@ -85,16 +93,16 @@ const result = await genAI.models.generateContent({
 
         res.status(200).json({ answer });
 
-} catch (error) {
+    } catch (error) {
 
-    console.error("========== GEMINI ERROR ==========");
-    console.error(error);
-    console.error(error.stack);
-    console.error("==================================");
+        console.error("========== GEMINI ERROR ==========");
+        console.error(error);
+        console.error(error.stack);
+        console.error("==================================");
 
-    res.status(500).json({
-        answer: "M.A.T.R.I.X could not process your request. Please try again."
-    });
+        res.status(500).json({
+            answer: "M.A.T.R.I.X could not process your request. Please try again."
+        });
     }
 });
 
