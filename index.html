@@ -587,7 +587,7 @@
     </section>
 
     <!-- CENTER COLUMN: Arc Reactor Core & Command Console -->
-    <section class="lg:col-span-6 flex flex-col gap-4 order-1 lg:order-2">
+    <section class="lg:col-span-3 flex flex-col gap-4 order-1 lg:order-2">
       <!-- Holographic Arc Reactor Visualizer -->
       <div class="hud-panel rounded-lg p-4 flex flex-col items-center justify-center relative overflow-hidden">
         <div class="w-full flex justify-between items-center text-[11px] font-mono-hud text-cyan-400/80 mb-1">
@@ -791,7 +791,7 @@
           <div class="flex-1 min-w-0 flex flex-col">
 
             <div id="terminalLog"
-              class="hud-scroll h-40 overflow-y-auto space-y-2 pr-1 font-mono-hud text-xs bg-slate-950/60 border border-cyan-500/15 rounded p-3 mb-3">
+              class="hud-scroll h-96 overflow-y-auto space-y-2 pr-1 font-mono-hud text-xs bg-slate-950/60 border border-cyan-500/15 rounded p-3 mb-3">
             </div>
 
             <form id="commandForm" class="flex gap-2 items-center">
@@ -1128,7 +1128,7 @@
           const lines = String(message).split('\n');
 
           lines.forEach(line => {
-            const trimmed = line.trim();
+            let trimmed = line.trim();
 
             if (!trimmed) {
               const spacer = document.createElement('div');
