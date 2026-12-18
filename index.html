@@ -1402,12 +1402,6 @@
           state.reactorTemp = 305;
           state.telemetry.cpu = 48;
           syncPowerSliders();
-          const mediaMessage = mediaSearchType === "music"
-            ? "Music mode active. Tell me any song to play right here."
-            : "Video mode active. Tell me which video you want to watch.";
-
-          appendLog('M.A.T.R.I.X.', mediaMessage);
-          speak(mediaMessage);
         } else {
           state.power = { propulsion: 75, shields: 65, weapons: 50, sensors: 85 };
           state.reactorTemp = 312;
@@ -2554,8 +2548,17 @@
           : "px-4 py-2 rounded-lg border border-slate-600 bg-slate-900 text-slate-300 text-xs font-bold transition";
       }
 
-      musicModeBtn.addEventListener("click", () => setMediaMode("music"));
-      videoModeBtn.addEventListener("click", () => setMediaMode("video"));
+      musicModeBtn.addEventListener("click", () => {
+        setMediaMode("music");
+        appendLog('M.A.T.R.I.X.', '🎵 Music Mode Active. Tell me which song you want to play.');
+        speak('Music mode active. Tell me which song you want to play.');
+      });
+
+      videoModeBtn.addEventListener("click", () => {
+        setMediaMode("video");
+        appendLog('M.A.T.R.I.X.', '🎬 All Videos Mode Active. Tell me which video you want to watch.');
+        speak('All videos mode active. Tell me which video you want to watch.');
+      });
 
       async function playYouTubeSong(query) {
         if (state.mode !== 'MUSIC') {
