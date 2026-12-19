@@ -410,62 +410,23 @@
       </div>
 
       <!-- 2-Step Verification: Step 1 (aybaddie) + Step 2 (Voice E = mc²) -->
-      <div id="unlockForm" class="space-y-3 text-left">
-        <!-- Step Indicator -->
-        <div class="flex items-center justify-between text-[10px] font-mono-hud px-1">
-          <span id="step1Badge" class="text-cyan-300 font-semibold">● STEP 1: PASSKEY</span>
-          <span id="step2Badge" class="text-slate-500">○ STEP 2: VOICE (E = mc²)</span>
-        </div>
+      <div class="mt-6 space-y-4">
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-[0.2em] text-green-400"
+          style="text-shadow: 0 0 15px #22c55e;">
+          WELCOME BACK, SIR!
+        </h1>
 
-        <!-- Step 1: Password -->
-        <form id="step1Form" class="space-y-2.5">
-          <div class="relative">
-            <input id="lockPasswordInput" type="password" autocomplete="off" placeholder="Step 1: Enter passkey..."
-              class="w-full bg-slate-950/90 border border-cyan-500/40 rounded-lg px-3.5 py-2.5 pr-16 text-sm font-mono-hud text-cyan-100 placeholder-slate-500 focus:outline-none focus:border-cyan-300" />
-            <button id="togglePassVisBtn" type="button"
-              class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-mono-hud text-cyan-300/80 hover:text-cyan-200 px-1.5 py-0.5">
-              SHOW
-            </button>
-          </div>
-          <div id="lockErrorMsg" class="hidden font-mono-hud text-xs text-rose-400 text-center">
-            STEP 1 FAILED — INVALID PASSKEY
-          </div>
-          <button type="submit"
-            class="w-full py-2.5 rounded-lg bg-cyan-500/25 border border-cyan-400/60 text-cyan-100 font-hud text-xs tracking-[0.16em] hover:bg-cyan-500/40 transition">
-            VERIFY STEP 1
-          </button>
-        </form>
+        <p class="text-xs tracking-[0.3em] text-green-300/70">
+          SYSTEM INITIALIZED
+        </p>
 
-        <!-- Step 2: Voice Passkey (E = mc²) -->
-        <div id="step2Box" class="hidden space-y-2.5 pt-1">
-          <div class="p-2.5 rounded-lg border border-purple-400/40 bg-purple-950/30 text-center">
-            <div class="font-mono-hud text-[11px] text-purple-200 mb-1">
-              STEP 1 VERIFIED ✓ — SPEAK VOICE PASSKEY:
-            </div>
-            <div class="font-hud text-base text-cyan-300 tracking-wider">E = mc²</div>
-          </div>
-          <button id="voiceUnlockBtn" type="button"
-            class="w-full py-3 px-4 rounded-lg bg-gradient-to-r from-purple-500/30 to-cyan-500/30 border border-purple-400/70 text-purple-50 font-hud text-xs tracking-[0.15em] hover:from-purple-500/50 hover:to-cyan-500/50 transition flex items-center justify-center gap-2">
-            <span>🎙️</span><span>SPEAK "E = mc²" TO ENTER</span>
-          </button>
-          <div id="voiceUnlockStatus" class="hidden font-mono-hud text-[11px] text-purple-300 text-center">
-            Listening...
-          </div>
-          <form id="voiceFallbackForm" class="hidden flex gap-2 pt-1">
-            <input id="voiceFallbackInput" type="text" autocomplete="off" placeholder="Mic unavailable? Type e=mc2"
-              class="flex-1 bg-slate-950/90 border border-purple-500/40 rounded px-2.5 py-1.5 text-xs font-mono-hud text-purple-100 placeholder-slate-500 focus:outline-none" />
-            <button type="submit"
-              class="px-3 py-1.5 rounded bg-purple-500/25 border border-purple-400/50 text-purple-100 font-hud text-[10px]">VERIFY</button>
-          </form>
-        </div>
-
-        <div class="flex items-center justify-center pt-1">
-          <button id="thrillerAudioBtn" type="button"
-            class="text-[10px] font-mono-hud px-3 py-1 rounded border border-rose-500/40 bg-rose-500/10 text-rose-200 hover:bg-rose-500/25 transition">
-            🔊 THRILLER SFX: READY
-          </button>
-        </div>
+        <button id="enterSystemBtn" type="button" class="mt-5 px-8 py-3 border border-green-400 rounded-lg
+    text-green-300 font-mono-hud tracking-widest
+    hover:bg-green-400/20 transition-all duration-300">
+          ENTER SYSTEM
+        </button>
       </div>
+
     </div>
   </div>
 
@@ -3194,38 +3155,30 @@
         isEnteringVFX = false;
         vfxProgress = 0;
         shockwaves.length = 0;
-        introElapsed = 0;
         lockBurst = 0;
-        lockPasswordInput.value = '';
-        lockErrorMsg.classList.add('hidden');
-        step1Form.classList.remove('hidden');
-        step2Box.classList.add('hidden');
-        voiceFallbackForm.classList.add('hidden');
-        voiceUnlockStatus.classList.add('hidden');
-        step1Badge.textContent = '● STEP 1: PASSKEY';
-        step1Badge.className = 'text-cyan-300 font-semibold';
-        step2Badge.textContent = '○ STEP 2: VOICE (E = mc²)';
-        step2Badge.className = 'text-slate-500';
-        lockCard.classList.remove('opacity-0', 'scale-90', 'pointer-events-none');
-        lockOverlay.classList.remove('hidden', 'opacity-0', 'scale-105', 'pointer-events-none');
-        updateIntroProgress();
-        if (introIntervalId) clearInterval(introIntervalId);
-        introIntervalId = setInterval(() => {
-          if (introElapsed < INTRO_DURATION) {
-            introElapsed += 1;
-            updateIntroProgress();
-          } else {
-            clearInterval(introIntervalId);
-          }
-        }, 1000);
-        hasSpokenLockIntro = false;
-        hasSpokenLockCredit = false;
-        if (lockRafId) cancelAnimationFrame(lockRafId);
-        drawLockGraphics();
-        // Attempt lock intro immediately (and also on first tap if browser blocks autoplay)
-        if (state.audioEnabled) {
-          speak('Hello. I am M.A.T.R.I.X., an advanced quantum and physics neural assistant.');
+
+        lockCard.classList.remove(
+          'opacity-0',
+          'scale-90',
+          'pointer-events-none'
+        );
+
+        lockOverlay.classList.remove(
+          'hidden',
+          'opacity-0',
+          'scale-105',
+          'pointer-events-none'
+        );
+
+        if (introIntervalId) {
+          clearInterval(introIntervalId);
         }
+
+        if (lockRafId) {
+          cancelAnimationFrame(lockRafId);
+        }
+
+        drawLockGraphics();
       }
 
       skipIntroBtn.addEventListener('click', () => {
@@ -3262,11 +3215,12 @@
         appendLog('M.A.T.R.I.X.', 'Welcome back, sir! All systems are online.');
       }
 
-      togglePassVisBtn.addEventListener('click', () => {
-        const isPass = lockPasswordInput.type === 'password';
-        lockPasswordInput.type = isPass ? 'text' : 'password';
-        togglePassVisBtn.textContent = isPass ? 'HIDE' : 'SHOW';
+      const enterSystemBtn = document.getElementById('enterSystemBtn');
+
+      enterSystemBtn.addEventListener('click', () => {
+        completeUnlock();
       });
+
 
       step1Form.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -3289,48 +3243,10 @@
         }
       });
 
-      voiceUnlockBtn.addEventListener('click', () => {
-        if (!SpeechRec) {
-          voiceUnlockStatus.classList.remove('hidden');
-          voiceUnlockStatus.textContent = 'Microphone speech recognition unavailable. Use fallback below:';
-          voiceFallbackForm.classList.remove('hidden');
-          return;
-        }
-        const lockRec = new SpeechRec();
-        lockRec.lang = 'en-US';
-        lockRec.interimResults = false;
-        voiceUnlockStatus.classList.remove('hidden');
-        voiceUnlockStatus.textContent = 'Listening... Speak "E equals mc squared"';
-        playTone(880, 0.08, 'sine', 0.05);
-        lockRec.onresult = (ev) => {
-          const spoken = ev.results[0][0].transcript.toLowerCase();
-          voiceUnlockStatus.textContent = `Heard: "${spoken}"`;
-          if (
-            spoken.includes('mc') ||
-            spoken.includes('square') ||
-            spoken.includes('e=') ||
-            spoken.includes('equals') ||
-            spoken.includes('energy')
-          ) {
-            completeUnlock();
-          } else {
-            voiceUnlockStatus.textContent = `Heard "${spoken}" — please say "E equals mc squared".`;
-            playTone(220, 0.15, 'sawtooth', 0.05);
-          }
-        };
-        lockRec.onerror = () => {
-          voiceUnlockStatus.textContent = 'Mic blocked or unavailable. Enter E=mc2 below:';
-          voiceFallbackForm.classList.remove('hidden');
-        };
-        try { lockRec.start(); } catch (_) {
-          voiceFallbackForm.classList.remove('hidden');
-        }
-      });
-
       voiceFallbackForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const val = voiceFallbackInput.value.trim().toLowerCase().replace(/\s+/g, '');
-        if (val === 'e=mc2' || val === 'e=mc²' || val === 'emc2') {
+        if (val === 'e=mc2' || val === 'e=mc²') {
           completeUnlock();
         } else {
           voiceUnlockStatus.classList.remove('hidden');
