@@ -3394,15 +3394,15 @@
       });
 
 
-
-
-      thrillerAudioBtn.addEventListener('click', () => {
-        if (thrillerActive) {
-          stopThrillerSFX();
-        } else {
-          startThrillerSFX();
-        }
-      });
+      if (thrillerAudioBtn) {
+        thrillerAudioBtn.addEventListener('click', () => {
+          if (thrillerActive) {
+            stopThrillerSFX();
+          } else {
+            startThrillerSFX();
+          }
+        });
+      }
 
       lockOverlay.addEventListener('pointerdown', () => {
         if (!isUnlocked && !isEnteringVFX && state.audioEnabled) {
