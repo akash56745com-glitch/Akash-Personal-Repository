@@ -2698,6 +2698,57 @@
 
       checkLoginStatus();
 
+      // LOGOUT BUTTON
+      const logoutBtn = document.getElementById("logoutBtn");
+
+      // Automatically show/hide button based on login status
+      function syncLogoutButton() {
+        logoutBtn.classList.toggle(
+          "hidden",
+          !loginOverlay.classList.contains("hidden")
+        );
+      }
+
+      syncLogoutButton();
+
+      new MutationObserver(syncLogoutButton).observe(loginOverlay, {
+        attributes: true,
+        attributeFilter: ["class"]
+      });
+
+      // LOGOUT ACTION
+      logoutBtn.addEventListener("click", async () => {
+        logoutBtn.disabled = true;
+
+        try {
+          const response = await fetch(`${AUTH_API}/auth/logout`, {
+            method: "POST",
+            credentials: "include"
+          });
+
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            throw new Error(data.message || "Logout failed.");
+          }
+
+          loginForm.reset();
+          loginOverlay.classList.remove("hidden");
+
+          authStatus.classList.remove("hidden");
+          authStatus.textContent = "Logged out successfully!";
+
+          appendLog("M.A.T.R.I.X.", "You have been logged out.");
+
+        } catch (error) {
+          console.error("LOGOUT ERROR:", error);
+          alert(error.message);
+
+        } finally {
+          logoutBtn.disabled = false;
+        }
+      });
+
       // MEDIA PLAYER SEARCH MODE
       let mediaSearchType = "music";
 
@@ -3276,6 +3327,13 @@
             opacity-70 hover:opacity-100 transition">
     © Made with ❤️ by <span class="text-cyan-300 font-bold">Akash & Ayush</span>
   </div>
+  <button id="logoutBtn" type="button" class="hidden fixed top-4 right-4 z-[70]
+  px-5 py-2 border border-red-500 rounded-lg
+  text-red-400 font-bold text-xs tracking-widest
+  bg-black/80 hover:bg-red-500/20
+  transition-all duration-300">
+    ⏻ LOGOUT
+  </button>
 </body>
 
 </html>
