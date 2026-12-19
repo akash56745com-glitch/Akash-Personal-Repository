@@ -333,11 +333,11 @@
             CREATE ACCOUNT
           </button>
         </p>
-
-        <button type="button" onclick="document.getElementById('loginOverlay').classList.add('hidden')"
-          class="w-full py-2 rounded-lg border border-slate-600 text-slate-300 font-mono-hud tracking-widest hover:bg-slate-800 transition">
-          ✕ CANCEL & RETURN TO MATRIX
-        </button>
+        
+          <button type="button" onclick="document.getElementById('loginOverlay').classList.add('hidden')"
+            class="w-full py-2 rounded-lg border border-slate-600 text-slate-300 font-mono-hud tracking-widest hover:bg-slate-800 transition">
+            ✕ CANCEL & RETURN TO MATRIX
+          </button>
 
       </form>
 
@@ -543,10 +543,11 @@
   </header>
 
   <!-- Main HUD Grid -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+  <main
+  class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
     <!-- LEFT COLUMN: System Telemetry & Power Matrix -->
-    <section class="lg:col-span-3 flex flex-col gap-4 order-2 lg:order-1">
+    <section class="lg:col-span-3 flex flex-col gap-4 lg:justify-between order-2 lg:order-1">
       <!-- Core Telemetry -->
       <div class="hud-panel rounded-lg p-4">
         <div class="flex items-center justify-between mb-3">
@@ -651,9 +652,9 @@
     </section>
 
     <!-- CENTER COLUMN: Arc Reactor Core & Command Console -->
-    <section class="lg:col-span-6 flex flex-col gap-4 order-1 lg:order-2">
+    <section class="lg:contents"></section>
       <!-- Holographic Arc Reactor Visualizer -->
-      <div class="hud-panel rounded-lg p-4 flex flex-col items-center justify-center relative overflow-hidden">
+      <div class="hud-panel rounded-lg p-4 flex flex-col items-center justify-center relative overflow-hidden lg:col-start-4 lg:col-span-6 lg:row-start-1">
         <div class="w-full flex justify-between items-center text-[11px] font-mono-hud text-cyan-400/80 mb-1">
           <span>CORE // PALLADIUM-FREE MK VII</span>
           <span id="coreStateBadge" class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/30 text-cyan-200">
@@ -858,7 +859,7 @@
       </div>
 
       <!-- Neural Command Terminal -->
-      <div class="hud-panel rounded-lg p-4 flex flex-col">
+      <div class="hud-panel rounded-lg p-4 flex flex-col w-full min-w-0 lg:col-span-12 lg:row-start-2">
 
         <div class="flex items-center justify-between mb-3">
           <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300">
@@ -884,7 +885,7 @@
           <div class="flex-1 min-w-0 flex flex-col">
 
             <div id="terminalLog"
-              class="hud-scroll h-96 overflow-y-auto space-y-2 pr-1 font-mono-hud text-xs bg-slate-950/60 border border-cyan-500/15 rounded p-3 mb-3">
+              class="hud-scroll h-[clamp(18rem,40vh,36rem)] overflow-y-auto space-y-2 pr-1 font-mono-hud text-xs bg-slate-950/60 border border-cyan-500/15 rounded p-3 mb-3">
             </div>
 
             <form id="commandForm" class="flex gap-2 items-center">
@@ -936,7 +937,7 @@
     </section>
 
     <!-- RIGHT COLUMN: Tactical Radar & Subsystems -->
-    <section class="lg:col-span-3 flex flex-col gap-4 order-3">
+    <section class="lg:col-span-3 flex flex-col gap-4 lg:justify-between order-3">
       <!-- Tactical Radar -->
       <div class="hud-panel rounded-lg p-4">
         <div class="flex items-center justify-between mb-2">
