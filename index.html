@@ -518,6 +518,14 @@
           SIGN IN
         </button>
 
+        <button id="logoutBtn" type="button" class="hidden fixed top-4 right-4 z-[70]
+  px-5 py-2 border border-red-500 rounded-lg
+  text-red-400 font-bold text-xs tracking-widest
+  bg-black/80 hover:bg-red-500/20
+  transition-all duration-300">
+          ⏻ LOGOUT
+        </button>
+
         <div class="text-right font-mono-hud leading-tight hidden sm:block">
           <div id="hudClock" class="text-sm text-cyan-200">--:--:--</div>
           <div id="hudDate" class="text-[10px] text-cyan-400/70">--- --, ----</div>
@@ -2742,6 +2750,8 @@
 
       // LOGOUT BUTTON
       const logoutBtn = document.getElementById("logoutBtn");
+      // SIGN IN BUTTON
+      const signInBtn = document.getElementById("signInBtn");
 
       // SYNC AUTHENTICATION BUTTONS
       function syncAuthButtons() {
@@ -2802,8 +2812,6 @@
         }
       });
 
-      // SIGN IN BUTTON
-      const signInBtn = document.getElementById("signInBtn");
 
       signInBtn.addEventListener("click", () => {
         loginOverlay.classList.remove("hidden");
@@ -3431,13 +3439,7 @@
             opacity-70 hover:opacity-100 transition">
     © Made with ❤️ by <span class="text-cyan-300 font-bold">Akash & Ayush</span>
   </div>
-  <button id="logoutBtn" type="button" class="hidden fixed top-4 right-4 z-[70]
-  px-5 py-2 border border-red-500 rounded-lg
-  text-red-400 font-bold text-xs tracking-widest
-  bg-black/80 hover:bg-red-500/20
-  transition-all duration-300">
-    ⏻ LOGOUT
-  </button>
+
 </body>
 
 </html>
