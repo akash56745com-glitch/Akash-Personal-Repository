@@ -2961,10 +2961,17 @@
 
       function startThrillerSFX() {
         if (thrillerActive || isUnlocked) return;
+
         thrillerActive = true;
-        thrillerAudioBtn.textContent = '🔊 THRILLER SFX: ACTIVE';
+
+        if (thrillerAudioBtn) {
+          thrillerAudioBtn.textContent = '🔊 THRILLER SFX: ACTIVE';
+        }
+
         playThrillerPulse();
+
         if (thrillerTimerId) clearInterval(thrillerTimerId);
+
         thrillerTimerId = setInterval(() => {
           if (!isUnlocked && thrillerActive && state.audioEnabled) {
             playThrillerPulse();
@@ -2978,7 +2985,9 @@
           clearInterval(thrillerTimerId);
           thrillerTimerId = null;
         }
-        thrillerAudioBtn.textContent = '🔊 THRILLER SFX: OFF';
+        if (thrillerAudioBtn) {
+          thrillerAudioBtn.textContent = '🔊 THRILLER SFX: OFF';
+        }
       }
 
       let isEnteringVFX = false;
@@ -3222,38 +3231,7 @@
       });
 
 
-      step1Form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (lockPasswordInput.value === 'aybaddie') {
-          lockErrorMsg.classList.add('hidden');
-          step1Form.classList.add('hidden');
-          step2Box.classList.remove('hidden');
-          step1Badge.textContent = '✓ STEP 1: VERIFIED';
-          step1Badge.className = 'text-emerald-300 font-semibold';
-          step2Badge.textContent = '● STEP 2: VOICE (E = mc²)';
-          step2Badge.className = 'text-purple-300 font-semibold';
-          playChime();
-          speak('Step one verified. Now speak the voice passkey: E equals m c squared.');
-        } else {
-          lockErrorMsg.classList.remove('hidden');
-          lockCard.classList.remove('animate-shake');
-          void lockCard.offsetWidth;
-          lockCard.classList.add('animate-shake');
-          playTone(220, 0.16, 'sawtooth', 0.05);
-        }
-      });
 
-      voiceFallbackForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const val = voiceFallbackInput.value.trim().toLowerCase().replace(/\s+/g, '');
-        if (val === 'e=mc2' || val === 'e=mc²') {
-          completeUnlock();
-        } else {
-          voiceUnlockStatus.classList.remove('hidden');
-          voiceUnlockStatus.textContent = 'Invalid formula — enter e=mc2';
-          playTone(220, 0.15, 'sawtooth', 0.05);
-        }
-      });
 
       thrillerAudioBtn.addEventListener('click', () => {
         if (thrillerActive) {
