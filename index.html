@@ -2748,6 +2748,8 @@
 
         const isLoggedIn = window.matrixIsAuthenticated === true;
 
+        console.log("Logout Button:", logoutBtn);
+        console.log("Sign In Button:", signInBtn);
         logoutBtn.classList.toggle("hidden", !isLoggedIn);
         signInBtn.classList.toggle("hidden", isLoggedIn);
 
