@@ -2717,6 +2717,7 @@
           if (data.loggedIn) {
 
             window.matrixIsAuthenticated = true;
+            syncAuthButtons();
 
             appendLog(
               "M.A.T.R.I.X.",
@@ -2726,7 +2727,7 @@
           } else {
 
             window.matrixIsAuthenticated = false;
-
+            syncAuthButtons();
             appendLog(
               "M.A.T.R.I.X.",
               "Guest Mode activated. Welcome to M.A.T.R.I.X.!"
