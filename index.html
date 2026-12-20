@@ -2537,7 +2537,6 @@
 
           triggerAnswerVFX();
           saveMatrixHistory(cmd, reply);
-          showTopNotification(reply, 10);
           appendLog('M.A.T.R.I.X.', reply, tone);
           speak(reply);
           if (state.coreState === 'PROCESSING') setCoreState('STANDBY');
@@ -3989,7 +3988,6 @@
         }, 1850);
 
         hasSpokenWelcome = true;
-        showTopNotification('Welcome back, sir!', 10);
         speak('Welcome back, sir.');
         appendLog('M.A.T.R.I.X.', 'Welcome back, sir! All systems are online.');
       }
