@@ -1233,49 +1233,38 @@
           const doSpeak = () => {
             const cleanText = String(text ?? "")
 
-              // Remove code blocks, HTML and Markdown links
+              // Remove code blocks
               .replace(/```[\s\S]*?```/g, " ")
+
+              // Remove LaTeX formatting delimiters
+              .replace(/\$\$([\s\S]*?)\$\$/g, " $1 ")
+              .replace(/\$([^$\n]+)\$/g, " $1 ")
+
+              // Remove LaTeX commands
+              .replace(/\\(?:frac|dfrac|tfrac)\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, "$1 $2")
+              .replace(/\\(?:text|mathrm|mathbf)\s*\{([^{}]*)\}/g, "$1")
+              .replace(/\\[a-zA-Z]+/g, " ")
+
+              // Remove HTML and Markdown links
               .replace(/<[^>]*>/g, " ")
               .replace(/!\[[^\]]*\]\([^)]+\)/g, " ")
               .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
 
-              // Convert mathematical notation into natural speech
-              .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "$1 divided by $2")
-              .replace(/\\(?:times|cdot)/g, " times ")
-              .replace(/\\div/g, " divided by ")
-              .replace(/\\approx/g, " approximately ")
-              .replace(/\\(?:rightarrow|to)/g, " to ")
-              .replace(/\\(?:text|mathrm|mathbf)\{([^{}]*)\}/g, "$1")
-              .replace(/\\[a-zA-Z]+/g, " ")
-
-              // Handle mathematical operators
-              .replace(/(\d)\s*\*\s*(\d)/g, "$1 times $2")
-              .replace(/×/g, " times ")
-              .replace(/÷/g, " divided by ")
-              .replace(/=/g, " equals ")
-
-              // Remove emoji characters
-              .replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\uFE0F\u200D]/gu, " ")
-
-              // Remove currency signs and Markdown symbols
-              .replace(/[$₹€£¥%]/g, " ")
-              .replace(/\*\*/g, "")
-              .replace(/[*_#`~]/g, " ")
-
-              // Remove decorative bullets and numbering
-              .replace(/^\s*[-•●▪◦]+\s*/gm, "")
-              .replace(/^\s*\d+[.)]\s+/gm, "")
-
-              // Remove remaining special symbols
-              .replace(/[<>|^{}\[\]]/g, " ")
-              .replace(/[^\p{L}\p{N}\s.,?!:;'-]/gu, " ")
-
-              // Clean spacing
-              .replace(/\s+/g, " ")
-
-              // Correct MATRIX pronunciation
+              // Remove MATRIX name formatting
               .replace(/M\.A\.T\.R\.I\.X\.?/gi, "Matrix")
 
+              // Remove Markdown formatting
+              .replace(/[*_#`~]/g, " ")
+
+              // Remove list numbering and decorative bullets
+              .replace(/^\s*[-•●▪◦]+\s*/gm, " ")
+              .replace(/^\s*\d+[.)]\s+/gm, " ")
+
+              // KEEP ONLY TEXT, NUMBERS AND BASIC PUNCTUATION
+              .replace(/[^\p{L}\p{M}\p{N}\s.,?!;:'’\-]/gu, " ")
+
+              // Clean extra spaces
+              .replace(/\s+/g, " ")
               .trim();
 
             const utter = new SpeechSynthesisUtterance(cleanText);
