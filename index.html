@@ -2141,7 +2141,7 @@
         try {
 
           const data = await memoryRequest(
-            `/conversations/search?q=${encodeURIComponent(query)}`
+            `/conversations/semantic-search?q=${encodeURIComponent(query)}`
           );
 
           conversationSearchStatus.textContent =
