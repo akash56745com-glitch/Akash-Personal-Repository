@@ -879,6 +879,120 @@
         </div>
       </div>
 
+      <!-- MATRIX MEMORY CONTROL CENTER -->
+      <div class="mb-3 rounded-lg border border-purple-500/30 bg-slate-950/70 p-3">
+
+        <div class="flex items-center justify-between gap-3">
+
+          <div>
+            <h3 class="font-hud text-xs tracking-widest text-purple-300">
+              🧠 MEMORY CONTROL CENTER
+            </h3>
+
+            <p class="font-mono-hud text-[10px] text-slate-400 mt-1">
+              LONG-TERM NEURAL STORAGE
+            </p>
+          </div>
+
+          <button id="toggleMemoryPanelBtn" type="button"
+            class="px-3 py-2 rounded border border-purple-400/40 bg-purple-500/10 text-purple-200 text-[10px] font-mono-hud hover:bg-purple-500/25 transition">
+            OPEN MEMORY
+          </button>
+
+        </div>
+
+        <div id="memoryControlPanel" class="hidden mt-4 space-y-3">
+
+          <!-- MEMORY HEADER -->
+          <div class="flex items-center justify-between">
+
+            <span id="memoryCount" class="font-mono-hud text-[11px] text-cyan-300">
+              0 MEMORIES STORED
+            </span>
+
+            <button id="refreshMemoriesBtn" type="button"
+              class="px-2 py-1 rounded border border-cyan-500/30 text-cyan-300 text-[10px] hover:bg-cyan-500/10">
+              ↻ REFRESH
+            </button>
+
+          </div>
+
+          <!-- SMART CONVERSATION SEARCH -->
+          <div class="rounded-lg border border-cyan-500/25 bg-slate-950/70 p-3">
+
+            <h4 class="font-hud text-[10px] tracking-widest text-cyan-300 mb-2">
+              🔍 SMART CONVERSATION SEARCH
+            </h4>
+
+            <form id="conversationSearchForm" class="flex gap-2">
+
+              <input id="conversationSearchInput" type="text" placeholder="Search past conversations..." maxlength="100"
+                required
+                class="flex-1 min-w-0 bg-slate-900 border border-cyan-500/30 rounded px-3 py-2 text-xs text-cyan-100 placeholder-slate-500 outline-none focus:border-cyan-400" />
+
+              <button type="submit"
+                class="px-3 py-2 rounded border border-cyan-400/40 bg-cyan-500/15 text-cyan-200 text-xs hover:bg-cyan-500/25 transition">
+                SEARCH
+              </button>
+
+            </form>
+
+            <div id="conversationSearchStatus" class="text-[10px] font-mono-hud text-cyan-300 mt-2 hidden">
+            </div>
+
+            <div id="conversationSearchResults" class="mt-3 space-y-2 max-h-80 overflow-y-auto">
+            </div>
+
+          </div>
+
+          <!-- MEMORY LIST -->
+          <div id="memoryList" class="space-y-2 max-h-80 overflow-y-auto">
+
+            <p class="text-center text-xs text-slate-500 py-4">
+              MEMORY DATABASE READY...
+            </p>
+
+          </div>
+
+          <!-- ADD MEMORY FORM -->
+          <form id="memoryCreateForm" class="border border-purple-500/25 rounded-lg p-3 space-y-2">
+
+            <h4 class="font-hud text-[10px] tracking-widest text-purple-300">
+              + CREATE NEW MEMORY
+            </h4>
+
+            <select id="memoryCategory" required
+              class="w-full bg-slate-900 border border-cyan-500/30 rounded p-2 text-xs text-cyan-100">
+
+              <option value="preference">Preference</option>
+              <option value="goal">Goal</option>
+              <option value="project">Project</option>
+              <option value="learning">Learning</option>
+              <option value="general">General</option>
+
+            </select>
+
+            <input id="memoryKey" type="text" maxlength="80" placeholder="Memory Key (e.g. favourite_subject)" required
+              class="w-full bg-slate-900 border border-cyan-500/30 rounded p-2 text-xs text-cyan-100 outline-none">
+
+            <textarea id="memoryValue" maxlength="1000" rows="3" placeholder="Enter memory information..." required
+              class="w-full bg-slate-900 border border-cyan-500/30 rounded p-2 text-xs text-cyan-100 outline-none resize-y"></textarea>
+
+            <button type="submit"
+              class="w-full py-2 rounded border border-purple-400/50 bg-purple-500/20 text-purple-200 font-mono-hud text-xs hover:bg-purple-500/30 transition">
+              + SAVE MEMORY
+            </button>
+
+          </form>
+
+          <p id="memoryStatus" class="text-center text-[11px] text-amber-300 font-mono-hud hidden">
+          </p>
+
+
+        </div>
+
+      </div>
+
       <div class="flex flex-col md:flex-row gap-3">
 
         <!-- MAIN CHAT AREA -->
@@ -1602,9 +1716,10 @@
       async function askAI(prompt) {
         try {
           const response = await fetch(
-            "https://matrix-backend-tmqi.onrender.com/chat",
+            "	https://matrix-backend-tmqi.onrender.com/chat",
             {
               method: "POST",
+              credentials: "include",
               headers: {
                 "Content-Type": "application/json"
               },
@@ -1634,6 +1749,483 @@
           throw error;
         }
       }
+
+      // ==========================================
+      // MATRIX MEMORY CONTROL CENTER
+      // ==========================================
+
+      const MEMORY_API_BASE =
+        (window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1")
+          ? "http://localhost:3000"
+          : "https://matrix-backend-tmqi.onrender.com";
+
+      const toggleMemoryBtn =
+        document.getElementById("toggleMemoryPanelBtn");
+
+      const memoryPanel =
+        document.getElementById("memoryControlPanel");
+
+      const memoryList =
+        document.getElementById("memoryList");
+
+      const memoryCount =
+        document.getElementById("memoryCount");
+
+      const refreshMemoriesBtn =
+        document.getElementById("refreshMemoriesBtn");
+
+      const memoryCreateForm =
+        document.getElementById("memoryCreateForm");
+
+      const memoryStatus =
+        document.getElementById("memoryStatus");
+
+
+      // MEMORY STATUS MESSAGE
+      function showMemoryStatus(message, isError = false) {
+
+        memoryStatus.textContent = message;
+        memoryStatus.classList.remove("hidden");
+
+        memoryStatus.classList.toggle("text-red-400", isError);
+        memoryStatus.classList.toggle("text-emerald-400", !isError);
+
+        setTimeout(() => {
+          memoryStatus.classList.add("hidden");
+        }, 4000);
+      }
+
+
+      // MEMORY API REQUEST
+      async function memoryRequest(endpoint, options = {}) {
+
+        const response = await fetch(
+          MEMORY_API_BASE + endpoint,
+          {
+            ...options,
+            credentials: "include",
+            headers: {
+              ...(options.body
+                ? { "Content-Type": "application/json" }
+                : {}),
+              ...options.headers
+            }
+          }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.message || "Memory operation failed."
+          );
+        }
+
+        return data;
+      }
+
+
+      // LOAD SAVED MEMORIES
+      async function loadMatrixMemories() {
+
+        memoryList.innerHTML = `
+    <p class="text-center text-cyan-300 text-xs py-4">
+      ACCESSING NEURAL STORAGE...
+    </p>
+  `;
+
+        try {
+
+          const data = await memoryRequest("/memory");
+
+          memoryCount.textContent =
+            `${data.total} MEMORIES STORED`;
+
+          memoryList.innerHTML = "";
+
+          if (!data.memories.length) {
+
+            memoryList.innerHTML = `
+        <p class="text-center text-slate-500 text-xs py-5">
+          No memories found.
+        </p>
+      `;
+
+            return;
+          }
+
+          data.memories.forEach(memory => {
+
+            const card = document.createElement("div");
+
+            card.className =
+              "rounded-lg border border-cyan-500/20 bg-slate-900/70 p-3";
+
+            const heading = document.createElement("div");
+
+            heading.className =
+              "flex flex-wrap items-center justify-between gap-2";
+
+            const title = document.createElement("span");
+
+            title.className =
+              "font-hud text-[10px] text-purple-300 tracking-wider";
+
+            title.textContent =
+              `${memory.category.toUpperCase()} // ${memory.key}`;
+
+            const value = document.createElement("p");
+
+            value.className =
+              "text-xs text-slate-200 mt-2 leading-relaxed";
+
+            value.textContent = memory.value;
+
+            const actions = document.createElement("div");
+
+            actions.className = "flex gap-2 mt-3";
+
+            const editBtn = document.createElement("button");
+
+            editBtn.type = "button";
+            editBtn.textContent = "✏️ EDIT";
+
+            editBtn.className =
+              "px-3 py-1 rounded border border-cyan-500/30 text-cyan-300 text-[10px] hover:bg-cyan-500/15";
+
+            editBtn.addEventListener("click", () => {
+              editMatrixMemory(memory);
+            });
+
+            const deleteBtn = document.createElement("button");
+
+            deleteBtn.type = "button";
+            deleteBtn.textContent = "🗑️ DELETE";
+
+            deleteBtn.className =
+              "px-3 py-1 rounded border border-red-500/30 text-red-300 text-[10px] hover:bg-red-500/15";
+
+            deleteBtn.addEventListener("click", () => {
+              deleteMatrixMemory(memory._id);
+            });
+
+            heading.appendChild(title);
+
+            actions.appendChild(editBtn);
+            actions.appendChild(deleteBtn);
+
+            card.appendChild(heading);
+            card.appendChild(value);
+            card.appendChild(actions);
+
+            memoryList.appendChild(card);
+
+          });
+
+        } catch (error) {
+
+          console.error("MEMORY LOAD ERROR:", error);
+
+          memoryList.innerHTML = `
+      <p class="text-center text-red-400 text-xs py-4">
+        MEMORY ACCESS FAILED
+      </p>
+    `;
+
+          showMemoryStatus(error.message, true);
+        }
+      }
+
+
+      // CREATE MEMORY
+      memoryCreateForm.addEventListener("submit", async (e) => {
+
+        e.preventDefault();
+
+        const category =
+          document.getElementById("memoryCategory").value;
+
+        const key =
+          document.getElementById("memoryKey").value.trim();
+
+        const value =
+          document.getElementById("memoryValue").value.trim();
+
+        try {
+
+          await memoryRequest("/memory", {
+            method: "POST",
+
+            body: JSON.stringify({
+              category,
+              key,
+              value
+            })
+          });
+
+          memoryCreateForm.reset();
+
+          showMemoryStatus("MEMORY SAVED SUCCESSFULLY!");
+
+          await loadMatrixMemories();
+
+        } catch (error) {
+
+          console.error("MEMORY CREATE ERROR:", error);
+
+          showMemoryStatus(error.message, true);
+        }
+
+      });
+
+
+      // EDIT MEMORY
+      async function editMatrixMemory(memory) {
+
+        const newKey = prompt(
+          "Enter memory key:",
+          memory.key
+        );
+
+        if (newKey === null || !newKey.trim()) return;
+
+        const newValue = prompt(
+          "Enter updated memory:",
+          memory.value
+        );
+
+        if (newValue === null || !newValue.trim()) return;
+
+        const newCategory = prompt(
+          "Enter category: preference, goal, project, learning, general",
+          memory.category
+        );
+
+        if (newCategory === null) return;
+
+        const category = newCategory.trim().toLowerCase();
+
+        const allowedCategories = [
+          "preference",
+          "goal",
+          "project",
+          "learning",
+          "general"
+        ];
+
+        if (!allowedCategories.includes(category)) {
+
+          showMemoryStatus("Invalid memory category.", true);
+          return;
+        }
+
+        try {
+
+          await memoryRequest(
+            `/memory/${memory._id}`,
+            {
+              method: "PUT",
+
+              body: JSON.stringify({
+                category,
+                key: newKey,
+                value: newValue
+              })
+            }
+          );
+
+          showMemoryStatus("MEMORY UPDATED SUCCESSFULLY!");
+
+          await loadMatrixMemories();
+
+        } catch (error) {
+
+          console.error("MEMORY UPDATE ERROR:", error);
+
+          showMemoryStatus(error.message, true);
+        }
+      }
+
+
+      // DELETE MEMORY
+      async function deleteMatrixMemory(memoryId) {
+
+        const confirmed = confirm(
+          "Are you sure you want to delete this memory?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+
+          await memoryRequest(
+            `/memory/${memoryId}`,
+            {
+              method: "DELETE"
+            }
+          );
+
+          showMemoryStatus("MEMORY DELETED SUCCESSFULLY!");
+
+          await loadMatrixMemories();
+
+        } catch (error) {
+
+          console.error("MEMORY DELETE ERROR:", error);
+
+          showMemoryStatus(error.message, true);
+        }
+      }
+
+
+      // OPEN / CLOSE MEMORY PANEL
+      toggleMemoryBtn.addEventListener("click", async () => {
+
+        const isHidden =
+          memoryPanel.classList.contains("hidden");
+
+        memoryPanel.classList.toggle("hidden");
+
+        toggleMemoryBtn.textContent =
+          isHidden ? "CLOSE MEMORY" : "OPEN MEMORY";
+
+        if (isHidden) {
+          await loadMatrixMemories();
+        }
+
+      });
+
+
+      // REFRESH MEMORIES
+      refreshMemoriesBtn.addEventListener("click", () => {
+        loadMatrixMemories();
+      });
+
+      // ==========================================
+      // MATRIX CONVERSATION SEARCH
+      // ==========================================
+
+      const conversationSearchForm =
+        document.getElementById("conversationSearchForm");
+
+      const conversationSearchInput =
+        document.getElementById("conversationSearchInput");
+
+      const conversationSearchStatus =
+        document.getElementById("conversationSearchStatus");
+
+      const conversationSearchResults =
+        document.getElementById("conversationSearchResults");
+
+
+      // SEARCH CONVERSATIONS
+      conversationSearchForm.addEventListener("submit", async (e) => {
+
+        e.preventDefault();
+
+        const query = conversationSearchInput.value.trim();
+
+        if (query.length < 2) {
+          showMemoryStatus("Enter at least 2 characters.", true);
+          return;
+        }
+
+        conversationSearchStatus.textContent =
+          "🔍 SEARCHING NEURAL DATABASE...";
+
+        conversationSearchStatus.classList.remove("hidden");
+
+        conversationSearchResults.innerHTML = "";
+
+        try {
+
+          const data = await memoryRequest(
+            `/conversations/search?q=${encodeURIComponent(query)}`
+          );
+
+          conversationSearchStatus.textContent =
+            `${data.total} MATCHING MESSAGES FOUND`;
+
+          if (!data.results.length) {
+
+            conversationSearchResults.innerHTML = `
+        <p class="text-center text-slate-500 text-xs py-4">
+          No matching conversations found.
+        </p>
+      `;
+
+            return;
+          }
+
+          data.results.forEach(result => {
+
+            const card = document.createElement("div");
+
+            card.className =
+              "rounded-lg border border-cyan-500/20 bg-slate-900/70 p-3";
+
+            const header = document.createElement("div");
+
+            header.className =
+              "flex items-center justify-between gap-2 mb-2";
+
+            const role = document.createElement("span");
+
+            role.className =
+              "font-hud text-[10px] tracking-wider " +
+              (result.role === "user"
+                ? "text-purple-300"
+                : "text-cyan-300");
+
+            role.textContent =
+              result.role === "user" ? "YOU" : "M.A.T.R.I.X.";
+
+            const date = document.createElement("span");
+
+            date.className =
+              "text-[9px] text-slate-500 font-mono-hud";
+
+            date.textContent = new Date(
+              result.createdAt
+            ).toLocaleString();
+
+            const content = document.createElement("p");
+
+            content.className =
+              "text-xs text-slate-200 leading-relaxed whitespace-pre-wrap break-words";
+
+            // SAFE TEXT RENDERING
+            content.textContent = result.content;
+
+            header.appendChild(role);
+            header.appendChild(date);
+
+            card.appendChild(header);
+            card.appendChild(content);
+
+            conversationSearchResults.appendChild(card);
+
+          });
+
+        } catch (error) {
+
+          console.error("CONVERSATION SEARCH ERROR:", error);
+
+          conversationSearchStatus.textContent =
+            "SEARCH FAILED: " + error.message;
+
+        }
+
+      });
+
+      // ==========================================
+      // END CONVERSATION SEARCH
+      // ==========================================
+
+      // ==========================================
+      // END MATRIX MEMORY CONTROL CENTER
+      // ==========================================
 
       // MATRIX IMAGE GENERATION
       async function generateAIImage(prompt) {
@@ -1675,7 +2267,7 @@
       async function analyzeImage(prompt, image, mimeType) {
         try {
           const response = await fetch(
-            "https://matrix-backend-tmqi.onrender.com/analyze-image",
+            "	https://matrix-backend-tmqi.onrender.com/analyze-image",
             {
               method: "POST",
               headers: {

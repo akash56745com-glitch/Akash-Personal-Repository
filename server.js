@@ -51,8 +51,8 @@ app.use(session({
     }),
     cookie: {
         httpOnly: true,
-        secure: true,
-        sameSite: "none",
+        secure: process.env.NODE_ENV === "production",
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
         maxAge: 30 * 24 * 60 * 60 * 1000
     }
 }));
@@ -85,10 +85,259 @@ const userSchema = new mongoose.Schema({
 
 const User = mongoose.model("User", userSchema);
 
+// MATRIX CONVERSATION MEMORY MODEL
+const chatMessageSchema = new mongoose.Schema({
+    userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+        index: true
+    },
+
+    role: {
+        type: String,
+        enum: ["user", "assistant"],
+        required: true
+    },
+
+    content: {
+        type: String,
+        required: true,
+        maxlength: 6000
+    },
+
+    embedding: {
+        type: [Number],
+        default: undefined,
+        select: false
+    }
+
+}, {
+    timestamps: true
+});
+
+chatMessageSchema.index({ userId: 1, createdAt: -1 });
+
+const ChatMessage = mongoose.model("ChatMessage", chatMessageSchema);
+
+// MATRIX LONG-TERM MEMORY MODEL
+const userMemorySchema = new mongoose.Schema({
+
+    userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    },
+
+    category: {
+        type: String,
+        enum: [
+            "preference",
+            "goal",
+            "project",
+            "learning",
+            "general"
+        ],
+        required: true
+    },
+
+    key: {
+        type: String,
+        required: true,
+        trim: true
+    },
+
+    value: {
+        type: String,
+        required: true,
+        maxlength: 1000
+    }
+
+}, {
+    timestamps: true
+});
+
+// Prevent duplicate memories for the same user and key
+userMemorySchema.index(
+    { userId: 1, key: 1 },
+    { unique: true }
+);
+
+const UserMemory = mongoose.model(
+    "UserMemory",
+    userMemorySchema
+);
+
 // Initialize Gemini
 const genAI = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY
 });
+
+// MATRIX AUTOMATIC LONG-TERM MEMORY EXTRACTION
+async function extractAndSaveUserMemories(userId, userMessage) {
+
+    if (!userId || typeof userMessage !== "string") {
+        return;
+    }
+
+    try {
+        const extraction = await genAI.models.generateContent({
+            model: "gemini-3.5-flash-lite",
+
+            config: {
+                responseMimeType: "application/json"
+            },
+
+            contents: `
+You are the memory extraction engine of M.A.T.R.I.X.
+
+Analyze the user's latest message.
+
+Extract only useful, durable information explicitly
+shared by the user.
+
+Allowed categories:
+- preference
+- goal
+- project
+- learning
+- general
+
+Rules:
+1. Never invent or assume information.
+2. Do not extract temporary conversation details.
+3. Never store passwords, API keys or credentials.
+4. Never store sensitive personal information.
+5. Extract a maximum of 5 memories.
+6. If nothing useful is present, return an empty array.
+7. Return valid JSON only.
+
+Required JSON format:
+
+[
+  {
+    "category": "preference",
+    "key": "favourite_subject",
+    "value": "Physics"
+  }
+]
+
+USER MESSAGE:
+${JSON.stringify(userMessage)}
+            `
+        });
+
+        const raw = extraction.text?.trim();
+
+        if (!raw) return;
+
+        const memories = JSON.parse(raw);
+
+        if (!Array.isArray(memories)) return;
+
+        const allowedCategories = [
+            "preference",
+            "goal",
+            "project",
+            "learning",
+            "general"
+        ];
+
+        for (const memory of memories.slice(0, 5)) {
+
+            if (
+                !allowedCategories.includes(memory.category) ||
+                typeof memory.key !== "string" ||
+                typeof memory.value !== "string"
+            ) {
+                continue;
+            }
+
+            const key = memory.key.trim().toLowerCase();
+            const value = memory.value.trim();
+
+            if (!key || !value || key.length > 80 || value.length > 1000) {
+                continue;
+            }
+
+            await UserMemory.updateOne(
+                {
+                    userId: userId,
+                    key: key
+                },
+                {
+                    $set: {
+                        category: memory.category,
+                        value: value
+                    }
+                },
+                {
+                    upsert: true,
+                    runValidators: true
+                }
+            );
+        }
+
+    } catch (error) {
+        console.error("MATRIX MEMORY EXTRACTION ERROR:", error);
+    }
+}
+
+// ==========================================
+// MATRIX SEMANTIC EMBEDDING ENGINE
+// ==========================================
+
+async function generateTextEmbedding(
+    text,
+    taskType = "RETRIEVAL_DOCUMENT"
+) {
+    try {
+
+        const cleanText = String(text || "").trim();
+
+        if (!cleanText) {
+            throw new Error("Embedding text cannot be empty.");
+        }
+
+        const response = await genAI.models.embedContent({
+
+            model: "gemini-embedding-001",
+
+            contents: cleanText,
+
+            config: {
+                taskType: taskType,
+                outputDimensionality: 768
+            }
+
+        });
+
+        const embedding = response.embeddings?.[0]?.values;
+
+        if (
+            !Array.isArray(embedding) ||
+            embedding.length !== 768 ||
+            !embedding.every(Number.isFinite)
+        ) {
+            throw new Error("Invalid embedding response.");
+        }
+
+        return embedding;
+
+    } catch (error) {
+
+        console.error(
+            "MATRIX EMBEDDING GENERATION ERROR:",
+            error
+        );
+
+        throw error;
+    }
+}
+
+// ==========================================
+// END SEMANTIC EMBEDDING ENGINE
+// ==========================================
 
 // USER SIGNUP API
 app.post("/auth/signup", async (req, res) => {
@@ -313,6 +562,62 @@ app.post("/chat", async (req, res) => {
             });
         }
 
+        // RETRIEVE USER CONVERSATION MEMORY
+        const userId = req.session.userId || null;
+
+        let previousMessages = [];
+
+        if (userId) {
+            previousMessages = await ChatMessage.find({ userId })
+                .sort({ createdAt: -1 })
+                .limit(10)
+                .lean();
+
+            previousMessages.reverse();
+
+            // SAVE CURRENT USER MESSAGE
+            // GENERATE USER MESSAGE EMBEDDING
+            let userEmbedding = null;
+
+            try {
+                userEmbedding = await generateTextEmbedding(
+                    prompt.trim(),
+                    "RETRIEVAL_DOCUMENT"
+                );
+            } catch (embeddingError) {
+                console.error(
+                    "USER MESSAGE EMBEDDING ERROR:",
+                    embeddingError
+                );
+            }
+
+            // SAVE USER MESSAGE WITH EMBEDDING
+            await ChatMessage.create({
+                userId,
+                role: "user",
+                content: prompt.trim(),
+                ...(userEmbedding ? { embedding: userEmbedding } : {})
+            });
+            // EXTRACT AND SAVE LONG-TERM MEMORIES
+            await extractAndSaveUserMemories(userId, prompt.trim());
+        }
+
+        // RETRIEVE LONG-TERM USER MEMORIES
+        let longTermMemories = [];
+
+        if (userId) {
+            longTermMemories = await UserMemory.find({ userId })
+                .sort({ updatedAt: -1 })
+                .limit(20)
+                .lean();
+        }
+
+        const memoryContext = longTermMemories.length
+            ? longTermMemories.map(memory =>
+                `- ${memory.category}: ${memory.key} = ${memory.value}`
+            ).join("\n")
+            : "No saved long-term memories.";
+
         console.log(`[${new Date().toLocaleTimeString()}] MATRIX received an AI request.`);
 
         const result = await genAI.models.generateContent({
@@ -323,6 +628,20 @@ app.post("/chat", async (req, res) => {
                     `You are M.A.T.R.I.X., a futuristic personal AI assistant.
 
 You are M.A.T.R.I.X., a futuristic personal AI assistant.
+
+LONG-TERM USER MEMORY:
+
+${memoryContext}
+
+MEMORY INSTRUCTIONS:
+
+1. Use saved memories when relevant.
+2. Connect current questions with relevant past interests, goals and projects.
+3. Never invent memories.
+4. Prefer updated information when the user corrects an old memory.
+5. Do not reveal unrelated private memories.
+6. If no relevant memory exists, answer normally.
+
 
 RESPONSE STYLE RULES:
 
@@ -351,7 +670,21 @@ Your name is M.A.T.R.I.X. Never introduce yourself as Gemini.
         `
             },
 
-            contents: prompt.trim()
+            contents: [
+                ...previousMessages.map(message => ({
+                    role: message.role === "assistant" ? "model" : "user",
+                    parts: [
+                        { text: message.content }
+                    ]
+                })),
+
+                {
+                    role: "user",
+                    parts: [
+                        { text: prompt.trim() }
+                    ]
+                }
+            ]
         });
 
         const answer = result.text;
@@ -360,6 +693,38 @@ Your name is M.A.T.R.I.X. Never introduce yourself as Gemini.
             return res.status(502).json({
                 answer: "AI returned an empty response."
             });
+        }
+
+        // SAVE MATRIX AI RESPONSE TO USER MEMORY
+        if (userId) {
+            try {
+                // GENERATE ASSISTANT MESSAGE EMBEDDING
+                let assistantEmbedding = null;
+
+                try {
+                    assistantEmbedding = await generateTextEmbedding(
+                        answer,
+                        "RETRIEVAL_DOCUMENT"
+                    );
+                } catch (embeddingError) {
+                    console.error(
+                        "ASSISTANT EMBEDDING ERROR:",
+                        embeddingError
+                    );
+                }
+
+                // SAVE ASSISTANT MESSAGE WITH EMBEDDING
+                await ChatMessage.create({
+                    userId,
+                    role: "assistant",
+                    content: answer,
+                    ...(assistantEmbedding
+                        ? { embedding: assistantEmbedding }
+                        : {})
+                });
+            } catch (memoryError) {
+                console.error("ASSISTANT MEMORY SAVE ERROR:", memoryError);
+            }
         }
 
         res.status(200).json({ answer });
@@ -373,6 +738,643 @@ Your name is M.A.T.R.I.X. Never introduce yourself as Gemini.
 
         res.status(500).json({
             answer: "M.A.T.R.I.X could not process your request. Please try again."
+        });
+    }
+});
+
+// GET SAVED USER MEMORIES
+app.get("/memory", async (req, res) => {
+    try {
+        if (!req.session.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login first."
+            });
+        }
+
+        const memories = await UserMemory.find({
+            userId: req.session.userId
+        })
+            .sort({ updatedAt: -1 })
+            .select("category key value createdAt updatedAt")
+            .lean();
+
+        res.json({
+            success: true,
+            total: memories.length,
+            memories
+        });
+
+    } catch (error) {
+        console.error("MEMORY RETRIEVAL ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Could not retrieve memories."
+        });
+    }
+});
+
+// CHECK EMBEDDING STORAGE STATUS
+app.get("/conversations/embedding-status", async (req, res) => {
+    try {
+        if (!req.session.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login first."
+            });
+        }
+
+        const filter = {
+            userId: req.session.userId
+        };
+
+        const totalMessages =
+            await ChatMessage.countDocuments(filter);
+
+        const embeddedMessages =
+            await ChatMessage.countDocuments({
+                ...filter,
+                embedding: {
+                    $exists: true,
+                    $type: "array",
+                    $ne: []
+                }
+            });
+
+        const sample = await ChatMessage.findOne({
+            ...filter,
+            embedding: {
+                $exists: true,
+                $type: "array"
+            }
+        }).select("+embedding").lean();
+
+        res.json({
+            success: true,
+            totalMessages,
+            embeddedMessages,
+            missingEmbeddings: totalMessages - embeddedMessages,
+            embeddingDimensions: sample?.embedding?.length || 0
+        });
+
+    } catch (error) {
+        console.error("EMBEDDING STATUS ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Could not check embedding status."
+        });
+    }
+});
+
+// ==========================================
+// MATRIX OLD CONVERSATION EMBEDDING BACKFILL
+// ==========================================
+
+app.post("/conversations/backfill-embeddings", async (req, res) => {
+
+    try {
+
+        if (!req.session.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login first."
+            });
+        }
+
+        // FIND OLD MESSAGES WITHOUT EMBEDDINGS
+        const missingFilter = {
+            userId: req.session.userId,
+
+            $or: [
+                { embedding: { $exists: false } },
+                { embedding: null },
+                { embedding: { $size: 0 } }
+            ]
+        };
+
+        // PROCESS ONLY 5 MESSAGES PER REQUEST
+        const pendingMessages = await ChatMessage.find(missingFilter)
+            .sort({ createdAt: 1 })
+            .limit(5)
+            .select("_id content")
+            .lean();
+
+        let processed = 0;
+        let failed = 0;
+
+        // GENERATE EMBEDDINGS
+        for (const message of pendingMessages) {
+
+            try {
+
+                const embedding = await generateTextEmbedding(
+                    message.content,
+                    "RETRIEVAL_DOCUMENT"
+                );
+
+                await ChatMessage.updateOne(
+                    {
+                        _id: message._id,
+                        userId: req.session.userId
+                    },
+                    {
+                        $set: {
+                            embedding: embedding
+                        }
+                    }
+                );
+
+                processed++;
+
+            } catch (error) {
+
+                failed++;
+
+                console.error(
+                    "BACKFILL MESSAGE ERROR:",
+                    message._id,
+                    error
+                );
+            }
+        }
+
+        // CHECK REMAINING MESSAGES
+        const remaining = await ChatMessage.countDocuments(
+            missingFilter
+        );
+
+        res.json({
+            success: true,
+            processed,
+            failed,
+            remaining,
+            message: "Embedding backfill batch completed."
+        });
+
+    } catch (error) {
+
+        console.error("EMBEDDING BACKFILL ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Embedding backfill failed."
+        });
+    }
+
+});
+
+// ==========================================
+// END EMBEDDING BACKFILL
+// ==========================================
+
+// ==========================================
+// MATRIX SMART CONVERSATION SEARCH
+// ==========================================
+
+app.get("/conversations/search", async (req, res) => {
+
+    try {
+
+        // LOGIN CHECK
+        if (!req.session.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login first."
+            });
+        }
+
+        const query = req.query.q;
+
+        // VALIDATE SEARCH QUERY
+        if (
+            typeof query !== "string" ||
+            query.trim().length < 2
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Search query must contain at least 2 characters."
+            });
+        }
+
+        if (query.length > 100) {
+            return res.status(400).json({
+                success: false,
+                message: "Search query is too long."
+            });
+        }
+
+        // ESCAPE REGEX SPECIAL CHARACTERS
+        const escapedQuery = query.trim().replace(
+            /[.*+?^${}()|[\]\\]/g,
+            "\\$&"
+        );
+
+        // SEARCH USER'S OWN CONVERSATIONS
+        const results = await ChatMessage.find({
+
+            userId: req.session.userId,
+
+            content: {
+                $regex: escapedQuery,
+                $options: "i"
+            }
+
+        })
+
+            .sort({ createdAt: -1 })
+
+            .limit(20)
+
+            .select("role content createdAt")
+
+            .lean();
+
+        res.json({
+
+            success: true,
+
+            query: query.trim(),
+
+            total: results.length,
+
+            results
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "MATRIX CONVERSATION SEARCH ERROR:",
+            error
+        );
+
+        res.status(500).json({
+
+            success: false,
+
+            message: "Conversation search failed."
+
+        });
+
+    }
+
+});
+
+// ==========================================
+// END CONVERSATION SEARCH
+// ==========================================
+
+// ==========================================
+// MATRIX SEMANTIC SEARCH ENGINE
+// ==========================================
+
+function cosineSimilarity(a, b) {
+
+    if (!Array.isArray(a) || !Array.isArray(b)) {
+        return 0;
+    }
+
+    if (a.length !== b.length || a.length === 0) {
+        return 0;
+    }
+
+    let dotProduct = 0;
+    let magnitudeA = 0;
+    let magnitudeB = 0;
+
+    for (let i = 0; i < a.length; i++) {
+
+        dotProduct += a[i] * b[i];
+
+        magnitudeA += a[i] * a[i];
+        magnitudeB += b[i] * b[i];
+    }
+
+    const denominator =
+        Math.sqrt(magnitudeA) * Math.sqrt(magnitudeB);
+
+    if (denominator === 0) return 0;
+
+    return dotProduct / denominator;
+}
+
+
+// SEMANTIC CONVERSATION SEARCH
+app.get("/conversations/semantic-search", async (req, res) => {
+
+    try {
+
+        // AUTHENTICATION
+        if (!req.session.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login first."
+            });
+        }
+
+        const query = req.query.q;
+
+        // QUERY VALIDATION
+        if (
+            typeof query !== "string" ||
+            query.trim().length < 3 ||
+            query.length > 500
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Search query must contain 3-500 characters."
+            });
+        }
+
+        console.log("MATRIX SEMANTIC SEARCH:", query);
+
+        // GENERATE SEARCH QUERY EMBEDDING
+        const queryEmbedding = await generateTextEmbedding(
+            query.trim(),
+            "RETRIEVAL_QUERY"
+        );
+
+        // RETRIEVE USER'S EMBEDDED CONVERSATIONS
+        const candidates = await ChatMessage.find({
+
+            userId: req.session.userId,
+
+            embedding: {
+                $exists: true
+            }
+
+        })
+        .select("role content createdAt +embedding")
+        .sort({ createdAt: -1 })
+        .limit(500)
+        .lean();
+
+        // CALCULATE SEMANTIC SIMILARITY
+        const results = candidates
+
+            .filter(message =>
+                Array.isArray(message.embedding) &&
+                message.embedding.length === queryEmbedding.length
+            )
+
+            .map(message => {
+
+                const score = cosineSimilarity(
+                    queryEmbedding,
+                    message.embedding
+                );
+
+                return {
+                    _id: message._id,
+                    role: message.role,
+                    content: message.content,
+                    createdAt: message.createdAt,
+                    similarity: Number(score.toFixed(4))
+                };
+
+            })
+
+            .sort((a, b) => b.similarity - a.similarity)
+
+            .slice(0, 10);
+
+        res.json({
+
+            success: true,
+
+            query: query.trim(),
+
+            indexedMessages: candidates.length,
+
+            total: results.length,
+
+            results
+
+        });
+
+    } catch (error) {
+
+        console.error(
+            "MATRIX SEMANTIC SEARCH ERROR:",
+            error
+        );
+
+        res.status(500).json({
+
+            success: false,
+
+            message: "Semantic search failed."
+
+        });
+
+    }
+
+});
+
+// ==========================================
+// END MATRIX SEMANTIC SEARCH ENGINE
+// ==========================================
+
+// CREATE A USER MEMORY
+app.post("/memory", async (req, res) => {
+    try {
+        if (!req.session.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login first."
+            });
+        }
+
+        const { category, key, value } = req.body;
+
+        const allowedCategories = [
+            "preference",
+            "goal",
+            "project",
+            "learning",
+            "general"
+        ];
+
+        if (
+            !allowedCategories.includes(category) ||
+            typeof key !== "string" ||
+            typeof value !== "string" ||
+            !key.trim() ||
+            !value.trim() ||
+            key.trim().length > 80 ||
+            value.trim().length > 1000
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid memory information."
+            });
+        }
+
+        const memory = await UserMemory.create({
+            userId: req.session.userId,
+            category,
+            key: key.trim().toLowerCase(),
+            value: value.trim()
+        });
+
+        res.status(201).json({
+            success: true,
+            message: "Memory created successfully.",
+            memory
+        });
+
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "Memory key already exists."
+            });
+        }
+
+        console.error("MEMORY CREATE ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Could not create memory."
+        });
+    }
+});
+
+// DELETE A SAVED USER MEMORY
+app.delete("/memory/:memoryId", async (req, res) => {
+    try {
+        if (!req.session.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login first."
+            });
+        }
+
+        const { memoryId } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(memoryId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid memory ID."
+            });
+        }
+
+        const deletedMemory = await UserMemory.findOneAndDelete({
+            _id: memoryId,
+            userId: req.session.userId
+        });
+
+        if (!deletedMemory) {
+            return res.status(404).json({
+                success: false,
+                message: "Memory not found."
+            });
+        }
+
+        res.json({
+            success: true,
+            message: "Memory deleted successfully."
+        });
+
+    } catch (error) {
+        console.error("MEMORY DELETE ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Could not delete memory."
+        });
+    }
+});
+
+// UPDATE A SAVED USER MEMORY
+app.put("/memory/:memoryId", async (req, res) => {
+    try {
+        if (!req.session.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login first."
+            });
+        }
+
+        const { memoryId } = req.params;
+        const { category, key, value } = req.body;
+
+        if (!mongoose.Types.ObjectId.isValid(memoryId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid memory ID."
+            });
+        }
+
+        const allowedCategories = [
+            "preference",
+            "goal",
+            "project",
+            "learning",
+            "general"
+        ];
+
+        if (
+            !allowedCategories.includes(category) ||
+            typeof key !== "string" ||
+            typeof value !== "string" ||
+            !key.trim() ||
+            !value.trim() ||
+            key.trim().length > 80 ||
+            value.trim().length > 1000
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid memory information."
+            });
+        }
+
+        const updatedMemory = await UserMemory.findOneAndUpdate(
+            {
+                _id: memoryId,
+                userId: req.session.userId
+            },
+            {
+                $set: {
+                    category,
+                    key: key.trim().toLowerCase(),
+                    value: value.trim()
+                }
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!updatedMemory) {
+            return res.status(404).json({
+                success: false,
+                message: "Memory not found."
+            });
+        }
+
+        res.json({
+            success: true,
+            message: "Memory updated successfully.",
+            memory: updatedMemory
+        });
+
+    } catch (error) {
+        console.error("MEMORY UPDATE ERROR:", error);
+
+        if (error.code === 11000) {
+            return res.status(409).json({
+                success: false,
+                message: "A memory with this key already exists."
+            });
+        }
+
+        res.status(500).json({
+            success: false,
+            message: "Could not update memory."
         });
     }
 });
