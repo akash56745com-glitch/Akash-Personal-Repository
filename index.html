@@ -993,6 +993,259 @@
 
       </div>
 
+      <!-- MATRIX PERSONALITY CORE -->
+      <div id="personalityCoreCard" class="mb-3 rounded-lg border border-fuchsia-500/30 bg-slate-950/80 p-3">
+
+        <!-- HEADER -->
+        <div class="flex items-center justify-between gap-3">
+
+          <div>
+            <h3 class="font-hud text-xs tracking-widest text-fuchsia-300">
+              🧬 PERSONALITY CORE
+            </h3>
+
+            <p class="font-mono-hud text-[10px] text-slate-400 mt-1">
+              PERSONAL INTELLIGENCE PROFILE
+            </p>
+          </div>
+
+          <span id="personalityCoreBadge"
+            class="px-3 py-1 rounded border border-red-400/30 bg-red-500/10 text-red-300 text-[10px] font-mono-hud">
+            🔒 LOCKED
+          </span>
+
+        </div>
+
+        <!-- PROGRESS SECTION -->
+        <div class="mt-4">
+
+          <div class="flex justify-between items-center mb-2">
+
+            <span class="font-mono-hud text-[10px] text-slate-400">
+              INFORMATION COLLECTED
+            </span>
+
+            <span id="personalityCoreCount" class="font-mono-hud text-xs text-fuchsia-300">
+              0 / 50
+            </span>
+
+          </div>
+
+          <!-- PROGRESS BAR -->
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+
+            <div id="personalityCoreProgress"
+              class="h-full rounded-full bg-gradient-to-r from-purple-500 to-fuchsia-400 transition-all duration-700"
+              style="width: 0%">
+            </div>
+
+          </div>
+
+          <p id="personalityCoreMessage" class="font-mono-hud text-[10px] text-slate-400 mt-3">
+            INITIALIZING PERSONALITY DATABASE...
+          </p>
+
+        </div>
+
+        <!-- ACCESS BUTTON -->
+        <button id="personalityCoreOpenBtn" type="button" disabled
+          class="w-full mt-4 py-2 rounded border border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-300 text-xs font-mono-hud opacity-50 cursor-not-allowed transition">
+          🔒 PERSONALITY CORE LOCKED
+        </button>
+
+        <!-- PERSONALITY PROFILE CONTENT -->
+
+        <!-- PERSONALITY CORE DASHBOARD -->
+        <div id="personalityCoreContent" class="hidden mt-4 space-y-4">
+
+          <!-- PERSONAL OVERVIEW -->
+          <div class="rounded-xl border border-fuchsia-500/30 bg-gradient-to-br from-fuchsia-950/30 to-slate-950 p-4">
+
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="font-hud text-xs tracking-widest text-fuchsia-300">
+                PERSONAL OVERVIEW
+              </h4>
+
+              <span id="personalityProfileVerificationBadge" class="text-[9px] font-mono-hud text-amber-300">
+                PROFILE PENDING
+              </span>
+
+              <div class="flex items-center gap-3">
+
+                <div id="personalityOverviewAvatar"
+                  class="w-16 h-16 rounded-full border-2 border-fuchsia-400/50 overflow-hidden shrink-0 bg-slate-900 flex items-center justify-center shadow-lg shadow-fuchsia-500/10">
+
+                  <span class="text-3xl">👤</span>
+
+                </div>
+
+                <div class="min-w-0">
+                  <h3 class="text-sm text-white font-semibold">
+                    PERSONALITY PROFILE
+                  </h3>
+
+                  <p class="text-[10px] text-slate-400 mt-1">
+                    GENERATED FROM VERIFIED USER INFORMATION
+                  </p>
+                </div>
+
+              </div>
+
+              <div id="personalityProfileSummary" class="text-xs text-slate-300 leading-relaxed mt-4">
+                PERSONALITY ANALYSIS PENDING...
+              </div>
+
+            </div>
+
+
+            <!-- PERSONALITY INSIGHTS -->
+            <div class="rounded-xl border border-fuchsia-500/25 bg-slate-950/70 p-3">
+
+              <h4 class="text-fuchsia-300 font-hud text-xs tracking-widest mb-3">
+                🧠 PERSONALITY INSIGHTS
+              </h4>
+
+              <div id="personalityInsights" class="space-y-3">
+              </div>
+
+            </div>
+
+
+            <!-- INTEREST MAP -->
+            <div class="rounded-xl border border-cyan-500/25 bg-slate-950/70 p-3">
+
+              <h4 class="text-cyan-300 font-hud text-xs tracking-widest mb-3">
+                INTEREST MAP
+              </h4>
+
+              <div id="personalityInterestMap" class="space-y-2 text-xs text-slate-300">
+
+                AWAITING PERSONAL DATA...
+
+              </div>
+
+            </div>
+
+
+            <!-- LEARNING PROFILE -->
+            <div class="rounded-xl border border-blue-500/25 bg-slate-950/70 p-3">
+
+              <h4 class="text-blue-300 font-hud text-xs tracking-widest mb-3">
+                LEARNING PROFILE
+              </h4>
+
+              <div id="personalityLearningProfile" class="space-y-2 text-xs text-slate-300">
+
+                AWAITING LEARNING DATA...
+
+              </div>
+
+            </div>
+
+
+            <!-- GOALS AND AMBITIONS -->
+            <div class="rounded-xl border border-purple-500/25 bg-slate-950/70 p-3">
+
+              <h4 class="text-purple-300 font-hud text-xs tracking-widest mb-3">
+                GOALS & AMBITIONS
+              </h4>
+
+              <div id="personalityGoals" class="space-y-2 text-xs text-slate-300">
+
+                AWAITING GOAL DATA...
+
+              </div>
+
+            </div>
+
+
+            <!-- EVIDENCE VAULT -->
+            <div class="rounded-xl border border-emerald-500/25 bg-slate-950/70 p-3">
+
+              <h4 class="text-emerald-300 font-hud text-xs tracking-widest mb-3">
+                EVIDENCE VAULT
+              </h4>
+
+              <div id="personalityEvidenceVault" class="space-y-2 text-xs text-slate-300">
+
+                VERIFIED MEMORY REFERENCES WILL APPEAR HERE.
+
+              </div>
+
+            </div>
+
+            <!-- PERSONALITY EVOLUTION HISTORY -->
+            <div class="rounded-xl border border-amber-500/25 bg-slate-950/70 p-3">
+
+              <div class="flex items-center justify-between mb-3">
+
+                <h4 class="text-amber-300 font-hud text-xs tracking-widest">
+                  ⏳ PERSONALITY EVOLUTION
+                </h4>
+
+                <button id="refreshPersonalityHistoryBtn" type="button"
+                  class="px-2 py-1 rounded border border-amber-500/30 text-amber-300 text-[10px] hover:bg-amber-500/10">
+
+                  ↻ REFRESH
+
+                </button>
+
+              </div>
+
+              <p class="text-[10px] text-slate-400 mb-3">
+                TRACK YOUR PERSONAL PROFILE THROUGH DIFFERENT VERSIONS.
+              </p>
+
+              <div id="personalityHistoryList" class="space-y-3">
+
+                <p class="text-xs text-slate-500 text-center py-3">
+                  PERSONALITY HISTORY DATABASE READY...
+                </p>
+
+              </div>
+
+            </div>
+            <!-- END PERSONALITY EVOLUTION HISTORY -->
+
+
+            <!-- PERSONAL IMAGE -->
+            <div class="rounded-xl border border-purple-500/25 bg-slate-950/70 p-3">
+
+              <h4 class="text-purple-300 font-hud text-xs tracking-widest mb-3">
+                PERSONAL PROFILE IMAGE
+              </h4>
+
+              <div id="personalityImageContainer"
+                class="w-32 h-32 mx-auto rounded-full border-2 border-fuchsia-400/40 bg-slate-900 flex items-center justify-center overflow-hidden">
+
+                <span class="text-4xl">👤</span>
+
+              </div>
+
+              <input type="file" id="personalityImageInput" accept="image/png,image/jpeg,image/webp" hidden>
+
+              <button id="personalityImageUploadBtn" type="button"
+                class="w-full mt-3 py-2 rounded border border-purple-400/40 bg-purple-500/10 text-purple-200 text-xs hover:bg-purple-500/20 transition">
+
+                + UPLOAD PROFILE IMAGE
+
+              </button>
+
+              <button id="personalityImageDeleteBtn" type="button"
+                class="w-full mt-2 py-2 rounded border border-red-400/30 bg-red-500/10 text-red-300 text-xs hover:bg-red-500/20 transition hidden">
+
+                DELETE PROFILE IMAGE
+
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+      <!-- END PERSONALITY CORE -->
+
       <div class="flex flex-col md:flex-row gap-3">
 
         <!-- MAIN CHAT AREA -->
@@ -1051,10 +1304,10 @@
 
       </div>
     </div>
-    </section>
 
     <!-- RIGHT COLUMN: Tactical Radar & Subsystems -->
-    <section class="lg:col-span-3 flex flex-col gap-4 lg:justify-between order-3">
+    <section
+      class="lg:col-start-10 lg:col-span-3 lg:row-start-1 flex flex-col gap-4 lg:justify-between order-3 lg:order-3">
       <!-- Tactical Radar -->
       <div class="hud-panel rounded-lg p-4">
         <div class="flex items-center justify-between mb-2">
@@ -1853,6 +2106,1005 @@
         return data;
       }
 
+      // ==========================================
+      // MATRIX PERSONALITY CORE STATUS CONTROLLER
+      // ==========================================
+
+      async function loadPersonalityCoreStatus() {
+
+        const card = document.getElementById("personalityCoreCard");
+        const badge = document.getElementById("personalityCoreBadge");
+        const count = document.getElementById("personalityCoreCount");
+        const progress = document.getElementById("personalityCoreProgress");
+        const message = document.getElementById("personalityCoreMessage");
+        const openBtn = document.getElementById("personalityCoreOpenBtn");
+
+        if (!badge || !count || !progress || !message || !openBtn) {
+          console.error("PERSONALITY CORE UI ELEMENTS NOT FOUND.");
+          return;
+        }
+
+        try {
+
+          const data = await memoryRequest("/personality/status");
+
+          const wasUnlocked = card?.dataset.personalityUnlocked === "true";
+          const previousStatusLoaded = card?.dataset.personalityStatusLoaded === "true";
+
+          // UPDATE INFORMATION COUNTER
+          count.textContent =
+            `${data.informationCount} / ${data.requiredInformation}`;
+
+          // UPDATE PROGRESS BAR
+          progress.style.width =
+            `${data.progressPercent}%`;
+
+          if (data.unlocked) {
+
+            badge.textContent = "UNLOCKED";
+
+            badge.className =
+              "px-3 py-1 rounded border border-green-400/30 bg-green-500/10 text-green-300 text-[10px] font-mono-hud";
+
+            message.textContent =
+              "PERSONALITY DATABASE VERIFIED. ACCESS GRANTED.";
+
+            openBtn.disabled = false;
+            openBtn.textContent = "OPEN PERSONALITY CORE";
+
+            openBtn.className =
+              "w-full mt-4 py-2 rounded border border-green-400/40 bg-green-500/10 text-green-200 text-xs font-mono-hud hover:bg-green-500/20 transition";
+
+            // ==================================
+            // PERSONALITY CORE UNLOCK ANIMATION
+            // ==================================
+
+            if (
+              (!previousStatusLoaded || !wasUnlocked) &&
+              !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+            ) {
+
+              if (card) {
+
+                card.animate(
+                  [
+                    {
+                      transform: "scale(1)",
+                      boxShadow: "0 0 0px rgba(34,197,94,0)"
+                    },
+                    {
+                      transform: "scale(1.025)",
+                      boxShadow: "0 0 35px rgba(34,197,94,0.65)"
+                    },
+                    {
+                      transform: "scale(1)",
+                      boxShadow: "0 0 15px rgba(34,197,94,0.2)"
+                    }
+                  ],
+                  {
+                    duration: 1000,
+                    easing: "ease-out"
+                  }
+                );
+
+              }
+
+              badge.animate(
+                [
+                  { opacity: 0.3, transform: "scale(0.8)" },
+                  { opacity: 1, transform: "scale(1.15)" },
+                  { opacity: 1, transform: "scale(1)" }
+                ],
+                {
+                  duration: 900,
+                  easing: "ease-out"
+                }
+              );
+
+              openBtn.animate(
+                [
+                  { opacity: 0.3, transform: "translateY(8px)" },
+                  { opacity: 1, transform: "translateY(0)" }
+                ],
+                {
+                  duration: 900,
+                  easing: "ease-out"
+                }
+              );
+
+            }
+
+          } else {
+
+            badge.textContent = "LOCKED";
+
+            badge.className =
+              "px-3 py-1 rounded border border-red-400/30 bg-red-500/10 text-red-300 text-[10px] font-mono-hud";
+
+            message.textContent =
+              `${data.remaining} MORE UNIQUE INFORMATION ENTRIES REQUIRED.`;
+
+            openBtn.disabled = true;
+            openBtn.textContent = "PERSONALITY CORE LOCKED";
+
+            openBtn.className =
+              "w-full mt-4 py-2 rounded border border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-300 text-xs font-mono-hud opacity-50 cursor-not-allowed";
+
+          }
+
+          // SAVE CURRENT UNLOCK STATE
+          if (card) {
+            card.dataset.personalityUnlocked =
+              String(data.unlocked);
+
+            card.dataset.personalityStatusLoaded = "true";
+          }
+
+          console.log("MATRIX PERSONALITY STATUS:", data);
+
+        } catch (error) {
+
+          if (/login|required|registered/i.test(error.message)) {
+
+            badge.textContent = "LOGIN REQUIRED";
+            count.textContent = "-- / 50";
+            progress.style.width = "0%";
+
+            message.textContent =
+              "SIGN UP AND LOGIN TO ACCESS PERSONALITY CORE.";
+
+            openBtn.disabled = true;
+            openBtn.textContent = "LOGIN REQUIRED";
+
+            if (card) {
+              card.dataset.personalityUnlocked = "false";
+              card.dataset.personalityStatusLoaded = "true";
+            }
+
+          } else {
+
+            console.error("PERSONALITY STATUS ERROR:", error);
+
+            message.textContent =
+              "PERSONALITY DATABASE CONNECTION FAILED.";
+
+            openBtn.disabled = true;
+
+          }
+
+        }
+      }
+
+      // INITIAL STATUS CHECK
+      loadPersonalityCoreStatus();
+
+      // ==========================================
+      // END PERSONALITY STATUS CONTROLLER
+      // ==========================================
+
+      // ==========================================
+      // PERSONALITY CORE PROFILE CONTROLLER
+      // ==========================================
+
+      const personalityCoreOpenBtn =
+        document.getElementById("personalityCoreOpenBtn");
+
+      personalityCoreOpenBtn.addEventListener("click", async () => {
+
+        if (personalityCoreOpenBtn.disabled) return;
+
+        personalityCoreOpenBtn.disabled = true;
+        personalityCoreOpenBtn.textContent =
+          "ANALYZING PERSONALITY...";
+
+        try {
+
+          let profileData;
+
+          // FIRST: TRY TO LOAD EXISTING PROFILE
+          try {
+
+            profileData = await memoryRequest(
+              "/personality/profile"
+            );
+
+          } catch (error) {
+
+            // GENERATE PROFILE IF NOT CREATED
+            const profileError = String(
+              error.message || ""
+            ).toLowerCase();
+
+            if (
+              !profileError.includes("not been generated") &&
+              !profileError.includes("outdated") &&
+              !profileError.includes("stale")
+            ) {
+              throw error;
+            }
+
+            const generationResult = await memoryRequest(
+              "/personality/generate",
+              {
+                method: "POST"
+              }
+            );
+
+            if (!generationResult.success) {
+              throw new Error(
+                generationResult.message ||
+                "Personality profile generation failed."
+              );
+            }
+
+            console.log(
+              "PERSONALITY PROFILE GENERATION:",
+              generationResult
+            );
+
+            // FETCH NEWLY GENERATED PROFILE
+            profileData = await memoryRequest(
+              "/personality/profile"
+            );
+          }
+
+          if (!profileData.success || !profileData.profile) {
+            throw new Error("Personality profile unavailable.");
+          }
+
+          const profile = profileData.profile;
+
+          // UPDATE PROFILE VERIFICATION BADGE
+          const verificationBadge = document.getElementById(
+            "personalityProfileVerificationBadge"
+          );
+
+          if (verificationBadge) {
+
+            verificationBadge.textContent = "PROFILE VERIFIED";
+
+            verificationBadge.className =
+              "text-[9px] font-mono-hud text-green-300";
+
+          }
+
+
+          // DISPLAY PERSONALITY INSIGHTS
+          // ==========================================
+          // PERSONALITY DASHBOARD DATA RENDERING
+          // ==========================================
+
+          const summaryContainer =
+            document.getElementById("personalityProfileSummary");
+
+          const insightsContainer =
+            document.getElementById("personalityInsights");
+
+          const interestContainer =
+            document.getElementById("personalityInterestMap");
+
+          const learningContainer =
+            document.getElementById("personalityLearningProfile");
+
+          const goalsContainer =
+            document.getElementById("personalityGoals");
+
+          const evidenceContainer =
+            document.getElementById("personalityEvidenceVault");
+
+          // CLEAR PREVIOUS CONTENT
+          [
+            insightsContainer,
+            interestContainer,
+            learningContainer,
+            goalsContainer,
+            evidenceContainer
+          ].forEach(container => container.replaceChildren());
+
+          // PERSONAL OVERVIEW
+          summaryContainer.textContent = profile.summary;
+
+
+          // CREATE INSIGHT CARD
+          function createPersonalityCard(insight) {
+
+            const card = document.createElement("div");
+
+            card.className =
+              "rounded-lg border border-fuchsia-500/20 bg-slate-900/70 p-3 mb-2";
+
+            const title = document.createElement("h5");
+
+            title.className =
+              "text-fuchsia-300 font-hud text-xs mb-2";
+
+            title.textContent = insight.title;
+
+            const observation = document.createElement("p");
+
+            observation.className =
+              "text-xs text-slate-200 leading-relaxed";
+
+            observation.textContent = insight.observation;
+
+            card.append(title, observation);
+
+            return card;
+          }
+
+
+          // DISTRIBUTE INSIGHTS
+          profile.insights.forEach(insight => {
+
+            const title = insight.title.toLowerCase();
+
+            const card = createPersonalityCard(insight);
+
+            if (title.includes("interest")) {
+
+              interestContainer.appendChild(card);
+
+            } else if (
+              title.includes("learning") ||
+              title.includes("study")
+            ) {
+
+              learningContainer.appendChild(card);
+
+            } else if (
+              title.includes("goal") ||
+              title.includes("ambition")
+            ) {
+
+              goalsContainer.appendChild(card);
+
+            } else {
+
+              insightsContainer.appendChild(card);
+
+            }
+          });
+
+          // ==========================================
+          // DISPLAY VERIFIED MEMORY EVIDENCE
+          // ==========================================
+
+          const evidenceRecords = Array.isArray(profile.evidence)
+            ? profile.evidence
+            : [];
+
+          evidenceRecords.forEach(memory => {
+
+            const card = document.createElement("div");
+
+            card.className =
+              "rounded-lg border border-emerald-500/20 bg-slate-900/70 p-3 mb-2";
+
+            const category = document.createElement("p");
+
+            category.className =
+              "text-emerald-300 text-[10px] font-mono-hud uppercase";
+
+            category.textContent = memory.category;
+
+            const key = document.createElement("h5");
+
+            key.className =
+              "text-cyan-300 text-xs font-semibold mt-2";
+
+            key.textContent = memory.key;
+
+            const value = document.createElement("p");
+
+            value.className =
+              "text-slate-300 text-xs leading-relaxed mt-1";
+
+            value.textContent = memory.value;
+
+            card.append(category, key, value);
+
+            evidenceContainer.appendChild(card);
+
+          });
+
+          // ==========================================
+          // END VERIFIED MEMORY EVIDENCE
+          // ==========================================
+
+
+          // SHOW EMPTY STATES
+          [
+            [interestContainer, "No verified interest observations yet."],
+            [learningContainer, "No verified learning observations yet."],
+            [goalsContainer, "No recorded goals yet."],
+            [insightsContainer, "No additional observations available."],
+            [evidenceContainer, "No supporting evidence available."]
+          ].forEach(([container, text]) => {
+
+            if (!container.children.length) {
+
+              const empty = document.createElement("p");
+
+              empty.className = "text-slate-500 text-xs";
+
+              empty.textContent = text;
+
+              container.appendChild(empty);
+
+            }
+
+          });
+
+          // SHOW PROFILE
+          document
+            .getElementById("personalityCoreContent")
+            .classList.remove("hidden");
+          await loadPersonalityImage();
+          await loadPersonalityHistory();
+
+          personalityCoreOpenBtn.textContent =
+            "PERSONALITY PROFILE ACTIVE";
+
+          console.log(
+            "MATRIX PERSONALITY PROFILE:",
+            profileData
+          );
+
+        } catch (error) {
+
+          console.error(
+            "PERSONALITY CORE ERROR:",
+            error
+          );
+
+          // UPDATE PROFILE VERIFICATION BADGE
+          const verificationBadge = document.getElementById(
+            "personalityProfileVerificationBadge"
+          );
+
+          if (verificationBadge) {
+
+            const errorMessage = String(
+              error.message || ""
+            ).toLowerCase();
+
+            if (
+              errorMessage.includes("outdated") ||
+              errorMessage.includes("stale")
+            ) {
+
+              verificationBadge.textContent = "PROFILE OUTDATED";
+
+              verificationBadge.className =
+                "text-[9px] font-mono-hud text-amber-300";
+
+            } else if (
+              errorMessage.includes("not been generated") ||
+              errorMessage.includes("not generated")
+            ) {
+
+              verificationBadge.textContent = "PROFILE PENDING";
+
+              verificationBadge.className =
+                "text-[9px] font-mono-hud text-yellow-300";
+
+            } else if (
+              errorMessage.includes("50") ||
+              errorMessage.includes("locked")
+            ) {
+
+              verificationBadge.textContent = "PROFILE LOCKED";
+
+              verificationBadge.className =
+                "text-[9px] font-mono-hud text-orange-300";
+
+            } else {
+
+              verificationBadge.textContent = "SERVER ERROR";
+
+              verificationBadge.className =
+                "text-[9px] font-mono-hud text-red-400";
+
+            }
+
+          }
+
+          alert(
+            "PERSONALITY CORE ERROR: " + error.message
+          );
+
+        } finally {
+
+          await loadPersonalityCoreStatus();
+
+        }
+
+      });
+
+      // ==========================================
+      // END PERSONALITY CORE PROFILE CONTROLLER
+      // ==========================================
+
+      // ==========================================
+      // MATRIX PERSONALITY IMAGE CONTROLLER
+      // ==========================================
+
+      const personalityImageInput =
+        document.getElementById("personalityImageInput");
+
+      const personalityImageUploadBtn =
+        document.getElementById("personalityImageUploadBtn");
+
+      const personalityImageDeleteBtn =
+        document.getElementById("personalityImageDeleteBtn");
+
+      const personalityImageContainer =
+        document.getElementById("personalityImageContainer");
+
+      const personalityOverviewAvatar =
+        document.getElementById("personalityOverviewAvatar");
+
+      let personalityImageObjectUrl = null;
+
+
+      // SHOW PLACEHOLDER
+      function showPersonalityImagePlaceholder() {
+
+        personalityImageContainer.innerHTML = "";
+
+        const placeholder = document.createElement("span");
+
+        placeholder.className = "text-4xl";
+        placeholder.textContent = "👤";
+
+        personalityImageContainer.appendChild(placeholder);
+
+        // RESET OVERVIEW AVATAR
+        if (personalityOverviewAvatar) {
+
+          const overviewPlaceholder =
+            document.createElement("span");
+
+          overviewPlaceholder.className = "text-3xl";
+          overviewPlaceholder.textContent = "👤";
+
+          personalityOverviewAvatar.replaceChildren(
+            overviewPlaceholder
+          );
+
+        }
+
+        personalityImageDeleteBtn.classList.add("hidden");
+
+      }
+
+
+      // LOAD PERSONALITY IMAGE
+      async function loadPersonalityImage() {
+
+        try {
+
+          const response = await fetch(
+            MEMORY_API_BASE + "/personality/image",
+            {
+              credentials: "include"
+            }
+          );
+
+          if (response.status === 404) {
+
+            showPersonalityImagePlaceholder();
+            return;
+
+          }
+
+          if (!response.ok) {
+            throw new Error("Could not load profile image.");
+          }
+
+          const blob = await response.blob();
+
+          if (!blob.type.startsWith("image/")) {
+            throw new Error("Invalid image response.");
+          }
+
+          // CLEAN PREVIOUS IMAGE URL
+          if (personalityImageObjectUrl) {
+            URL.revokeObjectURL(personalityImageObjectUrl);
+          }
+
+          personalityImageObjectUrl =
+            URL.createObjectURL(blob);
+
+          const img = document.createElement("img");
+
+          img.src = personalityImageObjectUrl;
+          img.alt = "Personality Profile Image";
+
+          img.className =
+            "w-full h-full object-cover";
+
+          personalityImageContainer.replaceChildren(img);
+
+          // SYNC IMAGE WITH PERSONAL OVERVIEW
+          if (personalityOverviewAvatar) {
+
+            const overviewImg = img.cloneNode();
+
+            overviewImg.className =
+              "w-full h-full object-cover";
+
+            personalityOverviewAvatar.replaceChildren(
+              overviewImg
+            );
+
+          }
+
+          // SYNC IMAGE WITH PERSONAL OVERVIEW
+          if (personalityOverviewAvatar) {
+
+            const overviewImg = img.cloneNode();
+
+            overviewImg.className =
+              "w-full h-full object-cover";
+
+            personalityOverviewAvatar.replaceChildren(
+              overviewImg
+            );
+
+          }
+
+          personalityImageDeleteBtn.classList.remove("hidden");
+
+          console.log("PERSONALITY IMAGE LOADED.");
+
+        } catch (error) {
+
+          console.error(
+            "PERSONALITY IMAGE LOAD ERROR:",
+            error
+          );
+
+        }
+
+      }
+
+
+      // OPEN FILE SELECTOR
+      personalityImageUploadBtn.addEventListener("click", () => {
+
+        personalityImageInput.click();
+
+      });
+
+
+      // UPLOAD / REPLACE IMAGE
+      personalityImageInput.addEventListener("change", async () => {
+
+        const file = personalityImageInput.files[0];
+
+        if (!file) return;
+
+        const allowedTypes = [
+          "image/jpeg",
+          "image/png",
+          "image/webp"
+        ];
+
+        if (!allowedTypes.includes(file.type)) {
+
+          alert("Only JPG, PNG and WebP images are allowed.");
+
+          personalityImageInput.value = "";
+          return;
+
+        }
+
+        if (file.size > 2 * 1024 * 1024) {
+
+          alert("Image must be smaller than 2 MB.");
+
+          personalityImageInput.value = "";
+          return;
+
+        }
+
+        try {
+
+          personalityImageUploadBtn.disabled = true;
+
+          personalityImageUploadBtn.textContent =
+            "UPLOADING IMAGE...";
+
+          const formData = new FormData();
+
+          formData.append("image", file);
+
+          const response = await fetch(
+            MEMORY_API_BASE + "/personality/image",
+            {
+              method: "POST",
+              credentials: "include",
+              body: formData
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+
+            throw new Error(
+              data.message || "Image upload failed."
+            );
+
+          }
+
+          await loadPersonalityImage();
+
+          alert("PERSONALITY IMAGE UPLOADED SUCCESSFULLY!");
+
+        } catch (error) {
+
+          console.error(
+            "PERSONALITY IMAGE UPLOAD ERROR:",
+            error
+          );
+
+          alert(error.message);
+
+        } finally {
+
+          personalityImageUploadBtn.disabled = false;
+
+          personalityImageUploadBtn.textContent =
+            "+ UPLOAD PROFILE IMAGE";
+
+          personalityImageInput.value = "";
+
+        }
+
+      });
+
+
+      // DELETE PROFILE IMAGE
+      personalityImageDeleteBtn.addEventListener("click", async () => {
+
+        const confirmed = confirm(
+          "Are you sure you want to delete your profile image?"
+        );
+
+        if (!confirmed) return;
+
+        try {
+
+          personalityImageDeleteBtn.disabled = true;
+
+          const response = await fetch(
+            MEMORY_API_BASE + "/personality/image",
+            {
+              method: "DELETE",
+              credentials: "include"
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+
+            throw new Error(
+              data.message || "Image deletion failed."
+            );
+
+          }
+
+          showPersonalityImagePlaceholder();
+
+          if (personalityImageObjectUrl) {
+
+            URL.revokeObjectURL(personalityImageObjectUrl);
+
+            personalityImageObjectUrl = null;
+
+          }
+
+          alert("PROFILE IMAGE DELETED SUCCESSFULLY!");
+
+        } catch (error) {
+
+          console.error(
+            "PERSONALITY IMAGE DELETE ERROR:",
+            error
+          );
+
+          alert(error.message);
+
+        } finally {
+
+          personalityImageDeleteBtn.disabled = false;
+
+        }
+
+      });
+
+      // ==========================================
+      // END PERSONALITY IMAGE CONTROLLER
+      // ==========================================
+
+      // ==========================================
+      // MATRIX PERSONALITY HISTORY CONTROLLER
+      // ==========================================
+
+      async function loadPersonalityHistory() {
+
+        const historyList =
+          document.getElementById("personalityHistoryList");
+
+        if (!historyList) return;
+
+        historyList.textContent = "LOADING PERSONALITY HISTORY...";
+
+        try {
+
+          // FETCH USER'S PRIVATE VERSION HISTORY
+          const data = await memoryRequest(
+            "/personality/history"
+          );
+
+          historyList.replaceChildren();
+
+          if (!data.history || data.history.length === 0) {
+
+            historyList.textContent =
+              "NO PERSONALITY VERSIONS GENERATED YET.";
+
+            return;
+          }
+
+          // DISPLAY HISTORY VERSIONS
+          data.history.forEach(item => {
+
+            const card = document.createElement("details");
+
+            card.className =
+              "rounded-lg border border-amber-500/20 bg-slate-900/70 p-3";
+
+            const header = document.createElement("summary");
+
+            header.className =
+              "cursor-pointer list-none flex items-center justify-between gap-2";
+
+            const versionInfo = document.createElement("div");
+
+            const versionTitle = document.createElement("h5");
+
+            versionTitle.className =
+              "text-amber-300 font-hud text-xs";
+
+            versionTitle.textContent =
+              `VERSION ${String(item.version).padStart(2, "0")}`;
+
+            const memoryCount = document.createElement("p");
+
+            memoryCount.className =
+              "text-[10px] text-slate-400 mt-1";
+
+            memoryCount.textContent =
+              `${item.sourceMemoryCount} MEMORIES ANALYZED`;
+
+            versionInfo.append(versionTitle, memoryCount);
+
+            const arrow = document.createElement("span");
+
+            arrow.className = "text-amber-300 text-xs";
+            arrow.textContent = "VIEW DETAILS";
+
+            header.append(versionInfo, arrow);
+
+            // VERSION DETAILS
+            const content = document.createElement("div");
+
+            content.className =
+              "border-t border-amber-500/20 mt-3 pt-3 space-y-3";
+
+            const summary = document.createElement("p");
+
+            summary.className =
+              "text-xs text-slate-300 leading-relaxed";
+
+            summary.textContent = item.summary;
+
+            content.appendChild(summary);
+
+            // INSIGHTS
+            if (Array.isArray(item.insights)) {
+
+              item.insights.forEach(insight => {
+
+                const observation = document.createElement("div");
+
+                observation.className =
+                  "rounded border border-fuchsia-500/15 p-2";
+
+                const title = document.createElement("h6");
+
+                title.className =
+                  "text-fuchsia-300 text-xs mb-1";
+
+                title.textContent = insight.title;
+
+                const description = document.createElement("p");
+
+                description.className =
+                  "text-slate-300 text-xs leading-relaxed";
+
+                description.textContent =
+                  insight.observation;
+
+                observation.append(title, description);
+
+                content.appendChild(observation);
+
+              });
+
+            }
+
+            // GENERATION DATE
+            const date = document.createElement("p");
+
+            date.className =
+              "text-[10px] text-slate-500 font-mono-hud";
+
+            date.textContent = item.generatedAt
+              ? "GENERATED: " +
+              new Date(item.generatedAt).toLocaleString()
+              : "GENERATION DATE UNAVAILABLE";
+
+            content.appendChild(date);
+
+            card.append(header, content);
+
+            historyList.appendChild(card);
+
+          });
+
+          console.log(
+            "MATRIX PERSONALITY HISTORY:",
+            data
+          );
+
+        } catch (error) {
+
+          console.error(
+            "PERSONALITY HISTORY ERROR:",
+            error
+          );
+
+          historyList.textContent =
+            error.message || "HISTORY DATABASE UNAVAILABLE.";
+
+        }
+
+      }
+
+
+      // REFRESH HISTORY BUTTON
+      const refreshPersonalityHistoryBtn =
+        document.getElementById("refreshPersonalityHistoryBtn");
+
+      if (refreshPersonalityHistoryBtn) {
+
+        refreshPersonalityHistoryBtn.addEventListener(
+          "click",
+          loadPersonalityHistory
+        );
+
+      }
+
+
+      // ==========================================
+      // END PERSONALITY HISTORY CONTROLLER
+      // ==========================================
+
 
       // LOAD SAVED MEMORIES
       async function loadMatrixMemories() {
@@ -1997,6 +3249,7 @@
           showMemoryStatus("MEMORY SAVED SUCCESSFULLY!");
 
           await loadMatrixMemories();
+          await loadPersonalityCoreStatus();
 
         } catch (error) {
 
@@ -2066,6 +3319,7 @@
           showMemoryStatus("MEMORY UPDATED SUCCESSFULLY!");
 
           await loadMatrixMemories();
+          await loadPersonalityCoreStatus();
 
         } catch (error) {
 
@@ -2097,6 +3351,7 @@
           showMemoryStatus("MEMORY DELETED SUCCESSFULLY!");
 
           await loadMatrixMemories();
+          await loadPersonalityCoreStatus();
 
         } catch (error) {
 
@@ -2556,6 +3811,9 @@
                 // 3. Query the local Gemini server, then use Wikipedia or a graceful fallback
                 try {
                   reply = await askAI(cmd);
+
+                  //REFRESH PERSONALITY CORE AFTER AI MEMORY EXTRACTION
+                  await loadPersonalityCoreStatus();
                 } catch (error) {
                   reply = "M.A.T.R.I.X. is unable to connect to the AI server. Please check the server.";
                 }
@@ -3242,7 +4500,11 @@
       const loginOverlay = document.getElementById("loginOverlay");
       const authStatus = document.getElementById("authStatus");
 
-      const AUTH_API = "https://matrix-backend-tmqi.onrender.com";
+      const AUTH_API =
+        (window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1")
+          ? "http://localhost:3000"
+          : "https://matrix-backend-tmqi.onrender.com";
 
       // SIGNUP
       signupForm.addEventListener("submit", async (e) => {
