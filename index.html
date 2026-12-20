@@ -1231,12 +1231,51 @@
           }
 
           const doSpeak = () => {
-            const cleanText = text
-              .replace(/\*\*/g, '')
-              .replace(/[*_#`~]/g, '')
-              .replace(/^\s*[-•]\s/gm, '')
-              .replace(/\s+/g, ' ')
-              .replace(/M\.A\.T\.R\.I\.X\.?/gi, 'Matrix')
+            const cleanText = String(text ?? "")
+
+              // Remove code blocks, HTML and Markdown links
+              .replace(/```[\s\S]*?```/g, " ")
+              .replace(/<[^>]*>/g, " ")
+              .replace(/!\[[^\]]*\]\([^)]+\)/g, " ")
+              .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+
+              // Convert mathematical notation into natural speech
+              .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "$1 divided by $2")
+              .replace(/\\(?:times|cdot)/g, " times ")
+              .replace(/\\div/g, " divided by ")
+              .replace(/\\approx/g, " approximately ")
+              .replace(/\\(?:rightarrow|to)/g, " to ")
+              .replace(/\\(?:text|mathrm|mathbf)\{([^{}]*)\}/g, "$1")
+              .replace(/\\[a-zA-Z]+/g, " ")
+
+              // Handle mathematical operators
+              .replace(/(\d)\s*\*\s*(\d)/g, "$1 times $2")
+              .replace(/×/g, " times ")
+              .replace(/÷/g, " divided by ")
+              .replace(/=/g, " equals ")
+
+              // Remove emoji characters
+              .replace(/[\p{Extended_Pictographic}\p{Emoji_Modifier}\p{Regional_Indicator}\uFE0F\u200D]/gu, " ")
+
+              // Remove currency signs and Markdown symbols
+              .replace(/[$₹€£¥%]/g, " ")
+              .replace(/\*\*/g, "")
+              .replace(/[*_#`~]/g, " ")
+
+              // Remove decorative bullets and numbering
+              .replace(/^\s*[-•●▪◦]+\s*/gm, "")
+              .replace(/^\s*\d+[.)]\s+/gm, "")
+
+              // Remove remaining special symbols
+              .replace(/[<>|^{}\[\]]/g, " ")
+              .replace(/[^\p{L}\p{N}\s.,?!:;'-]/gu, " ")
+
+              // Clean spacing
+              .replace(/\s+/g, " ")
+
+              // Correct MATRIX pronunciation
+              .replace(/M\.A\.T\.R\.I\.X\.?/gi, "Matrix")
+
               .trim();
 
             const utter = new SpeechSynthesisUtterance(cleanText);
@@ -2537,7 +2576,7 @@
 
           triggerAnswerVFX();
           saveMatrixHistory(cmd, reply);
-          appendLog('M.A.T.R.I.X.', reply, tone);
+          appendLog('M.A.T.R.I.X.', reply.replace(/\$/g, ''), tone);
           speak(reply);
           if (state.coreState === 'PROCESSING') setCoreState('STANDBY');
         })();
