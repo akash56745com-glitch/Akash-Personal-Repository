@@ -501,6 +501,11 @@
           class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-pink-400/60 transition">
           MEDIA PLAYER
         </button>
+
+        <button id="libraryBtn"
+          class="px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-violet-500/40 bg-violet-500/10 text-violet-200 hover:border-violet-400 hover:bg-violet-500/20 transition">
+          📚 PUBLIC LIBRARY
+        </button>
       </div>
 
       <!-- Audio & Clock -->
@@ -816,6 +821,7 @@
           </a>
         </div>
       </div>
+
 
       <!-- Quick Protocol Chips -->
       <div class="w-full flex flex-wrap justify-center gap-1.5 mt-2">
@@ -1337,6 +1343,173 @@
     </section>
   </main>
 
+
+  <!-- M.A.T.R.I.X. PUBLIC LIBRARY -->
+  <div id="libraryPanel"
+    class="hidden fixed inset-0 z-[80] w-screen h-[100dvh] max-h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain p-4 sm:p-6 bg-[#02060f] font-mono-hud text-[11px] space-y-4">
+
+    <!-- ADMIN REVIEW PANEL -->
+    <div id="adminReviewPanel" class="hidden w-full mb-4 p-4 rounded-lg border border-amber-500/40 bg-slate-900/90">
+
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-amber-400 font-bold tracking-wider">
+          ADMIN REVIEW PANEL
+        </h3>
+
+        <button id="refreshPendingBtn" class="px-3 py-1 rounded bg-amber-500/20 text-amber-300 text-xs">
+          REFRESH
+        </button>
+      </div>
+
+      <div id="pendingBooksList" class="space-y-3">
+        <p class="text-slate-400 text-xs">Loading pending submissions...</p>
+      </div>
+
+    </div>
+    <!-- END ADMIN REVIEW PANEL -->
+
+    <div class="flex items-center justify-between flex-wrap gap-2">
+      <span class="font-hud tracking-wider text-violet-300 text-sm">
+        📚 M.A.T.R.I.X. // PUBLIC LIBRARY
+      </span>
+
+      <button id="backToMatrixBtn"
+        class="px-3 py-2 rounded border border-cyan-400/40 text-cyan-300 hover:bg-cyan-500/20 transition">
+        ← BACK TO MATRIX
+      </button>
+    </div>
+
+    <p class="text-slate-400">
+      Explore books and audiobooks shared by the community.
+    </p>
+
+    <!-- BOOKS & AUDIOBOOKS GRID -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mt-6">
+
+      <!-- BOOKS SECTION -->
+      <section id="booksSection" class="space-y-4 p-4 rounded-xl border border-violet-500/30 bg-slate-900/40">
+
+        <div class="flex items-center justify-between flex-wrap gap-2">
+
+          <h2 class="text-xl font-hud tracking-widest text-violet-300">
+            📖 BOOKS
+          </h2>
+
+          <button id="uploadBookBtn"
+            class="px-3 py-2 rounded border border-violet-400/40 bg-violet-500/10 text-violet-200 hover:bg-violet-500/20 transition">
+            + UPLOAD BOOK
+          </button>
+
+        </div>
+
+        <input id="bookSearchInput" type="text" placeholder="Search books..."
+          class="w-full p-3 rounded bg-slate-900 border border-violet-500/30 text-violet-100">
+        <input type="file" id="bookFileInput" accept=".pdf,.epub,application/pdf" class="hidden">
+        <div id="bookFileInfo" class="text-xs text-violet-300 mt-2">
+
+        </div>
+
+        <!-- BOOK METADATA FORM -->
+        <div id="bookMetadataForm" class="hidden space-y-3 p-3 rounded-lg border border-violet-500/30 bg-slate-950/70">
+
+          <input id="bookTitleInput" type="text" placeholder="Book Title"
+            class="w-full p-2 rounded bg-slate-900 border border-violet-500/30 text-white">
+
+          <input id="bookAuthorInput" type="text" placeholder="Author Name"
+            class="w-full p-2 rounded bg-slate-900 border border-violet-500/30 text-white">
+
+          <textarea id="bookDescriptionInput" placeholder="Book Description" rows="3"
+            class="w-full p-2 rounded bg-slate-900 border border-violet-500/30 text-white"></textarea>
+
+          <label class="flex items-start gap-2 text-xs text-slate-300">
+            <input id="bookAuthorizedInput" type="checkbox" class="mt-1 accent-violet-500">
+            <span>
+              I confirm that I have permission to share this book
+              (public-domain, licensed, or authorized content).
+            </span>
+          </label>
+
+          <button id="saveBookMetadataBtn"
+            class="px-3 py-2 rounded bg-violet-500/20 border border-violet-400/40 text-violet-200 hover:bg-violet-500/30">
+            SAVE BOOK DETAILS
+          </button>
+
+        </div>
+        <!-- END BOOK METADATA FORM -->
+
+        <div id="booksList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="text-slate-500 text-center p-4">
+            No books loaded yet.
+          </div>
+        </div>
+
+      </section>
+
+      <!-- AUDIOBOOKS SECTION -->
+      <section id="audiobooksSection" class="space-y-4 p-4 rounded-xl border border-cyan-500/30 bg-slate-900/40">
+
+        <div class="flex items-center justify-between flex-wrap gap-2">
+
+          <h2 class="text-xl font-hud tracking-widest text-cyan-300">
+            🎧 AUDIOBOOKS
+          </h2>
+
+          <button id="uploadAudiobookBtn"
+            class="px-3 py-2 rounded border border-cyan-400/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/20 transition">
+            + UPLOAD AUDIOBOOK
+          </button>
+
+        </div>
+
+        <input id="audiobookSearchInput" type="text" placeholder="Search audiobooks..."
+          class="w-full p-3 rounded bg-slate-900 border border-cyan-500/30 text-cyan-100">
+
+        <input type="file" id="audiobookFileInput" accept=".mp3,.m4b,audio/mpeg,audio/mp4" class="hidden">
+        <div id="audiobookFileInfo" class="text-xs text-cyan-300 mt-2"></div>
+
+        <!-- AUDIOBOOK METADATA FORM -->
+        <div id="audiobookMetadataForm"
+          class="hidden space-y-3 p-3 rounded-lg border border-cyan-500/30 bg-slate-950/70">
+
+          <input id="audiobookTitleInput" type="text" placeholder="Audiobook Title"
+            class="w-full p-2 rounded bg-slate-900 border border-cyan-500/30 text-white">
+
+          <input id="audiobookAuthorInput" type="text" placeholder="Author / Narrator Name"
+            class="w-full p-2 rounded bg-slate-900 border border-cyan-500/30 text-white">
+
+          <textarea id="audiobookDescriptionInput" placeholder="Audiobook Description" rows="3"
+            class="w-full p-2 rounded bg-slate-900 border border-cyan-500/30 text-white"></textarea>
+
+          <label class="flex items-start gap-2 text-xs text-slate-300">
+            <input id="audiobookAuthorizedInput" type="checkbox" class="mt-1 accent-cyan-500">
+            <span>
+              I confirm that I have permission to share this audiobook
+              (public-domain, licensed, or authorized content).
+            </span>
+          </label>
+
+          <button id="saveAudiobookMetadataBtn"
+            class="px-3 py-2 rounded bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 hover:bg-cyan-500/30">
+            SAVE AUDIOBOOK DETAILS
+          </button>
+
+        </div>
+        <!-- END AUDIOBOOK METADATA FORM -->
+
+        <div id="audiobooksList" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="text-slate-500 text-center p-4">
+            No audiobooks loaded yet.
+          </div>
+        </div>
+
+      </section>
+
+    </div>
+
+
+  </div>
+  <!-- END PUBLIC LIBRARY -->
+
   <!-- Special Floating Mic Button -->
   <button id="floatingMicBtn" type="button" title="Talk to M.A.T.R.I.X." aria-label="Floating Voice Microphone"
     class="fixed bottom-5 right-5 z-40 w-14 h-14 rounded-full bg-slate-950/90 border-2 border-cyan-400/75 text-cyan-200 shadow-[0_0_24px_rgba(0,240,255,0.45)] hover:scale-105 active:scale-95 transition-all flex flex-col items-center justify-center backdrop-blur-md">
@@ -1723,6 +1896,586 @@
         headerStatusText.textContent = `${state.mode} - ${newState}`;
       }
 
+      // --- PUBLIC LIBRARY BUTTON ---
+      const libraryBtn = document.getElementById('libraryBtn');
+      const libraryPanel = document.getElementById('libraryPanel');
+      const backToMatrixBtn = document.getElementById('backToMatrixBtn');
+      const adminReviewPanel = document.getElementById('adminReviewPanel');
+      const pendingBooksList = document.getElementById('pendingBooksList');
+      const booksList = document.getElementById('booksList');
+      const audiobooksList = document.getElementById('audiobooksList');
+      const refreshPendingBtn = document.getElementById('refreshPendingBtn');
+
+      libraryBtn.addEventListener('click', () => {
+        libraryPanel.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+
+        appendLog('M.A.T.R.I.X.', 'Public Library opened.');
+        loadPendingBooks();
+        loadApprovedLibraryItems();
+      });
+
+      backToMatrixBtn.addEventListener('click', () => {
+        libraryPanel.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+
+        appendLog('M.A.T.R.I.X.', 'Returned to main dashboard.');
+      });
+
+      // --- ADMIN REVIEW SYSTEM ---
+
+
+
+      function escapeHTML(value) {
+        return String(value ?? '').replace(/[&<>"']/g, char => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        })[char]);
+      }
+
+      async function loadPendingBooks() {
+        pendingBooksList.innerHTML = `
+        <p class="text-slate-400 text-xs">Loading submissions...</p>
+    `;
+
+        try {
+          const response = await fetch(
+            `${LIBRARY_API_BASE}/library/admin/pending`,
+            { credentials: 'include' }
+          );
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.message || 'Could not load submissions.');
+          }
+
+          adminReviewPanel.classList.remove('hidden');
+
+          if (!result.items || result.items.length === 0) {
+            pendingBooksList.innerHTML = `
+                <p class="text-slate-400 text-xs">
+                    No pending submissions.
+                </p>
+            `;
+            return;
+          }
+
+          pendingBooksList.innerHTML = result.items.map(item => `
+    <div class="p-3 rounded border border-slate-700 bg-slate-950">
+
+        <h4 class="text-amber-300 font-bold">
+            ${escapeHTML(item.title)}
+        </h4>
+
+        <p class="text-slate-400 text-xs">
+            Author: ${escapeHTML(item.author)}
+        </p>
+
+        <p class="text-slate-400 text-xs">
+            Category: ${escapeHTML(item.category)}
+        </p>
+
+        <p class="text-yellow-400 text-xs mt-1">
+            Status: ${escapeHTML(item.status)}
+        </p>
+
+        <div class="flex gap-2 mt-3">
+
+            <button
+                data-review="approve"
+                data-id="${escapeHTML(item._id)}"
+                class="px-3 py-1 rounded bg-green-600 text-white text-xs">
+                APPROVE
+            </button>
+
+            <button
+                data-review="reject"
+                data-id="${escapeHTML(item._id)}"
+                class="px-3 py-1 rounded bg-red-600 text-white text-xs">
+                REJECT
+            </button>
+
+        </div>
+
+    </div>
+`).join('');
+
+        } catch (error) {
+          console.error('ADMIN REVIEW ERROR:', error);
+
+          pendingBooksList.innerHTML = `
+            <p class="text-red-400 text-xs">
+                ${escapeHTML(error.message)}
+            </p>
+        `;
+        }
+      }
+
+      refreshPendingBtn.addEventListener('click', loadPendingBooks);
+
+      // --- SECURE LIBRARY FILE ACCESS ---
+
+      async function openLibraryFile(itemId) {
+
+        const newTab = window.open('about:blank', '_blank');
+
+        try {
+          const response = await fetch(
+            `${LIBRARY_API_BASE}/library/items/${itemId}/access`,
+            { credentials: 'include' }
+          );
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.message || 'File access failed.');
+          }
+
+          if (!result.downloadUrl) {
+            throw new Error('Secure download link unavailable.');
+          }
+
+          if (newTab) {
+            newTab.location.href = result.downloadUrl;
+          } else {
+            window.location.href = result.downloadUrl;
+          }
+
+        } catch (error) {
+          if (newTab) newTab.close();
+
+          console.error('LIBRARY FILE ACCESS ERROR:', error);
+          alert(error.message);
+        }
+      }
+
+      booksList.addEventListener('click', event => {
+        const button = event.target.closest('[data-library-access]');
+        if (!button) return;
+
+        openLibraryFile(button.dataset.libraryAccess);
+      });
+
+      audiobooksList.addEventListener('click', async event => {
+        const button = event.target.closest('[data-library-access]');
+        if (!button) return;
+
+        const itemId = button.dataset.libraryAccess;
+
+        button.disabled = true;
+        button.textContent = 'LOADING...';
+
+        try {
+          const response = await fetch(
+            `${LIBRARY_API_BASE}/library/items/${itemId}/access`,
+            { credentials: 'include' }
+          );
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.message || 'Audio access failed.');
+          }
+
+          if (!result.downloadUrl) {
+            throw new Error('Audio link unavailable.');
+          }
+
+          let player = button.parentElement.querySelector('audio');
+
+          if (!player) {
+            player = document.createElement('audio');
+            player.controls = true;
+            player.className = 'w-full mt-3';
+            button.parentElement.appendChild(player);
+          }
+
+          player.src = result.downloadUrl;
+          await player.play();
+
+        } catch (error) {
+          console.error('AUDIOBOOK ERROR:', error);
+          alert(error.message);
+        } finally {
+          button.disabled = false;
+          button.textContent = 'PLAY AUDIOBOOK';
+        }
+      });
+
+      pendingBooksList.addEventListener('click', async (event) => {
+
+        const button = event.target.closest('button[data-review]');
+
+        if (!button) return;
+
+        const itemId = button.dataset.id;
+        const action = button.dataset.review;
+
+        const confirmed = confirm(
+          `Are you sure you want to ${action} this submission?`
+        );
+
+        if (!confirmed) return;
+
+        button.disabled = true;
+        button.textContent = 'PROCESSING...';
+
+        try {
+          const response = await fetch(
+            `${LIBRARY_API_BASE}/library/admin/${itemId}/review`,
+            {
+              method: 'PATCH',
+              credentials: 'include',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ action })
+            }
+          );
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.message || 'Review failed.');
+          }
+
+          alert(result.message);
+
+          await loadPendingBooks();
+          await loadApprovedLibraryItems();
+
+        } catch (error) {
+          console.error('LIBRARY REVIEW ERROR:', error);
+          alert(error.message);
+
+          button.disabled = false;
+          button.textContent = action.toUpperCase();
+        }
+
+      });
+
+      // --- PUBLIC LIBRARY SEARCH ---
+
+      const bookSearchInput = document.getElementById('bookSearchInput');
+      const audiobookSearchInput = document.getElementById('audiobookSearchInput');
+
+
+      // --- LOAD APPROVED LIBRARY ITEMS ---
+
+      async function loadApprovedLibraryItems() {
+
+        booksList.innerHTML = '<p class="text-slate-400">Loading books...</p>';
+        audiobooksList.innerHTML = '<p class="text-slate-400">Loading audiobooks...</p>';
+
+        try {
+          const response = await fetch(
+            `${LIBRARY_API_BASE}/library/items`,
+            { credentials: 'include' }
+          );
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.message || 'Could not load Library.');
+          }
+
+          const books = result.items.filter(item => item.category === 'book');
+          const audiobooks = result.items.filter(item => item.category === 'audiobook');
+
+          booksList.innerHTML = books.length
+            ? books.map(item => `
+                <div class="p-3 rounded border border-violet-500/30 bg-slate-950">
+                    <h3 class="text-violet-300 font-bold">
+                        ${escapeHTML(item.title)}
+                    </h3>
+                    <p class="text-slate-400 text-xs mt-1">
+                        Author: ${escapeHTML(item.author)}
+                    </p>
+                    <p class="text-slate-500 text-xs mt-2">
+                        ${escapeHTML(item.description || '')}
+                    </p>
+                    <button data-library-access="${escapeHTML(item._id)}"
+                        class="mt-3 px-3 py-2 rounded bg-violet-500/20 text-violet-200 text-xs">
+                        OPEN BOOK
+                    </button>
+                </div>
+            `).join('')
+            : '<p class="text-slate-500 text-center p-4">No approved books yet.</p>';
+
+          audiobooksList.innerHTML = audiobooks.length
+            ? audiobooks.map(item => `
+                <div class="p-3 rounded border border-cyan-500/30 bg-slate-950">
+                    <h3 class="text-cyan-300 font-bold">
+                        ${escapeHTML(item.title)}
+                    </h3>
+                    <p class="text-slate-400 text-xs mt-1">
+                        Narrator: ${escapeHTML(item.author)}
+                    </p>
+                    <p class="text-slate-500 text-xs mt-2">
+                        ${escapeHTML(item.description || '')}
+                    </p>
+                    <button data-library-access="${escapeHTML(item._id)}"
+                        class="mt-3 px-3 py-2 rounded bg-cyan-500/20 text-cyan-200 text-xs">
+                        PLAY AUDIOBOOK
+                    </button>
+                </div>
+            `).join('')
+            : '<p class="text-slate-500 text-center p-4">No approved audiobooks yet.</p>';
+
+        } catch (error) {
+          console.error('APPROVED LIBRARY ERROR:', error);
+
+          booksList.innerHTML = '<p class="text-red-400">Could not load books.</p>';
+          audiobooksList.innerHTML = '<p class="text-red-400">Could not load audiobooks.</p>';
+        }
+      }
+
+      function filterLibraryItems(searchInput, listContainer) {
+        const searchTerm = searchInput.value.toLowerCase().trim();
+
+        const items = listContainer.children;
+
+        Array.from(items).forEach(item => {
+          const itemText = item.textContent.toLowerCase();
+
+          item.style.display = itemText.includes(searchTerm) ? '' : 'none';
+        });
+      }
+
+      bookSearchInput.addEventListener('input', () => {
+        filterLibraryItems(bookSearchInput, document.getElementById('booksList'));
+
+        bookSearchInput.addEventListener('input', () => {
+          console.log('BOOK SEARCH:', bookSearchInput.value);
+
+          filterLibraryItems(bookSearchInput, document.getElementById('booksList'));
+        });
+      });
+
+      audiobookSearchInput.addEventListener('input', () => {
+        filterLibraryItems(audiobookSearchInput, document.getElementById('audiobooksList'));
+      });
+
+      // --- LIBRARY FILE PICKERS ---
+
+      const uploadBookBtn = document.getElementById('uploadBookBtn');
+      const bookFileInput = document.getElementById('bookFileInput');
+
+      const uploadAudiobookBtn = document.getElementById('uploadAudiobookBtn');
+      const audiobookFileInput = document.getElementById('audiobookFileInput');
+
+      // Open Book File Picker
+      uploadBookBtn.addEventListener('click', () => {
+        bookFileInput.click();
+      });
+
+      // Open Audiobook File Picker
+      uploadAudiobookBtn.addEventListener('click', () => {
+        audiobookFileInput.click();
+      });
+
+      // --- DISPLAY SELECTED FILE INFORMATION ---
+
+      bookFileInput.addEventListener('change', () => {
+        const file = bookFileInput.files[0];
+
+        if (file) {
+          const size = (file.size / (1024 * 1024)).toFixed(2);
+
+          document.getElementById('bookFileInfo').textContent =
+            `Selected: ${file.name} (${size} MB)`;
+
+          document.getElementById('bookMetadataForm')
+            .classList.remove('hidden');
+        } else {
+          document.getElementById('bookMetadataForm')
+            .classList.add('hidden');
+        }
+      });
+
+      audiobookFileInput.addEventListener('change', () => {
+        const file = audiobookFileInput.files[0];
+
+        if (file) {
+          const size = (file.size / (1024 * 1024)).toFixed(2);
+
+          document.getElementById('audiobookFileInfo').textContent =
+            `Selected: ${file.name} (${size} MB)`;
+
+          document.getElementById('audiobookMetadataForm')
+            .classList.remove('hidden');
+        } else {
+          document.getElementById('audiobookMetadataForm')
+            .classList.add('hidden');
+        }
+      });
+
+      // --- BOOK METADATA SAVE ---
+
+      const saveBookMetadataBtn = document.getElementById('saveBookMetadataBtn');
+
+      saveBookMetadataBtn.addEventListener('click', async () => {
+
+        const title = document.getElementById('bookTitleInput').value.trim();
+        const author = document.getElementById('bookAuthorInput').value.trim();
+        const description = document.getElementById('bookDescriptionInput').value.trim();
+        const file = bookFileInput.files[0];
+
+        const authorized = document.getElementById('bookAuthorizedInput').checked;
+
+        if (!file) {
+          alert('Please select a book file first.');
+          return;
+        }
+
+        if (!title || !author) {
+          alert('Please enter Book Title and Author Name.');
+          return;
+        }
+
+        if (!authorized) {
+          alert('Please confirm that you have permission to share this book.');
+          return;
+        }
+
+        const formData = new FormData();
+
+        formData.append('file', file);
+        formData.append('title', title);
+        formData.append('author', author);
+        formData.append('description', description);
+        formData.append('category', 'book');
+        formData.append('authorized', 'true');
+
+        saveBookMetadataBtn.disabled = true;
+        saveBookMetadataBtn.textContent = 'UPLOADING...';
+
+        try {
+
+          const response = await fetch(`${LIBRARY_API_BASE}/library/upload`, {
+            method: 'POST',
+            credentials: 'include',
+            body: formData
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.message || 'Book upload failed.');
+          }
+
+          alert('Book submitted successfully! Waiting for admin approval.');
+
+          document.getElementById('bookMetadataForm').classList.add('hidden');
+
+          document.getElementById('bookTitleInput').value = '';
+          document.getElementById('bookAuthorInput').value = '';
+          document.getElementById('bookDescriptionInput').value = '';
+          document.getElementById('bookAuthorizedInput').checked = false;
+
+          bookFileInput.value = '';
+
+          document.getElementById('bookFileInfo').textContent = '';
+
+        } catch (error) {
+
+          console.error('BOOK UPLOAD ERROR:', error);
+          alert(error.message);
+
+        } finally {
+
+          saveBookMetadataBtn.disabled = false;
+          saveBookMetadataBtn.textContent = 'SAVE BOOK DETAILS';
+
+        }
+
+      });
+
+      // --- AUDIOBOOK METADATA SAVE ---
+
+      const saveAudiobookMetadataBtn = document.getElementById('saveAudiobookMetadataBtn');
+
+      saveAudiobookMetadataBtn.addEventListener('click', async () => {
+
+        const title = document.getElementById('audiobookTitleInput').value.trim();
+        const author = document.getElementById('audiobookAuthorInput').value.trim();
+        const description = document.getElementById('audiobookDescriptionInput').value.trim();
+        const file = audiobookFileInput.files[0];
+
+        const authorized = document.getElementById('audiobookAuthorizedInput').checked;
+
+        if (!file) {
+          alert('Please select an audiobook file first.');
+          return;
+        }
+
+        if (!title || !author) {
+          alert('Please enter Audiobook Title and Author / Narrator Name.');
+          return;
+        }
+
+        if (!authorized) {
+          alert('Please confirm that you have permission to share this audiobook.');
+          return;
+        }
+
+        const formData = new FormData();
+
+        formData.append('file', file);
+        formData.append('title', title);
+        formData.append('author', author);
+        formData.append('description', description);
+        formData.append('category', 'audiobook');
+        formData.append('authorized', 'true');
+
+        saveAudiobookMetadataBtn.disabled = true;
+        saveAudiobookMetadataBtn.textContent = 'UPLOADING...';
+
+        try {
+
+          const response = await fetch(`${LIBRARY_API_BASE}/library/upload`, {
+            method: 'POST',
+            credentials: 'include',
+            body: formData
+          });
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.message || 'Audiobook upload failed.');
+          }
+
+          alert('Audiobook submitted successfully! Waiting for admin approval.');
+
+          document.getElementById('audiobookMetadataForm').classList.add('hidden');
+
+          document.getElementById('audiobookTitleInput').value = '';
+          document.getElementById('audiobookAuthorInput').value = '';
+          document.getElementById('audiobookDescriptionInput').value = '';
+          document.getElementById('audiobookAuthorizedInput').checked = false;
+
+          audiobookFileInput.value = '';
+
+          document.getElementById('audiobookFileInfo').textContent = '';
+
+        } catch (error) {
+
+          console.error('AUDIOBOOK UPLOAD ERROR:', error);
+          alert(error.message);
+
+        } finally {
+
+          saveAudiobookMetadataBtn.disabled = false;
+          saveAudiobookMetadataBtn.textContent = 'SAVE AUDIOBOOK DETAILS';
+
+        }
+
+      });
+
       // --- Mode Switching ---
       function setMode(mode) {
         state.mode = mode;
@@ -2036,6 +2789,12 @@
       // ==========================================
 
       const MEMORY_API_BASE =
+        (window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1")
+          ? "http://localhost:3000"
+          : "/api";
+
+      const LIBRARY_API_BASE =
         (window.location.hostname === "localhost" ||
           window.location.hostname === "127.0.0.1")
           ? "http://localhost:3000"
@@ -3550,7 +4309,7 @@
       async function analyzeImage(prompt, image, mimeType) {
         try {
           const response = await fetch(
-           "/api/analyze-image",
+            "/api/analyze-image",
             {
               method: "POST",
               headers: {

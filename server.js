@@ -1,6 +1,7 @@
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
+const { Readable } = require("stream");
 const path = require("path");
 const crypto = require("crypto");
 const multer = require("multer");
@@ -9,6 +10,15 @@ const { GoogleGenAI } = require("@google/genai");
 // Load API key
 dotenv.config({
     path: path.join(__dirname, "API.env")
+});
+
+// CLOUDINARY CONFIGURATION
+const cloudinary = require("cloudinary").v2;
+
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET
 });
 
 const app = express();
@@ -42,11 +52,59 @@ const personalityImageUpload = multer({
                 new Error("Only JPG, PNG and WebP images are allowed.")
             );
         }
-        s
         callback(null, true);
     }
 
 });
+
+// ==========================================
+// MATRIX COMMUNITY LIBRARY UPLOAD CONFIG
+// ==========================================
+
+const libraryFileUpload = multer({
+    storage: multer.memoryStorage(),
+
+    limits: {
+        fileSize: 100 * 1024 * 1024,
+        files: 1
+    },
+
+    fileFilter: (req, file, callback) => {
+
+        const allowedTypes = [
+            "application/pdf",
+            "application/epub+zip",
+            "audio/mpeg",
+            "audio/mp4",
+            "audio/x-m4a"
+        ];
+
+        const allowedExtensions = [
+            ".pdf",
+            ".epub",
+            ".mp3",
+            ".m4b",
+            ".m4a"
+        ];
+
+        const extension = path.extname(file.originalname).toLowerCase();
+
+        if (
+            !allowedTypes.includes(file.mimetype) ||
+            !allowedExtensions.includes(extension)
+        ) {
+            return callback(
+                new Error("Unsupported Library file format.")
+            );
+        }
+
+        callback(null, true);
+    }
+});
+
+// ==========================================
+// END LIBRARY UPLOAD CONFIG
+// ==========================================
 
 // ==========================================
 // END IMAGE UPLOAD CONFIG
@@ -363,6 +421,80 @@ const PersonalityHistory = mongoose.model(
 
 // ==========================================
 // END PERSONALITY VERSION HISTORY MODEL
+// ==========================================
+
+// ==========================================
+// MATRIX COMMUNITY LIBRARY MODEL
+// ==========================================
+
+const libraryItemSchema = new mongoose.Schema({
+
+    title: {
+        type: String,
+        required: true,
+        trim: true
+    },
+
+    author: {
+        type: String,
+        required: true,
+        trim: true
+    },
+
+    description: {
+        type: String,
+        default: ""
+    },
+
+    category: {
+        type: String,
+        enum: ["book", "audiobook"],
+        required: true
+    },
+
+    fileUrl: {
+        type: String,
+        required: true
+    },
+
+    cloudinaryPublicId: {
+        type: String,
+        required: true
+    },
+
+    fileFormat: {
+        type: String,
+        required: true
+    },
+
+    fileSize: {
+        type: Number,
+        default: 0
+    },
+
+    uploadedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    },
+
+    status: {
+        type: String,
+        enum: ["pending", "approved", "rejected"],
+        default: "pending"
+    }
+
+}, {
+    timestamps: true
+});
+
+const LibraryItem = mongoose.model(
+    "LibraryItem",
+    libraryItemSchema
+);
+
+// ==========================================
+// END COMMUNITY LIBRARY MODEL
 // ==========================================
 
 // ==========================================
@@ -3194,6 +3326,585 @@ app.get("/search-music", async (req, res) => {
         });
     }
 });
+
+// ==========================================
+// MATRIX LIBRARY CLOUDINARY UPLOAD HELPER
+// ==========================================
+
+// ==========================================
+// MATRIX SECURE LIBRARY UPLOAD HELPER
+// ==========================================
+
+function uploadLibraryFile(file) {
+
+    return new Promise((resolve, reject) => {
+
+        const extension = path.extname(
+            file.originalname
+        ).toLowerCase();
+
+        const isAudio = [
+            ".mp3",
+            ".m4b",
+            ".m4a"
+        ].includes(extension);
+
+        // Cloudinary uses video resource type for audio.
+        const resourceType = isAudio ? "video" : "raw";
+
+        const uniqueId = crypto.randomUUID();
+
+        const publicId = isAudio
+            ? `matrix-library/${uniqueId}`
+            : `matrix-library/${uniqueId}${extension}`;
+
+        const uploadStream = cloudinary.uploader.upload_stream(
+            {
+                resource_type: resourceType,
+                type: "authenticated",
+                public_id: publicId
+            },
+            (error, result) => {
+
+                if (error) {
+                    return reject(error);
+                }
+
+                resolve(result);
+            }
+        );
+
+        Readable.from(file.buffer).pipe(uploadStream);
+
+    });
+
+}
+
+// ==========================================
+// END SECURE LIBRARY UPLOAD HELPER
+// ==========================================
+
+// ==========================================
+// END CLOUDINARY UPLOAD HELPER
+// ==========================================
+
+// ==========================================
+// MATRIX LIBRARY ADMIN AUTHENTICATION
+// ==========================================
+
+async function requireLibraryAdmin(req, res, next) {
+
+    try {
+
+        if (!req.session?.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Login required."
+            });
+        }
+
+        const adminEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+
+        if (!adminEmail) {
+            return res.status(500).json({
+                success: false,
+                message: "Admin configuration is missing."
+            });
+        }
+
+        const user = await User.findById(req.session.userId);
+
+        if (!user || user.email !== adminEmail) {
+            return res.status(403).json({
+                success: false,
+                message: "Admin access denied."
+            });
+        }
+
+        next();
+
+    } catch (error) {
+
+        console.error("LIBRARY ADMIN AUTH ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Admin verification failed."
+        });
+
+    }
+
+}
+
+// ==========================================
+// END LIBRARY ADMIN AUTHENTICATION
+// ==========================================
+
+// ==========================================
+// MATRIX COMMUNITY LIBRARY UPLOAD API
+// ==========================================
+
+app.post("/library/upload", (req, res) => {
+
+    // Login verification
+    if (!req.session?.userId) {
+        return res.status(401).json({
+            success: false,
+            message: "Please login first."
+        });
+    }
+
+    // Receive uploaded file
+    libraryFileUpload.single("file")(req, res, async (uploadError) => {
+
+        try {
+
+            if (uploadError) {
+                return res.status(400).json({
+                    success: false,
+                    message: uploadError.message
+                });
+            }
+
+            if (!req.file) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please select a file."
+                });
+            }
+
+            const { title, author, description, category, authorized } = req.body;
+
+            if (!title?.trim() || !author?.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Title and author are required."
+                });
+            }
+
+            if (!["book", "audiobook"].includes(category)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid Library category."
+                });
+            }
+
+            if (authorized !== "true") {
+                return res.status(400).json({
+                    success: false,
+                    message: "You must confirm that you have permission to share this content."
+                });
+            }
+
+            const extension = path.extname(
+                req.file.originalname
+            ).toLowerCase();
+
+            const bookExtensions = [".pdf", ".epub"];
+            const audioExtensions = [".mp3", ".m4b", ".m4a"];
+
+            if (
+                (category === "book" && !bookExtensions.includes(extension)) ||
+                (category === "audiobook" && !audioExtensions.includes(extension))
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "File format does not match the selected category."
+                });
+            }
+
+            // Upload file to Cloudinary
+            const cloudResult = await uploadLibraryFile(req.file);
+
+            // Save metadata in MongoDB
+            const libraryItem = await LibraryItem.create({
+
+                title: title.trim().slice(0, 200),
+                author: author.trim().slice(0, 150),
+                description: (description || "").trim().slice(0, 2000),
+
+                category,
+
+                fileUrl: cloudResult.secure_url,
+                cloudinaryPublicId: cloudResult.public_id,
+
+                fileFormat: extension.substring(1),
+                fileSize: req.file.size,
+
+                uploadedBy: req.session.userId,
+
+                status: "pending"
+
+            });
+
+            res.status(201).json({
+                success: true,
+                message: "File submitted for review.",
+                item: {
+                    id: libraryItem._id,
+                    title: libraryItem.title,
+                    category: libraryItem.category,
+                    status: libraryItem.status
+                }
+            });
+
+        } catch (error) {
+
+            console.error("LIBRARY UPLOAD ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Library upload failed."
+            });
+
+        }
+
+    });
+
+});
+
+// ==========================================
+// END LIBRARY UPLOAD API
+// ==========================================
+
+// ==========================================
+// MATRIX COMMUNITY LIBRARY BROWSE API
+// ==========================================
+
+app.get("/library/items", async (req, res) => {
+
+    try {
+
+        if (!req.session?.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login first."
+            });
+        }
+
+        const { category, search } = req.query;
+
+        const filter = {
+            status: "approved"
+        };
+
+        if (category && ["book", "audiobook"].includes(category)) {
+            filter.category = category;
+        }
+
+        if (search?.trim()) {
+            const safeSearch = search.trim().slice(0, 100);
+
+            filter.$or = [
+                { title: { $regex: safeSearch, $options: "i" } },
+                { author: { $regex: safeSearch, $options: "i" } }
+            ];
+        }
+
+        const items = await LibraryItem.find(filter)
+            .select("-fileUrl -cloudinaryPublicId -__v")
+            .sort({ createdAt: -1 })
+            .limit(100)
+            .lean();
+
+        res.json({
+            success: true,
+            count: items.length,
+            items
+        });
+
+    } catch (error) {
+
+        console.error("LIBRARY BROWSE ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Could not load Library items."
+        });
+
+    }
+
+});
+
+// ==========================================
+// END LIBRARY BROWSE API
+// ==========================================
+
+// ==========================================
+// MATRIX LIBRARY ADMIN PENDING ITEMS API
+// ==========================================
+
+app.get(
+    "/library/admin/pending",
+    requireLibraryAdmin,
+    async (req, res) => {
+
+        try {
+
+            const items = await LibraryItem.find({
+                status: "pending"
+            })
+                .select("-fileUrl -cloudinaryPublicId -__v")
+                .populate("uploadedBy", "name email")
+                .sort({ createdAt: 1 })
+                .limit(100)
+                .lean();
+
+            res.json({
+                success: true,
+                count: items.length,
+                items
+            });
+
+        } catch (error) {
+
+            console.error("LIBRARY ADMIN PENDING ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Could not load pending submissions."
+            });
+
+        }
+
+    }
+);
+
+// ==========================================
+// END ADMIN PENDING ITEMS API
+// ==========================================
+
+// ==========================================
+// MATRIX LIBRARY ADMIN REVIEW API
+// ==========================================
+
+app.patch(
+    "/library/admin/:id/review",
+    requireLibraryAdmin,
+    async (req, res) => {
+
+        try {
+
+            const { action } = req.body;
+            const itemId = req.params.id;
+
+            if (!mongoose.Types.ObjectId.isValid(itemId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid Library item ID."
+                });
+            }
+
+            if (!["approve", "reject"].includes(action)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Action must be approve or reject."
+                });
+            }
+
+            const newStatus =
+                action === "approve" ? "approved" : "rejected";
+
+            const item = await LibraryItem.findOneAndUpdate(
+                {
+                    _id: itemId,
+                    status: "pending"
+                },
+                {
+                    $set: {
+                        status: newStatus
+                    }
+                },
+                {
+                    new: true,
+                    runValidators: true
+                }
+            );
+
+            if (!item) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Pending Library item not found."
+                });
+            }
+
+            res.json({
+                success: true,
+                message: `Library item ${newStatus} successfully.`,
+                item: {
+                    id: item._id,
+                    title: item.title,
+                    status: item.status
+                }
+            });
+
+        } catch (error) {
+
+            console.error("LIBRARY REVIEW ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Could not review Library submission."
+            });
+
+        }
+
+    }
+);
+
+// ==========================================
+// END LIBRARY ADMIN REVIEW API
+// ==========================================
+
+// ==========================================
+// MATRIX SECURE LIBRARY FILE ACCESS API
+// ==========================================
+
+app.get("/library/items/:id/access", async (req, res) => {
+
+    try {
+
+        if (!req.session?.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login first."
+            });
+        }
+
+        const itemId = req.params.id;
+
+        if (!mongoose.Types.ObjectId.isValid(itemId)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid Library item ID."
+            });
+        }
+
+        const item = await LibraryItem.findOne({
+            _id: itemId,
+            status: "approved"
+        });
+
+        if (!item) {
+            return res.status(404).json({
+                success: false,
+                message: "Approved Library item not found."
+            });
+        }
+
+        const resourceType =
+            item.category === "audiobook" ? "video" : "raw";
+
+        const expiresAt = Math.floor(Date.now() / 1000) + 300;
+
+        const downloadUrl = cloudinary.utils.private_download_url(
+            item.cloudinaryPublicId,
+            item.fileFormat,
+            {
+                resource_type: resourceType,
+                type: "authenticated",
+                expires_at: expiresAt
+            }
+        );
+
+        res.set("Cache-Control", "private, no-store");
+
+        res.json({
+            success: true,
+            downloadUrl,
+            expiresAt
+        });
+
+    } catch (error) {
+
+        console.error("LIBRARY FILE ACCESS ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Could not generate secure file access."
+        });
+
+    }
+
+});
+
+// ==========================================
+// END SECURE FILE ACCESS API
+// ==========================================
+
+// ==========================================
+// MATRIX ADMIN PENDING FILE ACCESS
+// ==========================================
+
+app.get(
+    "/library/admin/:id/access",
+    requireLibraryAdmin,
+    async (req, res) => {
+
+        try {
+
+            const itemId = req.params.id;
+
+            if (!mongoose.Types.ObjectId.isValid(itemId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid Library item ID."
+                });
+            }
+
+            const item = await LibraryItem.findOne({
+                _id: itemId,
+                status: "pending"
+            });
+
+            if (!item) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Pending Library item not found."
+                });
+            }
+
+            const resourceType =
+                item.category === "audiobook" ? "video" : "raw";
+
+            const expiresAt =
+                Math.floor(Date.now() / 1000) + 300;
+
+            const downloadUrl =
+                cloudinary.utils.private_download_url(
+                    item.cloudinaryPublicId,
+                    item.fileFormat,
+                    {
+                        resource_type: resourceType,
+                        type: "authenticated",
+                        expires_at: expiresAt
+                    }
+                );
+
+            res.set("Cache-Control", "private, no-store");
+
+            res.json({
+                success: true,
+                downloadUrl,
+                expiresAt
+            });
+
+        } catch (error) {
+
+            console.error(
+                "LIBRARY ADMIN FILE ACCESS ERROR:",
+                error
+            );
+
+            res.status(500).json({
+                success: false,
+                message: "Could not generate admin file access."
+            });
+
+        }
+
+    }
+);
 
 // Start server
 app.listen(PORT, () => {
