@@ -1368,6 +1368,30 @@
     </div>
     <!-- END ADMIN REVIEW PANEL -->
 
+    <!-- ADMIN LIBRARY MANAGER -->
+    <div id="adminLibraryManager" class="hidden w-full mb-4 p-4 rounded-lg border border-red-500/40 bg-slate-900/90">
+
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+
+        <h3 class="text-red-400 font-bold tracking-wider">
+          MANAGE APPROVED LIBRARY
+        </h3>
+
+        <button id="refreshApprovedBtn" class="px-3 py-1 rounded bg-red-500/20 text-red-300 text-xs">
+          REFRESH
+        </button>
+
+      </div>
+
+      <div id="approvedBooksList" class="space-y-3">
+        <p class="text-slate-400 text-xs">
+          Loading approved books...
+        </p>
+      </div>
+
+    </div>
+    <!-- END ADMIN LIBRARY MANAGER -->
+
     <div class="flex items-center justify-between flex-wrap gap-2">
       <span class="font-hud tracking-wider text-violet-300 text-sm">
         📚 M.A.T.R.I.X. // PUBLIC LIBRARY
@@ -1905,6 +1929,9 @@
       const booksList = document.getElementById('booksList');
       const audiobooksList = document.getElementById('audiobooksList');
       const refreshPendingBtn = document.getElementById('refreshPendingBtn');
+      const adminLibraryManager = document.getElementById('adminLibraryManager');
+      const approvedBooksList = document.getElementById('approvedBooksList');
+      const refreshApprovedBtn = document.getElementById('refreshApprovedBtn');
 
       libraryBtn.addEventListener('click', () => {
         libraryPanel.classList.remove('hidden');
@@ -1954,6 +1981,7 @@
           }
 
           adminReviewPanel.classList.remove('hidden');
+          adminLibraryManager.classList.remove('hidden');
 
           if (!result.items || result.items.length === 0) {
             pendingBooksList.innerHTML = `
@@ -2016,6 +2044,59 @@
       }
 
       refreshPendingBtn.addEventListener('click', loadPendingBooks);
+
+      // REFRESH APPROVED LIBRARY
+      refreshApprovedBtn.addEventListener('click', loadApprovedLibraryItems);
+
+
+      // ADMIN DELETE LIBRARY ITEM
+      approvedBooksList.addEventListener('click', async (event) => {
+
+        const button = event.target.closest('[data-delete-library]');
+        if (!button) return;
+
+        const itemId = button.dataset.deleteLibrary;
+
+        const confirmed = confirm(
+          'Are you sure? This book will be permanently deleted from the Library and Cloudinary.'
+        );
+
+        if (!confirmed) return;
+
+        button.disabled = true;
+        button.textContent = 'DELETING...';
+
+        try {
+
+          const response = await fetch(
+            `${LIBRARY_API_BASE}/library/admin/${itemId}/delete`,
+            {
+              method: 'DELETE',
+              credentials: 'include'
+            }
+          );
+
+          const result = await response.json();
+
+          if (!response.ok) {
+            throw new Error(result.message || 'Delete failed.');
+          }
+
+          alert(result.message);
+
+          await loadApprovedLibraryItems();
+
+        } catch (error) {
+
+          console.error('LIBRARY DELETE ERROR:', error);
+          alert(error.message);
+
+          button.disabled = false;
+          button.textContent = 'DELETE PERMANENTLY';
+
+        }
+
+      });
 
       // --- SECURE LIBRARY FILE ACCESS ---
 
@@ -2225,6 +2306,31 @@
                 </div>
             `).join('')
             : '<p class="text-slate-500 text-center p-4">No approved audiobooks yet.</p>';
+
+          // ADMIN MANAGER: APPROVED BOOKS + AUDIOBOOKS
+
+          approvedBooksList.innerHTML = result.items.length
+            ? result.items.map(item => `
+        <div class="p-3 rounded border border-red-500/30 bg-slate-950">
+
+            <h3 class="text-red-300 font-bold">
+                ${escapeHTML(item.title)}
+            </h3>
+
+            <p class="text-slate-400 text-xs mt-1">
+                ${item.category === 'book' ? 'BOOK' : 'AUDIOBOOK'}
+                | ${escapeHTML(item.author)}
+            </p>
+
+            <button
+                data-delete-library="${escapeHTML(item._id)}"
+                class="mt-3 px-3 py-2 rounded bg-red-500/20 text-red-300 text-xs">
+                DELETE PERMANENTLY
+            </button>
+
+        </div>
+    `).join('')
+            : '<p class="text-slate-500">No approved items available.</p>';
 
         } catch (error) {
           console.error('APPROVED LIBRARY ERROR:', error);

@@ -3757,6 +3757,79 @@ app.patch(
 // ==========================================
 
 // ==========================================
+// MATRIX ADMIN DELETE LIBRARY API
+// ==========================================
+
+app.delete(
+    "/library/admin/:id/delete",
+    requireLibraryAdmin,
+    async (req, res) => {
+
+        try {
+
+            const itemId = req.params.id;
+
+            if (!mongoose.Types.ObjectId.isValid(itemId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid Library item ID."
+                });
+            }
+
+            const item = await LibraryItem.findById(itemId);
+
+            if (!item) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Library item not found."
+                });
+            }
+
+            const resourceType =
+                item.category === "audiobook" ? "video" : "raw";
+
+            const cloudResult = await cloudinary.uploader.destroy(
+                item.cloudinaryPublicId,
+                {
+                    resource_type: resourceType,
+                    type: "authenticated",
+                    invalidate: true
+                }
+            );
+
+            if (
+                cloudResult.result !== "ok" &&
+                cloudResult.result !== "not found"
+            ) {
+                throw new Error("Cloudinary file deletion failed.");
+            }
+
+            await LibraryItem.deleteOne({ _id: itemId });
+
+            res.json({
+                success: true,
+                message: "Library item permanently deleted."
+            });
+
+        } catch (error) {
+
+            console.error("LIBRARY DELETE ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Could not delete Library item."
+            });
+
+        }
+
+    }
+);
+
+// ==========================================
+// END MATRIX ADMIN DELETE LIBRARY API
+// ==========================================
+
+// ==========================================
 // MATRIX SECURE LIBRARY FILE ACCESS API
 // ==========================================
 
