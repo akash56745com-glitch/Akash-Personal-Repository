@@ -1997,7 +1997,7 @@
       async function askAI(prompt) {
         try {
           const response = await fetch(
-            "https://matrix-backend-tmqi.onrender.com/chat",
+            "/api/chat",
             {
               method: "POST",
               credentials: "include",
@@ -2039,7 +2039,7 @@
         (window.location.hostname === "localhost" ||
           window.location.hostname === "127.0.0.1")
           ? "http://localhost:3000"
-          : "https://matrix-backend-tmqi.onrender.com";
+          : "/api";
 
       const toggleMemoryBtn =
         document.getElementById("toggleMemoryPanelBtn");
@@ -3517,7 +3517,7 @@
         }
         try {
           const response = await fetch(
-            "https://matrix-backend-tmqi.onrender.com/generate-image",
+            "/api/generate-image",
             {
               method: "POST",
               headers: {
@@ -3550,7 +3550,7 @@
       async function analyzeImage(prompt, image, mimeType) {
         try {
           const response = await fetch(
-            "	https://matrix-backend-tmqi.onrender.com/analyze-image",
+           "/api/analyze-image",
             {
               method: "POST",
               headers: {
@@ -4504,7 +4504,7 @@
         (window.location.hostname === "localhost" ||
           window.location.hostname === "127.0.0.1")
           ? "http://localhost:3000"
-          : "https://matrix-backend-tmqi.onrender.com";
+          : "/api";
 
       // SIGNUP
       signupForm.addEventListener("submit", async (e) => {
@@ -4817,7 +4817,7 @@
 
         try {
           const response = await fetch(
-            `https://matrix-backend-tmqi.onrender.com/search-music?q=${encodeURIComponent(q)}&type=${mediaSearchType}`
+            `/api/search-music?q=${encodeURIComponent(q)}&type=${mediaSearchType}`
           );
 
           const data = await response.json();
