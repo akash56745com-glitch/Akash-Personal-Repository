@@ -66,7 +66,7 @@ const libraryFileUpload = multer({
 
     limits: {
         fileSize: 100 * 1024 * 1024,
-        files: 1
+        files: 2
     },
 
     fileFilter: (req, file, callback) => {
@@ -89,14 +89,23 @@ const libraryFileUpload = multer({
 
         const extension = path.extname(file.originalname).toLowerCase();
 
-        if (
-            !allowedTypes.includes(file.mimetype) ||
-            !allowedExtensions.includes(extension)
-        ) {
+        const isCoverImage = file.fieldname === "cover";
+
+        const isValidCover =
+            isCoverImage &&
+            ["image/jpeg", "image/png", "image/webp"].includes(file.mimetype) &&
+            [".jpg", ".jpeg", ".png", ".webp"].includes(extension);
+
+        const isValidLibraryFile =
+            file.fieldname === "file" &&
+            allowedTypes.includes(file.mimetype) &&
+            allowedExtensions.includes(extension);
+
+        if (!isValidCover && !isValidLibraryFile) {
             return callback(
                 new Error("Unsupported Library file format.")
             );
-        }
+        } 
 
         callback(null, true);
     }
@@ -444,6 +453,28 @@ const libraryItemSchema = new mongoose.Schema({
     description: {
         type: String,
         default: ""
+    },
+
+    coverUrl: {
+        type: String,
+        default: ""
+    },
+
+    coverPublicId: {
+        type: String,
+        default: ""
+    },
+
+    groupTitle: {
+        type: String,
+        default: "",
+        trim: true
+    },
+
+    partNumber: {
+        type: Number,
+        default: 1,
+        min: 1
     },
 
     category: {
@@ -3455,7 +3486,10 @@ app.post("/library/upload", (req, res) => {
     }
 
     // Receive uploaded file
-    libraryFileUpload.single("file")(req, res, async (uploadError) => {
+    libraryFileUpload.fields([
+        { name: "file", maxCount: 1 },
+        { name: "cover", maxCount: 1 }
+    ])(req, res, async (uploadError) => {
 
         try {
 
@@ -3466,14 +3500,25 @@ app.post("/library/upload", (req, res) => {
                 });
             }
 
-            if (!req.file) {
+            const mainFile = req.files?.file?.[0];
+            const coverFile = req.files?.cover?.[0];
+
+            if (!mainFile) {
                 return res.status(400).json({
                     success: false,
                     message: "Please select a file."
                 });
             }
 
-            const { title, author, description, category, authorized } = req.body;
+            const {
+                title,
+                author,
+                description,
+                category,
+                authorized,
+                groupTitle,
+                partNumber
+            } = req.body;
 
             if (!title?.trim() || !author?.trim()) {
                 return res.status(400).json({
@@ -3497,7 +3542,7 @@ app.post("/library/upload", (req, res) => {
             }
 
             const extension = path.extname(
-                req.file.originalname
+                mainFile.originalname
             ).toLowerCase();
 
             const bookExtensions = [".pdf", ".epub"];
@@ -3514,7 +3559,12 @@ app.post("/library/upload", (req, res) => {
             }
 
             // Upload file to Cloudinary
-            const cloudResult = await uploadLibraryFile(req.file);
+            const cloudResult = await uploadLibraryFile(mainFile);
+            let coverResult = null;
+
+            if (coverFile) {
+                coverResult = await uploadLibraryFile(coverFile);
+            }
 
             // Save metadata in MongoDB
             const libraryItem = await LibraryItem.create({
@@ -3522,6 +3572,11 @@ app.post("/library/upload", (req, res) => {
                 title: title.trim().slice(0, 200),
                 author: author.trim().slice(0, 150),
                 description: (description || "").trim().slice(0, 2000),
+                coverUrl: coverResult?.secure_url || "",
+                coverPublicId: coverResult?.public_id || "",
+
+                groupTitle: (groupTitle || "").trim().slice(0, 200),
+                partNumber: Math.max(1, Number(partNumber) || 1),
 
                 category,
 
@@ -3529,7 +3584,7 @@ app.post("/library/upload", (req, res) => {
                 cloudinaryPublicId: cloudResult.public_id,
 
                 fileFormat: extension.substring(1),
-                fileSize: req.file.size,
+                fileSize: mainFile.size,
 
                 uploadedBy: req.session.userId,
 
