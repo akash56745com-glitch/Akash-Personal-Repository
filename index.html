@@ -1428,6 +1428,13 @@
 
         <input id="bookSearchInput" type="text" placeholder="Search books..."
           class="w-full p-3 rounded bg-slate-900 border border-violet-500/30 text-violet-100">
+
+        <select id="bookSortSelect" class="w-full p-3 rounded bg-slate-900 border border-violet-500/30 text-violet-100">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="title">Title (A-Z)</option>
+        </select>
+
         <input type="file" id="bookFileInput" accept=".pdf,.epub,application/pdf" class="hidden">
         <div id="bookFileInfo" class="text-xs text-violet-300 mt-2">
 
@@ -1487,6 +1494,13 @@
 
         <input id="audiobookSearchInput" type="text" placeholder="Search audiobooks..."
           class="w-full p-3 rounded bg-slate-900 border border-cyan-500/30 text-cyan-100">
+
+        <select id="audiobookSortSelect"
+          class="w-full p-3 rounded bg-slate-900 border border-cyan-500/30 text-cyan-100">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="title">Title (A-Z)</option>
+        </select>
 
         <input type="file" id="audiobookFileInput" accept=".mp3,.m4b,audio/mpeg,audio/mp4" class="hidden">
         <div id="audiobookFileInfo" class="text-xs text-cyan-300 mt-2"></div>
@@ -2244,6 +2258,35 @@
       const bookSearchInput = document.getElementById('bookSearchInput');
       const audiobookSearchInput = document.getElementById('audiobookSearchInput');
 
+      const bookSortSelect = document.getElementById('bookSortSelect');
+      const audiobookSortSelect = document.getElementById('audiobookSortSelect');
+
+      // SORT LIBRARY ITEMS
+      function sortLibraryItems(items, sortValue) {
+
+        const sorted = [...items];
+
+        if (sortValue === 'oldest') {
+          sorted.sort((a, b) =>
+            new Date(a.createdAt) - new Date(b.createdAt)
+          );
+
+        } else if (sortValue === 'title') {
+          sorted.sort((a, b) =>
+            a.title.localeCompare(b.title, undefined, {
+              sensitivity: 'base'
+            })
+          );
+
+        } else {
+          sorted.sort((a, b) =>
+            new Date(b.createdAt) - new Date(a.createdAt)
+          );
+        }
+
+        return sorted;
+      }
+
 
       // --- LOAD APPROVED LIBRARY ITEMS ---
 
@@ -2264,8 +2307,15 @@
             throw new Error(result.message || 'Could not load Library.');
           }
 
-          const books = result.items.filter(item => item.category === 'book');
-          const audiobooks = result.items.filter(item => item.category === 'audiobook');
+          const books = sortLibraryItems(
+            result.items.filter(item => item.category === 'book'),
+            bookSortSelect.value
+          );
+
+          const audiobooks = sortLibraryItems(
+            result.items.filter(item => item.category === 'audiobook'),
+            audiobookSortSelect.value
+          );
 
           booksList.innerHTML = books.length
             ? books.map(item => `
@@ -2353,17 +2403,20 @@
       }
 
       bookSearchInput.addEventListener('input', () => {
-        filterLibraryItems(bookSearchInput, document.getElementById('booksList'));
-
-        bookSearchInput.addEventListener('input', () => {
-          console.log('BOOK SEARCH:', bookSearchInput.value);
-
-          filterLibraryItems(bookSearchInput, document.getElementById('booksList'));
-        });
+        filterLibraryItems(bookSearchInput, booksList);
       });
 
       audiobookSearchInput.addEventListener('input', () => {
-        filterLibraryItems(audiobookSearchInput, document.getElementById('audiobooksList'));
+        filterLibraryItems(audiobookSearchInput, audiobooksList);
+      });
+
+      // SORT DROPDOWN EVENTS
+      bookSortSelect.addEventListener('change', () => {
+        loadApprovedLibraryItems();
+      });
+
+      audiobookSortSelect.addEventListener('change', () => {
+        loadApprovedLibraryItems();
       });
 
       // --- LIBRARY FILE PICKERS ---
