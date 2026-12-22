@@ -506,6 +506,10 @@
           class="px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-violet-500/40 bg-violet-500/10 text-violet-200 hover:border-violet-400 hover:bg-violet-500/20 transition">
           📚 PUBLIC LIBRARY
         </button>
+        <button id="communityBtn"
+          class="px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:border-emerald-400 hover:bg-emerald-500/20 transition">
+          ◈ COMMUNITY
+        </button>
       </div>
 
       <!-- Audio & Clock -->
@@ -1598,6 +1602,241 @@
 
 
   </div>
+
+  <!-- M.A.T.R.I.X. COMMUNITY -->
+  <div id="communityPanel"
+    class="hidden fixed inset-0 z-[80] w-screen h-[100dvh] max-h-[100dvh] overflow-y-auto overflow-x-hidden overscroll-contain p-4 sm:p-6 bg-[#02060f] font-mono-hud text-[11px] space-y-4">
+
+    <!-- COMMUNITY HEADER -->
+    <div class="flex items-center justify-between flex-wrap gap-2">
+
+      <span class="font-hud tracking-wider text-emerald-300 text-sm">
+        ◈ M.A.T.R.I.X. // COMMUNITY
+      </span>
+
+      <button id="backFromCommunityBtn"
+        class="px-3 py-2 rounded border border-emerald-400/40 text-emerald-300 hover:bg-emerald-500/20 transition">
+        ← BACK TO MATRIX
+      </button>
+
+    </div>
+
+    <p class="text-slate-400">
+      Connect, discuss doubts and share knowledge with other members.
+    </p>
+
+    <!-- COMMUNITY NAVIGATION -->
+    <div class="flex flex-wrap gap-2 p-3 rounded-lg border border-emerald-500/30 bg-slate-900/80">
+
+      <button id="communityDiscussionsTab"
+        class="px-4 py-2 rounded border border-emerald-400 bg-emerald-500/20 text-emerald-300">
+        PUBLIC DISCUSSIONS
+      </button>
+
+      <button id="communityChatsTab" class="px-4 py-2 rounded border border-cyan-400/40 text-cyan-300">
+        PRIVATE CHATS
+      </button>
+
+      <button id="communityGroupsTab" class="px-4 py-2 rounded border border-violet-400/40 text-violet-300">
+        GROUP CHATS
+      </button>
+
+    </div>
+
+    <!-- COMMUNITY CONTENT -->
+    <div id="communityContent" class="p-4 rounded-xl border border-emerald-500/30 bg-slate-900/40 space-y-4">
+
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <h2 class="text-lg font-hud tracking-widest text-emerald-300">
+          PUBLIC DISCUSSIONS
+        </h2>
+
+        <span class="text-emerald-400 text-xs">
+          ● COMMUNITY ACTIVE
+        </span>
+      </div>
+
+      <!-- CREATE DISCUSSION -->
+      <div class="p-4 rounded-lg border border-emerald-500/20 bg-slate-950/70 space-y-3">
+
+        <h3 class="text-emerald-300 font-bold">
+          START A DISCUSSION
+        </h3>
+
+        <input id="discussionTitleInput" type="text" maxlength="120" placeholder="Enter discussion title..."
+          class="w-full p-3 rounded bg-slate-900 border border-emerald-500/30 text-white">
+
+        <textarea id="discussionMessageInput" rows="4" maxlength="5000"
+          placeholder="Write your question or share your thoughts..."
+          class="w-full p-3 rounded bg-slate-900 border border-emerald-500/30 text-white"></textarea>
+
+        <div class="flex justify-between items-center flex-wrap gap-2">
+
+          <span class="text-slate-500 text-xs">
+            Share knowledge. Respect everyone.
+          </span>
+
+          <button id="publishDiscussionBtn"
+            class="px-4 py-2 rounded border border-emerald-400/40 bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30">
+            + PUBLISH DISCUSSION
+          </button>
+
+        </div>
+      </div>
+
+      <!-- DISCUSSION SEARCH -->
+      <input id="discussionSearchInput" type="text" placeholder="Search community discussions..."
+        class="w-full p-3 rounded bg-slate-950 border border-emerald-500/30 text-white">
+
+      <!-- DISCUSSIONS LIST -->
+      <div id="discussionsList" class="space-y-3">
+
+        <div class="p-4 rounded-lg border border-slate-700 bg-slate-950/60 text-slate-400 text-center">
+          No discussions available yet.
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- PRIVATE CHATS CONTENT -->
+    <div id="communityChatsContent" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+
+      <!-- MEMBERS LIST -->
+      <div class="hud-panel rounded-lg p-4">
+        <h3 class="text-cyan-300 font-hud mb-3">COMMUNITY MEMBERS</h3>
+
+        <input id="chatMemberSearch" type="text" placeholder="Search members..."
+          class="w-full p-2 mb-3 rounded bg-slate-900 border border-cyan-500/30 text-white">
+
+        <div id="chatMembersList" class="space-y-2">
+          <p class="text-slate-400">Loading members...</p>
+        </div>
+      </div>
+
+      <!-- CHAT WINDOW -->
+      <div class="hud-panel rounded-lg p-4 md:col-span-2">
+
+        <h3 id="privateChatUsername" class="text-cyan-300 font-hud mb-3">
+          SELECT A MEMBER
+        </h3>
+
+        <div id="privateMessagesList" class="h-80 overflow-y-auto space-y-3 p-2 border border-slate-700 rounded">
+          <p class="text-slate-400 text-center">
+            Select a member to start chatting.
+          </p>
+        </div>
+
+        <div class="flex gap-2 mt-3">
+          <input id="privateMessageInput" type="text" placeholder="Type your message..." maxlength="3000"
+            class="flex-1 min-w-0 p-2 rounded bg-slate-900 border border-cyan-500/30 text-white">
+
+          <button id="sendPrivateMessageBtn"
+            class="px-4 py-2 rounded bg-cyan-500/20 border border-cyan-400 text-cyan-300">
+            SEND
+          </button>
+        </div>
+
+      </div>
+    </div>
+    <!-- END PRIVATE CHATS CONTENT -->
+
+    <!-- GROUP CHATS CONTENT -->
+    <div id="communityGroupsContent" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+
+      <!-- GROUP LIST -->
+      <div class="hud-panel rounded-lg p-4 space-y-3">
+
+        <h3 class="text-violet-300 font-hud">
+          COMMUNITY GROUPS
+        </h3>
+
+        <button id="createCommunityGroupBtn"
+          class="w-full px-3 py-2 rounded border border-violet-400/40 bg-violet-500/20 text-violet-300">
+          + CREATE GROUP
+        </button>
+
+        <div id="communityGroupsList" class="space-y-2">
+          <p class="text-slate-400">Loading groups...</p>
+        </div>
+
+      </div>
+
+      <!-- GROUP CHAT WINDOW -->
+      <div class="hud-panel rounded-lg p-4 md:col-span-2">
+
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+
+          <h3 id="activeGroupName" class="text-violet-300 font-hud">
+            SELECT A GROUP
+          </h3>
+
+          <div class="flex gap-2">
+            <button id="renameGroupBtn"
+              class="hidden px-3 py-2 rounded border border-cyan-400/40 bg-cyan-500/10 text-cyan-300">
+              RENAME
+            </button>
+
+            <button id="deleteGroupBtn"
+              class="hidden px-3 py-2 rounded border border-red-400/40 bg-red-500/10 text-red-300">
+              DELETE
+            </button>
+            <button id="transferGroupOwnerBtn"
+              class="hidden px-3 py-2 rounded border border-amber-400/40 bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 transition">
+              TRANSFER OWNERSHIP
+            </button>
+          </div>
+
+        </div>
+
+        <!-- GROUP MEMBERS MANAGEMENT -->
+
+        <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
+
+          <span class="text-violet-300 font-hud">
+            GROUP MEMBERS
+          </span>
+
+          <button id="addGroupMemberBtn"
+            class="px-3 py-2 rounded border border-violet-400/40 bg-violet-500/20 text-violet-300">
+            + ADD MEMBER
+          </button>
+
+        </div>
+
+        <div id="groupMembersList" class="flex flex-wrap gap-2 mb-3">
+
+          <span class="text-slate-400">Select a group first.</span>
+
+        </div>
+
+        <div id="groupMessagesList" class="h-80 overflow-y-auto space-y-3 p-2 border border-slate-700 rounded">
+          <p class="text-slate-400 text-center">
+            Select a group to start chatting.
+          </p>
+        </div>
+
+        <div class="flex gap-2 mt-3">
+
+          <input id="groupMessageInput" type="text" placeholder="Type your group message..." maxlength="3000"
+            class="flex-1 min-w-0 p-2 rounded bg-slate-900 border border-violet-500/30 text-white">
+
+          <button id="sendGroupMessageBtn"
+            class="px-4 py-2 rounded bg-violet-500/20 border border-violet-400 text-violet-300">
+            SEND
+          </button>
+
+        </div>
+
+      </div>
+
+    </div>
+    <!-- END GROUP CHATS CONTENT -->
+
+  </div>
+  <!-- END M.A.T.R.I.X. COMMUNITY -->
+
   <!-- END PUBLIC LIBRARY -->
 
   <!-- Special Floating Mic Button -->
@@ -2014,6 +2253,1260 @@
 
         appendLog('M.A.T.R.I.X.', 'Returned to main dashboard.');
       });
+
+      // --- COMMUNITY PANEL CONTROLS ---
+
+      // ==========================================
+      // MATRIX COMMUNITY TAB SYSTEM
+      // ==========================================
+
+      const communityDiscussionsTab = document.getElementById('communityDiscussionsTab');
+      const communityChatsTab = document.getElementById('communityChatsTab');
+      const communityGroupsTab = document.getElementById('communityGroupsTab');
+      const communityContent = document.getElementById('communityContent');
+      const communityChatsContent = document.getElementById('communityChatsContent');
+      const communityGroupsContent = document.getElementById('communityGroupsContent');
+
+      const createCommunityGroupBtn = document.getElementById('createCommunityGroupBtn');
+      const communityGroupsList = document.getElementById('communityGroupsList');
+
+      const activeGroupName = document.getElementById('activeGroupName');
+      const renameGroupBtn = document.getElementById('renameGroupBtn');
+      const deleteGroupBtn = document.getElementById('deleteGroupBtn');
+      const transferGroupOwnerBtn = document.getElementById('transferGroupOwnerBtn');
+      const groupMessagesList = document.getElementById('groupMessagesList');
+
+      const groupMessageInput = document.getElementById('groupMessageInput');
+      const sendGroupMessageBtn = document.getElementById('sendGroupMessageBtn');
+      const addGroupMemberBtn = document.getElementById('addGroupMemberBtn');
+      const groupMembersList = document.getElementById('groupMembersList');
+
+      let communityGroups = [];
+      let activeGroupId = null;
+
+      let activeCommunityTab = 'discussions';
+
+      function switchCommunityTab(tab) {
+
+        activeCommunityTab = tab;
+
+        communityDiscussionsTab.classList.remove('bg-emerald-500/20', 'text-emerald-300');
+        communityChatsTab.classList.remove('bg-emerald-500/20', 'text-emerald-300');
+        communityGroupsTab.classList.remove('bg-emerald-500/20', 'text-emerald-300');
+
+        communityContent.classList.add('hidden');
+        communityChatsContent.classList.add('hidden');
+        communityGroupsContent.classList.add('hidden');
+
+        if (tab === 'discussions') {
+          communityDiscussionsTab.classList.add('bg-emerald-500/20', 'text-emerald-300');
+          communityContent.classList.remove('hidden');
+        }
+
+        if (tab === 'chats') {
+          communityChatsTab.classList.add('bg-emerald-500/20', 'text-emerald-300');
+          communityChatsContent.classList.remove('hidden');
+          loadCommunityMembers();
+        }
+
+        if (tab === 'groups') {
+          communityGroupsTab.classList.add('bg-violet-500/20', 'text-violet-300');
+          communityGroupsContent.classList.remove('hidden');
+          loadCommunityGroups();
+        }
+
+      }
+
+      communityDiscussionsTab.addEventListener('click', () => {
+        switchCommunityTab('discussions');
+      });
+
+      communityChatsTab.addEventListener('click', () => {
+        switchCommunityTab('chats');
+      });
+
+      communityGroupsTab.addEventListener('click', () => {
+        switchCommunityTab('groups');
+      });
+
+      // ==========================================
+      // END COMMUNITY TAB SYSTEM
+      // ==========================================
+
+      const communityBtn = document.getElementById('communityBtn');
+      const communityPanel = document.getElementById('communityPanel');
+      const backFromCommunityBtn = document.getElementById('backFromCommunityBtn');
+
+      communityBtn.addEventListener('click', () => {
+        communityPanel.classList.remove('hidden');
+        document.body.classList.add('overflow-hidden');
+
+        appendLog('M.A.T.R.I.X.', 'Community opened.');
+        loadCommunityDiscussions();
+      });
+
+      backFromCommunityBtn.addEventListener('click', () => {
+        communityPanel.classList.add('hidden');
+        document.body.classList.remove('overflow-hidden');
+
+        appendLog('M.A.T.R.I.X.', 'Returned to main dashboard.');
+      });
+
+      // ==========================================
+      // PRIVATE COMMUNITY CHAT ELEMENTS
+      // ==========================================
+
+      const chatMemberSearch = document.getElementById('chatMemberSearch');
+      const chatMembersList = document.getElementById('chatMembersList');
+      const privateChatUsername = document.getElementById('privateChatUsername');
+      const privateMessagesList = document.getElementById('privateMessagesList');
+      const privateMessageInput = document.getElementById('privateMessageInput');
+      const sendPrivateMessageBtn = document.getElementById('sendPrivateMessageBtn');
+
+      let communityMembers = [];
+      let activeChatUserId = null;
+
+      // ==========================================
+      // END PRIVATE CHAT ELEMENTS
+      // ==========================================
+
+      // ==========================================
+      // LOAD COMMUNITY MEMBERS
+      // ==========================================
+
+      async function loadCommunityMembers() {
+
+        try {
+          chatMembersList.innerHTML =
+            '<p class="text-slate-400">Loading members...</p>';
+
+          const response = await fetch(`${COMMUNITY_API_BASE}/community/members`, {
+            credentials: 'include'
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) throw new Error(data.message || 'Failed to load members');
+
+          communityMembers = data.members || [];
+
+          renderCommunityMembers();
+
+        } catch (error) {
+          console.error('COMMUNITY MEMBERS ERROR:', error);
+          chatMembersList.textContent = error.message;
+        }
+
+      }
+
+      // ==========================================
+      // LOAD COMMUNITY GROUPS
+      // ==========================================
+
+      async function loadCommunityGroups() {
+
+        try {
+
+          communityGroupsList.innerHTML =
+            '<p class="text-slate-400">Loading groups...</p>';
+
+          const response = await fetch(
+            `${COMMUNITY_API_BASE}/community/groups`,
+            { credentials: 'include' }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || 'Failed to load groups');
+          }
+
+          communityGroups = data.groups || [];
+
+          renderCommunityGroups();
+
+        } catch (error) {
+
+          console.error('COMMUNITY GROUPS ERROR:', error);
+          communityGroupsList.textContent = error.message;
+
+        }
+
+      }
+
+      // ==========================================
+      // RENDER COMMUNITY GROUPS
+      // ==========================================
+
+      function renderCommunityGroups() {
+
+        communityGroupsList.innerHTML = '';
+
+        if (communityGroups.length === 0) {
+          communityGroupsList.textContent = 'No groups available. Create one!';
+          return;
+        }
+
+        communityGroups.forEach(group => {
+
+          const button = document.createElement('button');
+
+          button.className =
+            'w-full text-left p-3 rounded border border-violet-500/30 bg-slate-900/60 text-violet-200 hover:bg-violet-500/10 transition';
+
+          button.textContent = group.name;
+
+          button.addEventListener('click', () => {
+            openCommunityGroup(group);
+          });
+
+          communityGroupsList.appendChild(button);
+
+        });
+
+      }
+
+      // ==========================================
+      // OPEN COMMUNITY GROUP
+      // ==========================================
+
+      async function openCommunityGroup(group) {
+
+        activeGroupId = group._id;
+        activeGroupName.textContent = group.name;
+
+        loadGroupMembers();
+
+        groupMessagesList.innerHTML =
+          '<p class="text-slate-400">Loading messages...</p>';
+
+        try {
+
+          const response = await fetch(
+            `${COMMUNITY_API_BASE}/community/groups/${group._id}/messages`,
+            { credentials: 'include' }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || 'Failed to load messages');
+          }
+
+          renderGroupMessages(data.messages || []);
+
+        } catch (error) {
+
+          console.error('GROUP CHAT ERROR:', error);
+          groupMessagesList.textContent = error.message;
+
+        }
+
+      }
+
+      // ==========================================
+      // LOAD GROUP MEMBERS
+      // ==========================================
+
+      async function loadGroupMembers() {
+
+        try {
+
+          groupMembersList.textContent = 'Loading members...';
+
+          const response = await fetch(
+            `${COMMUNITY_API_BASE}/community/groups/${activeGroupId}`,
+            { credentials: 'include' }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || 'Failed to load members');
+          }
+
+          const group = data.group;
+
+          groupMembersList.innerHTML = '';
+
+          (group.members || []).forEach(member => {
+
+            const badge = document.createElement('span');
+
+            badge.className =
+              'px-2 py-1 rounded border border-violet-500/30 bg-violet-500/10 text-violet-200';
+
+            badge.textContent = member.name || 'Member';
+
+            const ownerId = group.ownerId?._id || group.ownerId;
+
+            if (
+              String(ownerId) === String(window.matrixCurrentUser?._id) &&
+              String(member._id) !== String(ownerId)
+            ) {
+              badge.title = 'GROUP MEMBER';
+            }
+
+            badge.classList.add('inline-flex', 'items-center');
+
+            if (
+              String(ownerId) === String(window.matrixCurrentUser?._id) &&
+              String(member._id) !== String(ownerId)
+            ) {
+              const removeBtn = document.createElement('button');
+
+              removeBtn.textContent = '×';
+              removeBtn.className = 'ml-2 text-red-400 hover:text-red-300';
+              removeBtn.title = 'Remove member';
+
+              removeBtn.addEventListener('click', async (event) => {
+                event.stopPropagation();
+
+                if (!confirm(`Remove ${member.name} from this group?`)) return;
+
+                try {
+                  const response = await fetch(
+                    `${COMMUNITY_API_BASE}/community/groups/${activeGroupId}/members/${member._id}`,
+                    {
+                      method: 'DELETE',
+                      credentials: 'include'
+                    }
+                  );
+
+                  const result = await response.json();
+
+                  if (!response.ok) {
+                    throw new Error(result.message || 'Could not remove member');
+                  }
+
+                  await loadGroupMembers();
+
+                } catch (error) {
+                  console.error('REMOVE GROUP MEMBER ERROR:', error);
+                  alert(error.message);
+                }
+              });
+
+              badge.appendChild(removeBtn);
+            }
+
+            groupMembersList.appendChild(badge);
+
+          });
+
+          const ownerId = group.ownerId?._id || group.ownerId;
+
+          console.log('OWNER ID:', ownerId);
+          console.log('CURRENT USER ID:', window.matrixCurrentUser?._id);
+
+          const isOwner =
+            String(ownerId) === String(window.matrixCurrentUser?._id) ||
+            window.matrixCurrentUser?.isSuperAdmin === true;
+
+          addGroupMemberBtn.classList.toggle('hidden', !isOwner);
+
+          renameGroupBtn.classList.toggle('hidden', !isOwner);
+          deleteGroupBtn.classList.toggle('hidden', !isOwner);
+          transferGroupOwnerBtn.classList.toggle('hidden', !isOwner);
+
+        } catch (error) {
+
+          console.error('LOAD GROUP MEMBERS ERROR:', error);
+          groupMembersList.textContent = error.message;
+
+        }
+
+      }
+
+
+
+      // ==========================================
+      // RENDER GROUP MESSAGES
+      // ==========================================
+
+      function renderGroupMessages(messages) {
+
+        groupMessagesList.innerHTML = '';
+
+        if (messages.length === 0) {
+          groupMessagesList.textContent = 'No messages yet. Start the conversation!';
+          return;
+        }
+
+        messages.forEach(msg => {
+
+          const messageBox = document.createElement('div');
+
+          messageBox.className =
+            'p-3 rounded border border-violet-500/20 bg-slate-900/60';
+
+          const sender = document.createElement('p');
+          sender.className = 'text-violet-300 text-xs mb-1';
+          sender.textContent = msg.senderId?.name || 'Member';
+
+          const body = document.createElement('p');
+          body.className = 'text-white break-words';
+          body.textContent = msg.message;
+
+          messageBox.appendChild(sender);
+          messageBox.appendChild(body);
+
+          groupMessagesList.appendChild(messageBox);
+
+        });
+
+        groupMessagesList.scrollTop = groupMessagesList.scrollHeight;
+
+      }
+
+      // ==========================================
+      // ADD MEMBER TO GROUP
+      // ==========================================
+
+      async function addMemberToGroup() {
+
+        if (!activeGroupId) return;
+
+        try {
+
+          console.log('ADD MEMBER FUNCTION STARTED');
+
+          const response = await fetch(
+            `${COMMUNITY_API_BASE}/community/members`,
+            { credentials: 'include' }
+          );
+
+          console.log('MEMBERS API STATUS:', response.status);
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || 'Could not load members');
+          }
+
+          const members = data.members || [];
+
+          if (!members.length) {
+            alert('No community members available.');
+            return;
+          }
+
+          const choices = members.map((member, index) =>
+            `${index + 1}. ${member.name}`
+          ).join('\n');
+
+          const choice = prompt(
+            'Enter member number to add:\n\n' + choices
+          );
+
+          if (choice === null) return;
+
+          const index = Number(choice) - 1;
+
+          if (!Number.isInteger(index) || !members[index]) {
+            alert('Invalid member selection.');
+            return;
+          }
+
+          const addResponse = await fetch(
+            `${COMMUNITY_API_BASE}/community/groups/${activeGroupId}/members`,
+            {
+              method: 'POST',
+              credentials: 'include',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                memberId: members[index]._id
+              })
+            }
+          );
+
+          const result = await addResponse.json();
+
+          if (!addResponse.ok) {
+            throw new Error(result.message || 'Could not add member');
+          }
+
+          alert('MEMBER ADDED SUCCESSFULLY');
+
+          await loadGroupMembers();
+
+        } catch (error) {
+
+          console.error('ADD GROUP MEMBER ERROR:', error);
+          alert(error.message);
+
+        }
+
+      }
+
+      addGroupMemberBtn.addEventListener('click', () => {
+        console.log('ADD MEMBER BUTTON CLICKED');
+        addMemberToGroup();
+      });
+
+      renameGroupBtn.addEventListener('click', async () => {
+        if (!activeGroupId) return;
+
+        const newName = prompt('Enter new group name:');
+
+        if (!newName || !newName.trim()) return;
+
+        try {
+          const response = await fetch(
+            `${COMMUNITY_API_BASE}/community/groups/${activeGroupId}`,
+            {
+              method: 'PATCH',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name: newName.trim() })
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || 'Could not rename group');
+          }
+
+          activeGroupName.textContent = data.group.name;
+          await loadCommunityGroups();
+
+          alert('GROUP RENAMED SUCCESSFULLY');
+
+        } catch (error) {
+          console.error('RENAME GROUP ERROR:', error);
+          alert(error.message);
+        }
+      });
+
+      deleteGroupBtn.addEventListener('click', async () => {
+        if (!activeGroupId) return;
+
+        if (!confirm('Delete this group and all its messages? This cannot be undone.')) return;
+
+        try {
+          const response = await fetch(
+            `${COMMUNITY_API_BASE}/community/groups/${activeGroupId}`,
+            {
+              method: 'DELETE',
+              credentials: 'include'
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || 'Could not delete group');
+          }
+
+          activeGroupId = null;
+          activeGroupName.textContent = 'SELECT A GROUP';
+          groupMembersList.textContent = 'Select a group first.';
+          groupMessagesList.innerHTML =
+            '<p class="text-slate-400 text-center">Select a group to start chatting.</p>';
+
+          renameGroupBtn.classList.add('hidden');
+          deleteGroupBtn.classList.add('hidden');
+          addGroupMemberBtn.classList.add('hidden');
+
+          await loadCommunityGroups();
+
+          alert('GROUP DELETED SUCCESSFULLY');
+
+        } catch (error) {
+          console.error('DELETE GROUP ERROR:', error);
+          alert(error.message);
+        }
+      });
+
+      transferGroupOwnerBtn.addEventListener('click', async () => {
+        if (!activeGroupId) return;
+
+        try {
+          const response = await fetch(
+            `${COMMUNITY_API_BASE}/community/groups/${activeGroupId}`,
+            { credentials: 'include' }
+          );
+
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.message);
+
+          const members = (data.group.members || []).filter(
+            member => String(member._id) !== String(window.matrixCurrentUser?._id)
+          );
+
+          if (!members.length) {
+            alert('No other members available.');
+            return;
+          }
+
+          const choice = prompt(
+            'Select new owner by number:\n' +
+            members.map((member, index) =>
+              `${index + 1}. ${member.name}`
+            ).join('\n')
+          );
+
+          if (choice === null) return;
+
+          const selected = Number(choice);
+          if (!Number.isInteger(selected) || selected < 1 || selected > members.length) {
+            alert('Invalid selection.');
+            return;
+          }
+
+          const confirmed = confirm(
+            `Transfer ownership to ${members[selected - 1].name}?`
+          );
+          if (!confirmed) return;
+
+          const transferResponse = await fetch(
+            `${COMMUNITY_API_BASE}/community/groups/${activeGroupId}/owner`,
+            {
+              method: 'PATCH',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                newOwnerId: members[selected - 1]._id
+              })
+            }
+          );
+
+          const result = await transferResponse.json();
+          if (!transferResponse.ok) throw new Error(result.message);
+
+          await loadGroupMembers();
+          alert('GROUP OWNERSHIP TRANSFERRED SUCCESSFULLY');
+
+        } catch (error) {
+          console.error('TRANSFER OWNER ERROR:', error);
+          alert(error.message);
+        }
+      });
+
+      // ==========================================
+      // SEND GROUP MESSAGE
+      // ==========================================
+
+      async function sendGroupMessage() {
+
+        const message = groupMessageInput.value.trim();
+
+        if (!activeGroupId) {
+          alert('Please select a group first.');
+          return;
+        }
+
+        if (!message) return;
+
+        try {
+
+          sendGroupMessageBtn.disabled = true;
+
+          const response = await fetch(
+            `${COMMUNITY_API_BASE}/community/groups/${activeGroupId}/messages`,
+            {
+              method: 'POST',
+              credentials: 'include',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ message })
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || 'Message sending failed');
+          }
+
+          groupMessageInput.value = '';
+
+          await openCommunityGroup({
+            _id: activeGroupId,
+            name: activeGroupName.textContent
+          });
+
+        } catch (error) {
+
+          console.error('SEND GROUP MESSAGE ERROR:', error);
+          alert(error.message);
+
+        } finally {
+
+          sendGroupMessageBtn.disabled = false;
+
+        }
+
+      }
+
+      // GROUP MESSAGE EVENTS
+
+      sendGroupMessageBtn.addEventListener('click', sendGroupMessage);
+
+      groupMessageInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          sendGroupMessage();
+        }
+      });
+
+      // ==========================================
+      // CREATE COMMUNITY GROUP
+      // ==========================================
+
+      async function createCommunityGroup() {
+
+        const name = prompt('Enter group name:');
+
+        if (!name || !name.trim()) return;
+
+        const description = prompt('Enter group description:') || '';
+
+        try {
+
+          createCommunityGroupBtn.disabled = true;
+
+          const response = await fetch(
+            `${COMMUNITY_API_BASE}/community/groups`,
+            {
+              method: 'POST',
+              credentials: 'include',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                name: name.trim(),
+                description: description.trim()
+              })
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || 'Group creation failed');
+          }
+
+          alert('GROUP CREATED SUCCESSFULLY');
+
+          await loadCommunityGroups();
+
+        } catch (error) {
+
+          console.error('CREATE GROUP ERROR:', error);
+          alert(error.message);
+
+        } finally {
+
+          createCommunityGroupBtn.disabled = false;
+
+        }
+
+      }
+
+      createCommunityGroupBtn.addEventListener(
+        'click',
+        createCommunityGroup
+      );
+
+      // SEARCH COMMUNITY MEMBERS
+      chatMemberSearch.addEventListener('input', renderCommunityMembers);
+
+      // ==========================================
+      // RENDER COMMUNITY MEMBERS
+      // ==========================================
+
+      function renderCommunityMembers() {
+
+        const search = chatMemberSearch.value.toLowerCase();
+
+        const filteredMembers = communityMembers.filter(member =>
+          member.name.toLowerCase().includes(search)
+        );
+
+        chatMembersList.innerHTML = '';
+
+        if (filteredMembers.length === 0) {
+          chatMembersList.textContent = 'No members found.';
+          return;
+        }
+
+        filteredMembers.forEach(member => {
+
+          const button = document.createElement('button');
+
+          button.className =
+            'w-full text-left p-3 rounded border border-cyan-500/20 bg-slate-900/60 text-cyan-200 hover:bg-cyan-500/10 transition';
+
+          button.textContent = member.name;
+
+          button.addEventListener('click', () => {
+            openPrivateChat(member);
+          });
+
+          chatMembersList.appendChild(button);
+
+        });
+
+      }
+
+      // ==========================================
+      // OPEN PRIVATE CHAT
+      // ==========================================
+
+      async function openPrivateChat(member) {
+
+        activeChatUserId = member._id;
+        privateChatUsername.textContent = member.name;
+
+        privateMessagesList.textContent = 'Loading messages...';
+
+        try {
+
+          const response = await fetch(
+            `${COMMUNITY_API_BASE}/community/messages/${member._id}`,
+            { credentials: 'include' }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || 'Failed to load messages');
+          }
+
+          renderPrivateMessages(data.messages || []);
+
+        } catch (error) {
+          console.error('PRIVATE CHAT ERROR:', error);
+          privateMessagesList.textContent = error.message;
+        }
+
+      }
+
+      // ==========================================
+      // RENDER PRIVATE MESSAGES
+      // ==========================================
+
+      function renderPrivateMessages(messages) {
+
+        privateMessagesList.innerHTML = '';
+
+        if (messages.length === 0) {
+          privateMessagesList.textContent = 'No messages yet. Start chatting!';
+          return;
+        }
+
+        messages.forEach(msg => {
+
+          const messageBox = document.createElement('div');
+
+          const isMine = String(msg.senderId) === String(window.matrixCurrentUser?._id);
+
+          messageBox.className = isMine
+            ? 'flex justify-end'
+            : 'flex justify-start';
+
+          const bubble = document.createElement('div');
+
+          bubble.className = isMine
+            ? 'max-w-[80%] p-3 rounded-lg bg-cyan-500/20 border border-cyan-400/30 text-cyan-100'
+            : 'max-w-[80%] p-3 rounded-lg bg-slate-800 border border-slate-600 text-white';
+
+          bubble.textContent = msg.message;
+
+          messageBox.appendChild(bubble);
+          privateMessagesList.appendChild(messageBox);
+
+        });
+
+        privateMessagesList.scrollTop = privateMessagesList.scrollHeight;
+
+      }
+
+      // ==========================================
+      // SEND PRIVATE MESSAGE
+      // ==========================================
+
+      async function sendPrivateMessage() {
+
+        const message = privateMessageInput.value.trim();
+
+        if (!activeChatUserId || !message) return;
+
+        sendPrivateMessageBtn.disabled = true;
+
+        try {
+
+          const response = await fetch(
+            `${COMMUNITY_API_BASE}/community/messages/${activeChatUserId}`,
+            {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ message })
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || 'Message send failed');
+          }
+
+          privateMessageInput.value = '';
+          await openPrivateChat({
+            _id: activeChatUserId,
+            name: privateChatUsername.textContent
+          });
+
+        } catch (error) {
+          alert(error.message);
+        } finally {
+          sendPrivateMessageBtn.disabled = false;
+        }
+
+      }
+
+      // PRIVATE CHAT EVENT LISTENERS
+
+      sendPrivateMessageBtn.addEventListener('click', sendPrivateMessage);
+
+      privateMessageInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          sendPrivateMessage();
+        }
+      });
+
+      // --- COMMUNITY DISCUSSION ELEMENTS ---
+
+      const discussionTitleInput = document.getElementById('discussionTitleInput');
+      const discussionMessageInput = document.getElementById('discussionMessageInput');
+      const publishDiscussionBtn = document.getElementById('publishDiscussionBtn');
+      const discussionSearchInput = document.getElementById('discussionSearchInput');
+      const discussionsList = document.getElementById('discussionsList');
+
+      let communityDiscussions = [];
+
+      // LOAD DISCUSSIONS FROM MONGODB
+
+      async function loadCommunityDiscussions() {
+
+        try {
+
+          discussionsList.innerHTML = `
+      <p class="text-slate-400 text-center p-4">
+        Loading discussions...
+      </p>
+    `;
+
+          const response = await fetch(
+            `${COMMUNITY_API_BASE}/community/discussions`,
+            {
+              method: 'GET',
+              credentials: 'include'
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || 'Could not load discussions.');
+          }
+
+          communityDiscussions = data.discussions || [];
+
+          renderDiscussions();
+
+        } catch (error) {
+
+          console.error('COMMUNITY LOAD ERROR:', error);
+
+          discussionsList.innerHTML = `
+      <p class="text-red-400 text-center p-4">
+        ${escapeHTML(error.message)}
+      </p>
+    `;
+
+        }
+
+      }
+
+      // RENDER DISCUSSIONS
+
+      function renderDiscussions() {
+
+        const search = discussionSearchInput.value.toLowerCase().trim();
+
+        const filtered = communityDiscussions.filter(item =>
+          item.title.toLowerCase().includes(search) ||
+          item.message.toLowerCase().includes(search)
+        );
+
+        if (!filtered.length) {
+          discussionsList.innerHTML = `
+      <div class="p-4 text-center text-slate-400">
+        No discussions found.
+      </div>
+    `;
+          return;
+        }
+
+        discussionsList.innerHTML = filtered.map(item => `
+
+    <div class="p-4 rounded-lg border border-emerald-500/30 bg-slate-950/70">
+
+      <h3 class="text-emerald-300 font-bold text-sm">
+        ${escapeHTML(item.title)}
+      </h3>
+
+      <p class="text-slate-300 mt-2 whitespace-pre-wrap">
+        ${escapeHTML(item.message)}
+      </p>
+
+      ${item.isOwner ? `
+  <button
+    data-delete-discussion="${item.id}"
+    class="mt-3 px-3 py-2 rounded border border-red-500/40 bg-red-500/10 text-red-300 hover:bg-red-500/20">
+    🗑 DELETE MY DISCUSSION
+  </button>
+` : ''}
+
+<div class="flex justify-between flex-wrap gap-2 mt-3 text-[10px] text-slate-500">
+  <span>By ${escapeHTML(item.author || 'Community Member')}</span>
+  <span>${new Date(item.createdAt).toLocaleString()}</span>
+</div>
+
+      <div class="flex justify-between flex-wrap gap-2 mt-3 text-[10px] text-slate-500">
+        
+        <span>By ${escapeHTML(item.author || 'Community Member')}</span>
+        <span>${new Date(item.createdAt).toLocaleString()}</span>
+      </div>
+
+      <!-- REPLIES -->
+
+      <div class="mt-4 pt-3 border-t border-emerald-500/20">
+
+        <h4 class="text-emerald-300 font-bold mb-3">
+          REPLIES (${(item.replies || []).length})
+        </h4>
+
+        ${(item.replies || []).map(reply => `
+
+          <div class="p-3 mb-2 rounded border border-slate-700 bg-slate-900/70">
+
+            <p class="text-slate-300 whitespace-pre-wrap">
+              ${escapeHTML(reply.message)}
+            </p>
+
+            <div class="text-[10px] text-slate-500 mt-2">
+              By ${escapeHTML(reply.author || 'Community Member')}
+            </div>
+
+          </div>
+
+        `).join('')}
+
+        <!-- REPLY INPUT -->
+
+        <textarea
+          data-reply-input="${item.id}"
+          rows="2"
+          maxlength="2000"
+          placeholder="Write your reply..."
+          class="w-full mt-2 p-3 rounded bg-slate-900 border border-emerald-500/30 text-white outline-none">
+        </textarea>
+
+        <button
+          data-reply-btn="${item.id}"
+          class="mt-2 px-4 py-2 rounded border border-emerald-400/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20">
+          ↳ POST REPLY
+        </button>
+
+      </div>
+
+    </div>
+
+  `).join('');
+
+      }
+
+      // PUBLISH DISCUSSION TO MONGODB
+
+      publishDiscussionBtn.addEventListener('click', async () => {
+
+        const title = discussionTitleInput.value.trim();
+        const message = discussionMessageInput.value.trim();
+
+        if (!title || !message) {
+          alert('Please enter both title and message.');
+          return;
+        }
+
+        publishDiscussionBtn.disabled = true;
+        publishDiscussionBtn.textContent = 'PUBLISHING...';
+
+        try {
+
+          const response = await fetch(
+            `${COMMUNITY_API_BASE}/community/discussions`,
+            {
+              method: 'POST',
+              credentials: 'include',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                title,
+                message
+              })
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || 'Discussion publishing failed.');
+          }
+
+          discussionTitleInput.value = '';
+          discussionMessageInput.value = '';
+
+          await loadCommunityDiscussions();
+
+          appendLog('M.A.T.R.I.X.', 'Discussion saved to MongoDB.');
+
+        } catch (error) {
+
+          console.error('COMMUNITY PUBLISH ERROR:', error);
+
+          alert(error.message);
+
+        } finally {
+
+          publishDiscussionBtn.disabled = false;
+          publishDiscussionBtn.textContent = '+ PUBLISH DISCUSSION';
+
+        }
+
+      });
+
+      discussionSearchInput.addEventListener('input', renderDiscussions);
+
+      // POST COMMUNITY REPLY
+
+      discussionsList.addEventListener('click', async (event) => {
+
+        const button = event.target.closest('[data-reply-btn]');
+
+        if (!button) return;
+
+        const discussionId = button.dataset.replyBtn;
+
+        const input = discussionsList.querySelector(
+          `[data-reply-input="${discussionId}"]`
+        );
+
+        const message = input.value.trim();
+
+        if (!message) {
+          alert('Please write a reply first.');
+          return;
+        }
+
+        button.disabled = true;
+        button.textContent = 'POSTING...';
+
+        try {
+
+          const response = await fetch(
+            `${COMMUNITY_API_BASE}/community/discussions/${discussionId}/replies`,
+            {
+              method: 'POST',
+              credentials: 'include',
+              headers: {
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ message })
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || 'Reply failed.');
+          }
+
+          await loadCommunityDiscussions();
+
+          appendLog('M.A.T.R.I.X.', 'Community reply published.');
+
+        } catch (error) {
+
+          console.error('COMMUNITY REPLY ERROR:', error);
+          alert(error.message);
+
+        } finally {
+
+          button.disabled = false;
+          button.textContent = '↳ POST REPLY';
+
+        }
+
+      });
+
+      // DELETE OWN DISCUSSION
+
+      discussionsList.addEventListener('click', async (event) => {
+
+        const button = event.target.closest('[data-delete-discussion]');
+
+        if (!button) return;
+
+        const discussionId = button.dataset.deleteDiscussion;
+
+        const confirmed = confirm(
+          'Are you sure you want to delete this discussion?'
+        );
+
+        if (!confirmed) return;
+
+        button.disabled = true;
+        button.textContent = 'DELETING...';
+
+        try {
+
+          const response = await fetch(
+            `${COMMUNITY_API_BASE}/community/discussions/${discussionId}`,
+            {
+              method: 'DELETE',
+              credentials: 'include'
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || 'Deletion failed.');
+          }
+
+          await loadCommunityDiscussions();
+
+          appendLog('M.A.T.R.I.X.', 'Discussion deleted.');
+
+        } catch (error) {
+
+          console.error('COMMUNITY DELETE ERROR:', error);
+          alert(error.message);
+
+        }
+
+      });
+
+      // --- END COMMUNITY DISCUSSIONS ---
+
 
       // --- ADMIN REVIEW SYSTEM ---
 
@@ -3195,6 +4688,12 @@
       // ==========================================
 
       const MEMORY_API_BASE =
+        (window.location.hostname === "localhost" ||
+          window.location.hostname === "127.0.0.1")
+          ? "http://localhost:3000"
+          : "/api";
+
+      const COMMUNITY_API_BASE =
         (window.location.hostname === "localhost" ||
           window.location.hostname === "127.0.0.1")
           ? "http://localhost:3000"
@@ -5739,6 +7238,7 @@
           }
 
           window.matrixIsAuthenticated = true;
+          window.matrixCurrentUser = data.user;
           syncAuthButtons();
 
           authStatus.textContent = "Login successful!";
@@ -5776,6 +7276,7 @@
           if (data.loggedIn) {
 
             window.matrixIsAuthenticated = true;
+            window.matrixCurrentUser = data.user;
             syncAuthButtons();
 
             appendLog(

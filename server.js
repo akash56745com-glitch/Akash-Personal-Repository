@@ -166,7 +166,7 @@ app.use(session({
     cookie: {
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
-        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+        sameSite: "lax",
         maxAge: 30 * 24 * 60 * 60 * 1000
     }
 }));
@@ -198,6 +198,204 @@ const userSchema = new mongoose.Schema({
 });
 
 const User = mongoose.model("User", userSchema);
+
+// ==========================================
+// MATRIX COMMUNITY DISCUSSION MODEL
+// ==========================================
+
+const communityDiscussionSchema = new mongoose.Schema({
+
+    authorId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+        index: true
+    },
+
+    title: {
+        type: String,
+        required: true,
+        trim: true,
+        maxlength: 120
+    },
+
+    message: {
+        type: String,
+        required: true,
+        trim: true,
+        maxlength: 5000
+    },
+    replies: [{
+        authorId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true
+        },
+
+        message: {
+            type: String,
+            required: true,
+            trim: true,
+            maxlength: 2000
+        },
+
+        createdAt: {
+            type: Date,
+            default: Date.now
+        }
+    }]
+
+}, {
+    timestamps: true
+});
+
+communityDiscussionSchema.index({
+    createdAt: -1
+});
+
+const CommunityDiscussion = mongoose.model(
+    "CommunityDiscussion",
+    communityDiscussionSchema
+);
+
+// ==========================================
+// END COMMUNITY DISCUSSION MODEL
+// ==========================================
+
+// ==========================================
+// MATRIX COMMUNITY - PRIVATE CHAT MODEL
+// ==========================================
+
+const communityMessageSchema = new mongoose.Schema({
+
+    senderId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+        index: true
+    },
+
+    receiverId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+        index: true
+    },
+
+    message: {
+        type: String,
+        required: true,
+        trim: true,
+        maxlength: 3000
+    }
+
+}, {
+    timestamps: true
+});
+
+communityMessageSchema.index({
+    senderId: 1,
+    receiverId: 1,
+    createdAt: -1
+});
+
+communityMessageSchema.index({
+    receiverId: 1,
+    senderId: 1,
+    createdAt: -1
+});
+
+const CommunityMessage = mongoose.model(
+    "CommunityMessage",
+    communityMessageSchema
+);
+
+// ==========================================
+// MATRIX COMMUNITY GROUP CHAT MODEL
+// ==========================================
+
+const communityGroupSchema = new mongoose.Schema({
+
+    name: {
+        type: String,
+        required: true,
+        trim: true,
+        maxlength: 60
+    },
+
+    description: {
+        type: String,
+        trim: true,
+        maxlength: 300
+    },
+
+    ownerId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    },
+
+    members: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User"
+    }]
+
+}, {
+    timestamps: true
+});
+
+const CommunityGroup = mongoose.model(
+    "CommunityGroup",
+    communityGroupSchema
+);
+
+// ==========================================
+// COMMUNITY GROUP MESSAGE MODEL
+// ==========================================
+
+const communityGroupMessageSchema = new mongoose.Schema({
+
+    groupId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "CommunityGroup",
+        required: true,
+        index: true
+    },
+
+    senderId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    },
+
+    message: {
+        type: String,
+        required: true,
+        trim: true,
+        maxlength: 3000
+    }
+
+}, {
+    timestamps: true
+});
+
+communityGroupMessageSchema.index({
+    groupId: 1,
+    createdAt: -1
+});
+
+const CommunityGroupMessage = mongoose.model(
+    "CommunityGroupMessage",
+    communityGroupMessageSchema
+);
+
+// ==========================================
+// END COMMUNITY GROUP CHAT MODEL
+// ==========================================
+
+// ==========================================
+// END COMMUNITY PRIVATE CHAT MODEL
+// ==========================================
 
 // MATRIX CONVERSATION MEMORY MODEL
 const chatMessageSchema = new mongoose.Schema({
@@ -1244,8 +1442,10 @@ app.get("/auth/me", async (req, res) => {
         res.json({
             loggedIn: true,
             user: {
+                _id: user._id,
                 name: user.name,
-                email: user.email
+                email: user.email,
+                isSuperAdmin: isMatrixSuperAdmin(user._id)
             }
         });
 
@@ -1256,6 +1456,52 @@ app.get("/auth/me", async (req, res) => {
         });
     }
 });
+
+// ==========================================
+// MATRIX COMMUNITY AUTHENTICATION
+// ==========================================
+
+async function requireCommunityLogin(req, res, next) {
+
+    try {
+
+        if (!req.session?.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login to access Community."
+            });
+        }
+
+        const user = await User.findById(
+            req.session.userId
+        ).select("_id name").lean();
+
+        if (!user) {
+            return res.status(401).json({
+                success: false,
+                message: "Invalid user session."
+            });
+        }
+
+        req.communityUser = user;
+
+        next();
+
+    } catch (error) {
+
+        console.error("COMMUNITY AUTH ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Community authentication failed."
+        });
+
+    }
+}
+
+function isMatrixSuperAdmin(userId) {
+    return String(userId) === String(process.env.MATRIX_SUPER_ADMIN_ID);
+}
 
 // USER LOGOUT API
 app.post("/auth/logout", (req, res) => {
@@ -1279,6 +1525,1032 @@ app.post("/auth/logout", (req, res) => {
         });
     });
 });
+
+// ==========================================
+// MATRIX COMMUNITY - CREATE DISCUSSION
+// ==========================================
+
+app.post("/community/discussions", requireCommunityLogin, async (req, res) => {
+
+    try {
+
+        const { title, message } = req.body;
+
+        if (!title?.trim() || !message?.trim()) {
+            return res.status(400).json({
+                success: false,
+                message: "Title and message are required."
+            });
+        }
+
+        if (title.trim().length > 120 || message.trim().length > 5000) {
+            return res.status(400).json({
+                success: false,
+                message: "Discussion content is too long."
+            });
+        }
+
+        const discussion = await CommunityDiscussion.create({
+            authorId: req.communityUser._id,
+            title: title.trim(),
+            message: message.trim()
+        });
+
+        res.status(201).json({
+            success: true,
+            message: "Discussion published successfully.",
+            discussion: {
+                id: discussion._id,
+                title: discussion.title,
+                message: discussion.message,
+                author: req.communityUser.name,
+                createdAt: discussion.createdAt
+            }
+        });
+
+    } catch (error) {
+
+        console.error("COMMUNITY CREATE ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Could not publish discussion."
+        });
+
+    }
+
+});
+
+// ==========================================
+// MATRIX COMMUNITY - FETCH DISCUSSIONS
+// ==========================================
+
+app.get("/community/discussions", requireCommunityLogin, async (req, res) => {
+
+    try {
+
+        const discussions = await CommunityDiscussion.find()
+            .populate("authorId", "name")
+            .populate("replies.authorId", "name")
+            .sort({ createdAt: -1 })
+            .limit(100)
+            .lean();
+
+        res.json({
+            success: true,
+            discussions: discussions.map(item => ({
+                id: item._id,
+                title: item.title,
+                message: item.message,
+                author: item.authorId?.name || "Unknown Member",
+                isOwner: item.authorId?._id?.toString() === req.communityUser._id.toString(),
+
+                replies: (item.replies || []).map(reply => ({
+                    id: reply._id,
+                    message: reply.message,
+                    author: reply.authorId?.name || "Unknown Member",
+                    createdAt: reply.createdAt
+                })),
+                createdAt: item.createdAt
+            }))
+        });
+
+    } catch (error) {
+
+        console.error("COMMUNITY FETCH ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Could not load discussions."
+        });
+
+    }
+
+});
+
+// ==========================================
+// MATRIX COMMUNITY - ADD DISCUSSION REPLY
+// ==========================================
+
+app.post(
+    "/community/discussions/:id/replies",
+    requireCommunityLogin,
+    async (req, res) => {
+
+        try {
+
+            const { message } = req.body;
+            const discussionId = req.params.id;
+
+            if (!mongoose.Types.ObjectId.isValid(discussionId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid discussion ID."
+                });
+            }
+
+            if (!message?.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Reply cannot be empty."
+                });
+            }
+
+            if (message.trim().length > 2000) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Reply is too long."
+                });
+            }
+
+            const discussion = await CommunityDiscussion.findById(
+                discussionId
+            );
+
+            if (!discussion) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Discussion not found."
+                });
+            }
+
+            discussion.replies.push({
+                authorId: req.communityUser._id,
+                message: message.trim()
+            });
+
+            await discussion.save();
+
+            res.status(201).json({
+                success: true,
+                message: "Reply added successfully."
+            });
+
+        } catch (error) {
+
+            console.error("COMMUNITY REPLY ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Could not add reply."
+            });
+
+        }
+
+    }
+);
+
+// ==========================================
+// MATRIX COMMUNITY - DELETE OWN DISCUSSION
+// ==========================================
+
+app.delete(
+    "/community/discussions/:id",
+    requireCommunityLogin,
+    async (req, res) => {
+
+        try {
+
+            const discussionId = req.params.id;
+
+            if (!mongoose.Types.ObjectId.isValid(discussionId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid discussion ID."
+                });
+            }
+
+            const discussion = await CommunityDiscussion.findOne({
+                _id: discussionId,
+                authorId: req.communityUser._id
+            });
+
+            if (!discussion) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Discussion not found or you are not the owner."
+                });
+            }
+
+            await discussion.deleteOne();
+
+            res.json({
+                success: true,
+                message: "Discussion deleted successfully."
+            });
+
+        } catch (error) {
+
+            console.error("COMMUNITY DELETE ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Could not delete discussion."
+            });
+
+        }
+
+    }
+);
+
+// ==========================================
+// MATRIX COMMUNITY - PRIVATE CHAT APIs
+// ==========================================
+
+// GET COMMUNITY MEMBERS
+app.get(
+    "/community/members",
+    requireCommunityLogin,
+    async (req, res) => {
+
+        try {
+
+            const members = await User.find({
+                _id: { $ne: req.communityUser._id }
+            })
+                .select("_id name")
+                .sort({ name: 1 })
+                .lean();
+
+            res.json({
+                success: true,
+                members
+            });
+
+        } catch (error) {
+
+            console.error("COMMUNITY MEMBERS ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Could not load community members."
+            });
+
+        }
+
+    }
+);
+
+
+// GET PRIVATE CONVERSATION
+app.get(
+    "/community/messages/:userId",
+    requireCommunityLogin,
+    async (req, res) => {
+
+        try {
+
+            const otherUserId = req.params.userId;
+
+            if (!mongoose.Types.ObjectId.isValid(otherUserId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid member ID."
+                });
+            }
+
+            if (otherUserId === req.communityUser._id.toString()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid conversation."
+                });
+            }
+
+            const otherUser = await User.findById(otherUserId)
+                .select("_id name")
+                .lean();
+
+            if (!otherUser) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Member not found."
+                });
+            }
+
+            const messages = await CommunityMessage.find({
+                $or: [
+                    {
+                        senderId: req.communityUser._id,
+                        receiverId: otherUserId
+                    },
+                    {
+                        senderId: otherUserId,
+                        receiverId: req.communityUser._id
+                    }
+                ]
+            })
+                .sort({ createdAt: -1 })
+                .limit(200)
+                .lean();
+
+            res.json({
+                success: true,
+                member: otherUser,
+                messages: messages.reverse().map(item => ({
+                    id: item._id,
+                    senderId: item.senderId,
+                    receiverId: item.receiverId,
+                    message: item.message,
+                    createdAt: item.createdAt
+                }))
+            });
+
+        } catch (error) {
+
+            console.error("COMMUNITY CHAT FETCH ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Could not load conversation."
+            });
+
+        }
+
+    }
+);
+
+
+// SEND PRIVATE MESSAGE
+app.post(
+    "/community/messages/:userId",
+    requireCommunityLogin,
+    async (req, res) => {
+
+        try {
+
+            const receiverId = req.params.userId;
+            const { message } = req.body;
+
+            if (!mongoose.Types.ObjectId.isValid(receiverId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid receiver ID."
+                });
+            }
+
+            if (receiverId === req.communityUser._id.toString()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "You cannot message yourself."
+                });
+            }
+
+            if (!message?.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Message cannot be empty."
+                });
+            }
+
+            if (message.trim().length > 3000) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Message is too long."
+                });
+            }
+
+            const receiver = await User.findById(receiverId)
+                .select("_id")
+                .lean();
+
+            if (!receiver) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Receiver not found."
+                });
+            }
+
+            const newMessage = await CommunityMessage.create({
+                senderId: req.communityUser._id,
+                receiverId,
+                message: message.trim()
+            });
+
+            res.status(201).json({
+                success: true,
+                message: "Message sent successfully.",
+                data: {
+                    id: newMessage._id,
+                    senderId: newMessage.senderId,
+                    receiverId: newMessage.receiverId,
+                    message: newMessage.message,
+                    createdAt: newMessage.createdAt
+                }
+            });
+
+        } catch (error) {
+
+            console.error("COMMUNITY MESSAGE SEND ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Could not send message."
+            });
+
+        }
+
+    }
+);
+
+// ==========================================
+// END COMMUNITY PRIVATE CHAT APIs
+// ==========================================
+
+// ==========================================
+// CREATE COMMUNITY GROUP
+// ==========================================
+
+app.post(
+    "/community/groups",
+    requireCommunityLogin,
+    async (req, res) => {
+
+        try {
+
+            const { name, description } = req.body;
+
+            if (!name?.trim()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Group name is required."
+                });
+            }
+
+            if (name.trim().length > 60) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Group name is too long."
+                });
+            }
+
+            const group = await CommunityGroup.create({
+                name: name.trim(),
+                description: description?.trim() || "",
+                ownerId: req.communityUser._id,
+                members: [req.communityUser._id]
+            });
+
+            res.status(201).json({
+                success: true,
+                message: "Group created successfully.",
+                group
+            });
+
+        } catch (error) {
+
+            console.error("CREATE GROUP ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Could not create group."
+            });
+
+        }
+
+    }
+);
+
+// ==========================================
+// END CREATE COMMUNITY GROUP
+// ==========================================
+
+// ==========================================
+// GET COMMUNITY GROUPS
+// ==========================================
+
+app.get(
+    "/community/groups",
+    requireCommunityLogin,
+    async (req, res) => {
+
+        try {
+
+            const groups = await CommunityGroup.find({
+                members: req.communityUser._id
+            })
+                .populate("ownerId", "name")
+                .sort({ createdAt: -1 })
+                .lean();
+
+            res.json({
+                success: true,
+                groups
+            });
+
+        } catch (error) {
+
+            console.error("LOAD GROUPS ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Could not load groups."
+            });
+
+        }
+
+    }
+);
+
+// ==========================================
+// END GET COMMUNITY GROUPS
+// ==========================================
+
+// ==========================================
+// GET GROUP DETAILS
+// ==========================================
+
+app.get(
+    "/community/groups/:groupId",
+    requireCommunityLogin,
+    async (req, res) => {
+
+        try {
+
+            const { groupId } = req.params;
+
+            if (!mongoose.Types.ObjectId.isValid(groupId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid group ID."
+                });
+            }
+
+            const group = await CommunityGroup.findOne({
+                _id: groupId,
+                members: req.communityUser._id
+            })
+                .populate("ownerId", "name")
+                .populate("members", "name")
+                .lean();
+
+            if (!group) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Group not found or access denied."
+                });
+            }
+
+            res.json({
+                success: true,
+                group
+            });
+
+        } catch (error) {
+
+            console.error("GROUP DETAILS ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Could not load group details."
+            });
+
+        }
+
+    }
+);
+
+// ==========================================
+// SEND GROUP MESSAGE
+// ==========================================
+
+app.post(
+    "/community/groups/:groupId/messages",
+    requireCommunityLogin,
+    async (req, res) => {
+
+        try {
+
+            const { groupId } = req.params;
+            const { message } = req.body;
+
+            if (!mongoose.Types.ObjectId.isValid(groupId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid group ID."
+                });
+            }
+
+            if (!message?.trim() || message.trim().length > 3000) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Message must contain 1–3000 characters."
+                });
+            }
+
+            const group = await CommunityGroup.findOne({
+                _id: groupId,
+                members: req.communityUser._id
+            });
+
+            if (!group) {
+                return res.status(403).json({
+                    success: false,
+                    message: "You are not a member of this group."
+                });
+            }
+
+            const newMessage = await CommunityGroupMessage.create({
+                groupId,
+                senderId: req.communityUser._id,
+                message: message.trim()
+            });
+
+            res.status(201).json({
+                success: true,
+                message: "Group message sent.",
+                data: newMessage
+            });
+
+        } catch (error) {
+
+            console.error("GROUP MESSAGE SEND ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Could not send group message."
+            });
+
+        }
+
+    }
+);
+
+// ==========================================
+// END SEND GROUP MESSAGE
+// ==========================================
+
+// ==========================================
+// GET GROUP MESSAGES
+// ==========================================
+
+app.get(
+    "/community/groups/:groupId/messages",
+    requireCommunityLogin,
+    async (req, res) => {
+
+        try {
+
+            const { groupId } = req.params;
+
+            if (!mongoose.Types.ObjectId.isValid(groupId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid group ID."
+                });
+            }
+
+            const group = await CommunityGroup.findOne({
+                _id: groupId,
+                members: req.communityUser._id
+            }).select("_id");
+
+            if (!group) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Group access denied."
+                });
+            }
+
+            const messages = await CommunityGroupMessage.find({
+                groupId
+            })
+                .populate("senderId", "name")
+                .sort({ createdAt: 1 })
+                .limit(200)
+                .lean();
+
+            res.json({
+                success: true,
+                messages
+            });
+
+        } catch (error) {
+
+            console.error("LOAD GROUP MESSAGES ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Could not load group messages."
+            });
+
+        }
+
+    }
+);
+
+// ==========================================
+// END GET GROUP MESSAGES
+// ==========================================
+
+// ==========================================
+// ADD MEMBER TO COMMUNITY GROUP
+// ==========================================
+
+// TRANSFER GROUP OWNERSHIP
+app.patch("/community/groups/:groupId/owner", requireCommunityLogin, async (req, res) => {
+    try {
+        const { groupId } = req.params;
+        const { newOwnerId } = req.body;
+
+        if (
+            !mongoose.Types.ObjectId.isValid(groupId) ||
+            !mongoose.Types.ObjectId.isValid(newOwnerId)
+        ) {
+            return res.status(400).json({ message: "Invalid ID" });
+        }
+
+        const group = await CommunityGroup.findById(groupId);
+
+        if (!group) {
+            return res.status(404).json({ message: "Group not found" });
+        }
+
+        if (
+            String(group.ownerId) !== String(req.communityUser._id) &&
+            !isMatrixSuperAdmin(req.communityUser._id)
+        ) {
+            return res.status(403).json({
+                message: "Only group owner or SUPER ADMIN can transfer ownership"
+            });
+        }
+
+        if (!group.members.some(member => String(member) === String(newOwnerId))) {
+            return res.status(400).json({ message: "New owner must be a group member" });
+        }
+
+        group.ownerId = newOwnerId;
+        await group.save();
+
+        res.json({
+            success: true,
+            message: "Group ownership transferred successfully"
+        });
+
+    } catch (error) {
+        console.error("TRANSFER GROUP OWNER ERROR:", error);
+        res.status(500).json({ message: "Could not transfer ownership" });
+    }
+});
+
+// RENAME COMMUNITY GROUP
+app.patch(
+    "/community/groups/:groupId",
+    requireCommunityLogin,
+    async (req, res) => {
+        try {
+            const { groupId } = req.params;
+            const { name } = req.body;
+
+            if (!mongoose.Types.ObjectId.isValid(groupId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid group ID."
+                });
+            }
+
+            if (!name?.trim() || name.trim().length > 60) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Group name must be 1–60 characters."
+                });
+            }
+
+            const group = await CommunityGroup.findById(groupId);
+
+            if (!group) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Group not found."
+                });
+            }
+
+            if (group.ownerId.toString() !== req.communityUser._id.toString()) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Only group owner can rename the group."
+                });
+            }
+
+            group.name = name.trim();
+            await group.save();
+
+            res.json({
+                success: true,
+                message: "Group renamed successfully.",
+                group
+            });
+
+        } catch (error) {
+            console.error("RENAME GROUP ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Could not rename group."
+            });
+        }
+    }
+);
+
+// DELETE COMMUNITY GROUP
+app.delete(
+    "/community/groups/:groupId",
+    requireCommunityLogin,
+    async (req, res) => {
+        try {
+            const { groupId } = req.params;
+
+            if (!mongoose.Types.ObjectId.isValid(groupId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid group ID."
+                });
+            }
+
+            const group = await CommunityGroup.findById(groupId);
+
+            if (!group) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Group not found."
+                });
+            }
+            if (
+                group.ownerId.toString() !== req.communityUser._id.toString() &&
+                !isMatrixSuperAdmin(req.communityUser._id)
+            ) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Only group owner or SUPER ADMIN can delete the group."
+                });
+            }
+
+            await CommunityGroupMessage.deleteMany({ groupId });
+            await CommunityGroup.deleteOne({ _id: groupId });
+
+            res.json({
+                success: true,
+                message: "Group deleted successfully."
+            });
+
+        } catch (error) {
+            console.error("DELETE GROUP ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Could not delete group."
+            });
+        }
+    }
+);
+
+app.post(
+    "/community/groups/:groupId/members",
+    requireCommunityLogin,
+    async (req, res) => {
+
+        try {
+
+            const { groupId } = req.params;
+            const { memberId } = req.body;
+
+            if (
+                !mongoose.Types.ObjectId.isValid(groupId) ||
+                !mongoose.Types.ObjectId.isValid(memberId)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid ID."
+                });
+            }
+
+            const group = await CommunityGroup.findById(groupId);
+
+            if (!group) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Group not found."
+                });
+            }
+
+            if (
+                group.ownerId.toString() !== req.communityUser._id.toString() &&
+                !isMatrixSuperAdmin(req.communityUser._id)
+            ) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Only group owner or SUPER ADMIN can add members."
+                });
+            }
+
+            const member = await User.findById(memberId).select("_id");
+
+            if (!member) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Member not found."
+                });
+            }
+
+            if (group.members.some(id => id.toString() === memberId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Member already exists in this group."
+                });
+            }
+
+            group.members.push(memberId);
+            await group.save();
+
+            res.json({
+                success: true,
+                message: "Member added successfully."
+            });
+
+        } catch (error) {
+
+            console.error("ADD GROUP MEMBER ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Could not add member."
+            });
+
+        }
+
+    }
+);
+
+// REMOVE GROUP MEMBER
+app.delete(
+    "/community/groups/:groupId/members/:memberId",
+    requireCommunityLogin,
+    async (req, res) => {
+
+        try {
+            const { groupId, memberId } = req.params;
+
+            if (
+                !mongoose.Types.ObjectId.isValid(groupId) ||
+                !mongoose.Types.ObjectId.isValid(memberId)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Invalid ID."
+                });
+            }
+
+            const group = await CommunityGroup.findById(groupId);
+
+            if (!group) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Group not found."
+                });
+            }
+
+            if (
+                group.ownerId.toString() !==
+                req.communityUser._id.toString()
+            ) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Only group owner can remove members."
+                });
+            }
+
+            if (memberId === group.ownerId.toString()) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Group owner cannot be removed."
+                });
+            }
+
+            group.members = group.members.filter(
+                id => id.toString() !== memberId
+            );
+
+            await group.save();
+
+            await CommunityGroupMessage.deleteMany({
+                groupId,
+                senderId: memberId
+            });
+
+            res.json({
+                success: true,
+                message: "Member removed successfully."
+            });
+
+        } catch (error) {
+            console.error("REMOVE GROUP MEMBER ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "Could not remove member."
+            });
+        }
+    }
+);
 
 // Health check
 app.get("/", (req, res) => {
