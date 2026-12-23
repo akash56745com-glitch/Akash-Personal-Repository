@@ -2122,41 +2122,23 @@ flex flex-col gap-2 overflow-y-auto
       }
 
       function splitSpeechSegments(text) {
+        const sentences = text.match(/[^.!?।]+[.!?।]?/g) || [];
         const segments = [];
-        let currentText = "";
-        let currentLanguage = null;
 
-        for (const char of text) {
-          let language = null;
+        for (const sentence of sentences) {
+          const cleanSentence = sentence.trim();
+          if (!cleanSentence) continue;
 
-          if (/[\u0900-\u097F]/.test(char)) {
-            language = "hi";
-          } else if (/[A-Za-zÀ-ÖØ-öø-ÿ]/.test(char)) {
-            language = "en";
-          }
+          const hindiCount = (cleanSentence.match(/[\u0900-\u097F]/g) || []).length;
+          const englishCount = (cleanSentence.match(/[A-Za-z]/g) || []).length;
 
-          if (language && currentLanguage && language !== currentLanguage) {
-            if (currentText.trim()) {
-              segments.push({
-                text: currentText.trim(),
-                language: currentLanguage
-              });
-            }
+          const language = hindiCount >= englishCount && hindiCount > 0
+            ? "hi"
+            : "en";
 
-            currentText = "";
-          }
-
-          if (language) {
-            currentLanguage = language;
-          }
-
-          currentText += char;
-        }
-
-        if (currentText.trim()) {
           segments.push({
-            text: currentText.trim(),
-            language: currentLanguage || "en"
+            text: cleanSentence,
+            language: language
           });
         }
 
