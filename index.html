@@ -2063,6 +2063,16 @@ flex flex-col gap-2 overflow-y-auto
 
         if (!matchingVoices.length) return null;
 
+        // Hindi: Microsoft Natural voices
+        if (language === "hi") {
+          return (
+            matchingVoices.find(v => v.name.includes("स्वरा")) ||
+            matchingVoices.find(v => v.name.includes("मधुर")) ||
+            matchingVoices[0]
+          );
+        }
+
+        // English
         if (language === "en") {
           return (
             matchingVoices.find(v => v.lang.toLowerCase() === "en-gb") ||
@@ -2175,8 +2185,13 @@ flex flex-col gap-2 overflow-y-auto
 
             utter.lang = detectedLanguage;
             utter.volume = 1;
-            utter.rate = 0.96;
-            utter.pitch = 0.85;
+            if (languageCode === "hi") {
+              utter.rate = 0.85;
+              utter.pitch = 1;
+            } else {
+              utter.rate = 0.96;
+              utter.pitch = 0.85;
+            }
             utter.onstart = () => setCoreState('SPEAKING');
             utter.onerror = () => {
               if (state.coreState === 'SPEAKING') setCoreState('STANDBY');
