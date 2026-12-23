@@ -2236,6 +2236,11 @@ flex flex-col gap-2 overflow-y-auto
 
               const language = segment.language;
               const voice = pickJarvisVoice(language);
+              console.log("SPEECH SEGMENT:", {
+                text: segment.text,
+                language: language,
+                selectedVoice: voice?.name
+              });
 
               if (voice) {
                 utter.voice = voice;
