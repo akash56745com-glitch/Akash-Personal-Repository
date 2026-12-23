@@ -590,108 +590,107 @@ flex flex-col gap-2 overflow-y-auto
   <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
     <!-- LEFT COLUMN: System Telemetry & Power Matrix -->
-    <section class="lg:col-span-3 flex flex-col gap-4 lg:justify-between order-2 lg:order-1">
-      <!-- Core Telemetry -->
-      <div class="hud-panel rounded-lg p-4">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300">Core Telemetry</h2>
-          <span class="font-mono-hud text-[11px] text-cyan-400/80" id="uptimeLabel">UP 00:00:00</span>
+    <section class="lg:col-span-3 lg:row-start-2 flex flex-col gap-4 lg:justify-between order-2 lg:order-1"></section>
+    <!-- Core Telemetry -->
+    <div class="hud-panel rounded-lg p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300">Core Telemetry</h2>
+        <span class="font-mono-hud text-[11px] text-cyan-400/80" id="uptimeLabel">UP 00:00:00</span>
+      </div>
+
+      <div class="space-y-3 font-mono-hud text-xs">
+        <div>
+          <div class="flex justify-between mb-1">
+            <span class="text-slate-300">ARC REACTOR OUTPUT</span>
+            <span id="reactorVal" class="text-cyan-300">94%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/20">
+            <div id="reactorBar" class="h-full bg-gradient-to-r from-blue-500 to-cyan-300 transition-all duration-500"
+              style="width: 94%"></div>
+          </div>
         </div>
 
-        <div class="space-y-3 font-mono-hud text-xs">
-          <div>
-            <div class="flex justify-between mb-1">
-              <span class="text-slate-300">ARC REACTOR OUTPUT</span>
-              <span id="reactorVal" class="text-cyan-300">94%</span>
-            </div>
-            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/20">
-              <div id="reactorBar" class="h-full bg-gradient-to-r from-blue-500 to-cyan-300 transition-all duration-500"
-                style="width: 94%"></div>
-            </div>
+        <div>
+          <div class="flex justify-between mb-1">
+            <span class="text-slate-300">NEURAL CORE LOAD</span>
+            <span id="cpuVal" class="text-cyan-300">32%</span>
           </div>
-
-          <div>
-            <div class="flex justify-between mb-1">
-              <span class="text-slate-300">NEURAL CORE LOAD</span>
-              <span id="cpuVal" class="text-cyan-300">32%</span>
-            </div>
-            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/20">
-              <div id="cpuBar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-300 transition-all duration-500"
-                style="width: 32%"></div>
-            </div>
+          <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/20">
+            <div id="cpuBar" class="h-full bg-gradient-to-r from-cyan-500 to-emerald-300 transition-all duration-500"
+              style="width: 32%"></div>
           </div>
+        </div>
 
-          <div>
-            <div class="flex justify-between mb-1">
-              <span class="text-slate-300">MEMORY MATRIX</span>
-              <span id="memVal" class="text-cyan-300">61%</span>
-            </div>
-            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/20">
-              <div id="memBar" class="h-full bg-gradient-to-r from-sky-500 to-indigo-400 transition-all duration-500"
-                style="width: 61%"></div>
-            </div>
+        <div>
+          <div class="flex justify-between mb-1">
+            <span class="text-slate-300">MEMORY MATRIX</span>
+            <span id="memVal" class="text-cyan-300">61%</span>
           </div>
+          <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/20">
+            <div id="memBar" class="h-full bg-gradient-to-r from-sky-500 to-indigo-400 transition-all duration-500"
+              style="width: 61%"></div>
+          </div>
+        </div>
 
-          <div>
-            <div class="flex justify-between mb-1">
-              <span class="text-slate-300">CHASSIS INTEGRITY</span>
-              <span id="hullVal" class="text-emerald-300">100%</span>
-            </div>
-            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/20">
-              <div id="hullBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-500"
-                style="width: 100%"></div>
-            </div>
+        <div>
+          <div class="flex justify-between mb-1">
+            <span class="text-slate-300">CHASSIS INTEGRITY</span>
+            <span id="hullVal" class="text-emerald-300">100%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/20">
+            <div id="hullBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-all duration-500"
+              style="width: 100%"></div>
           </div>
         </div>
       </div>
+    </div>
 
-      <!-- Power Allocation Matrix -->
-      <div class="hud-panel rounded-lg p-4">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300">Power Routing</h2>
-          <button id="resetPowerBtn"
-            class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/15 transition">
-            BALANCE
-          </button>
+    <!-- Power Allocation Matrix -->
+    <div class="hud-panel rounded-lg p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300">Power Routing</h2>
+        <button id="resetPowerBtn"
+          class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-cyan-500/30 text-cyan-300 hover:bg-cyan-500/15 transition">
+          BALANCE
+        </button>
+      </div>
+
+      <div class="space-y-3 font-mono-hud text-xs">
+        <div>
+          <div class="flex justify-between text-slate-300 mb-1">
+            <span>PROPULSION</span>
+            <span id="pwrPropVal" class="text-cyan-300">75%</span>
+          </div>
+          <input type="range" min="0" max="100" value="75" data-power="propulsion" class="hud-slider power-slider" />
         </div>
-
-        <div class="space-y-3 font-mono-hud text-xs">
-          <div>
-            <div class="flex justify-between text-slate-300 mb-1">
-              <span>PROPULSION</span>
-              <span id="pwrPropVal" class="text-cyan-300">75%</span>
-            </div>
-            <input type="range" min="0" max="100" value="75" data-power="propulsion" class="hud-slider power-slider" />
+        <div>
+          <div class="flex justify-between text-slate-300 mb-1">
+            <span>DEFLECTOR SHIELDS</span>
+            <span id="pwrShieldVal" class="text-cyan-300">65%</span>
           </div>
-          <div>
-            <div class="flex justify-between text-slate-300 mb-1">
-              <span>DEFLECTOR SHIELDS</span>
-              <span id="pwrShieldVal" class="text-cyan-300">65%</span>
-            </div>
-            <input type="range" min="0" max="100" value="65" data-power="shields" class="hud-slider power-slider" />
-          </div>
-          <div>
-            <div class="flex justify-between text-slate-300 mb-1">
-              <span>REPULSORS &amp; ARMS</span>
-              <span id="pwrWeapVal" class="text-cyan-300">50%</span>
-            </div>
-            <input type="range" min="0" max="100" value="50" data-power="weapons" class="hud-slider power-slider" />
-          </div>
-          <div>
-            <div class="flex justify-between text-slate-300 mb-1">
-              <span>SENSOR ARRAY</span>
-              <span id="pwrSensVal" class="text-cyan-300">85%</span>
-            </div>
-            <input type="range" min="0" max="100" value="85" data-power="sensors" class="hud-slider power-slider" />
-          </div>
+          <input type="range" min="0" max="100" value="65" data-power="shields" class="hud-slider power-slider" />
         </div>
-
-        <div
-          class="mt-3 pt-2.5 border-t border-cyan-500/20 flex justify-between items-center font-mono-hud text-[11px]">
-          <span class="text-slate-400">TOTAL DRAW</span>
-          <span id="totalDrawVal" class="text-amber-300 font-semibold">275 / 400 MW</span>
+        <div>
+          <div class="flex justify-between text-slate-300 mb-1">
+            <span>REPULSORS &amp; ARMS</span>
+            <span id="pwrWeapVal" class="text-cyan-300">50%</span>
+          </div>
+          <input type="range" min="0" max="100" value="50" data-power="weapons" class="hud-slider power-slider" />
+        </div>
+        <div>
+          <div class="flex justify-between text-slate-300 mb-1">
+            <span>SENSOR ARRAY</span>
+            <span id="pwrSensVal" class="text-cyan-300">85%</span>
+          </div>
+          <input type="range" min="0" max="100" value="85" data-power="sensors" class="hud-slider power-slider" />
         </div>
       </div>
+
+      <div class="mt-3 pt-2.5 border-t border-cyan-500/20 flex justify-between items-center font-mono-hud text-[11px]">
+        <span class="text-slate-400">TOTAL DRAW</span>
+        <span id="totalDrawVal" class="text-amber-300 font-semibold">275 / 400 MW</span>
+      </div>
+    </div>
     </section>
 
     <!-- CENTER COLUMN: Arc Reactor Core & Command Console -->
