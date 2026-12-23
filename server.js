@@ -118,6 +118,66 @@ const libraryFileUpload = multer({
 });
 
 // ==========================================
+// PERSONAL VAULT - CLOUDINARY UPLOAD
+// ==========================================
+
+function uploadPersonalVaultFile(file, userId) {
+
+    return new Promise((resolve, reject) => {
+
+        const extension = path.extname(file.originalname).toLowerCase();
+        const uniqueId = crypto.randomUUID();
+
+        const publicId = `matrix-personal-vault/${userId}/${uniqueId}${extension}`;
+
+        const uploadStream = cloudinary.uploader.upload_stream({
+
+            resource_type: "raw",
+            type: "authenticated",
+            public_id: publicId
+
+        }, (error, result) => {
+
+            if (error) {
+                return reject(error);
+            }
+
+            resolve(result);
+        });
+
+        Readable.from(file.buffer).pipe(uploadStream);
+    });
+}
+
+// ==========================================
+// MATRIX PERSONAL VAULT - FILE UPLOAD CONFIG
+// ==========================================
+
+const personalVaultUpload = multer({
+    storage: multer.memoryStorage(),
+
+    limits: {
+        fileSize: 20 * 1024 * 1024
+    },
+
+    fileFilter: (req, file, cb) => {
+
+        const allowedTypes = [
+            "application/pdf",
+            "application/msword",
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            "text/plain"
+        ];
+
+        if (allowedTypes.includes(file.mimetype)) {
+            cb(null, true);
+        } else {
+            cb(new Error("Only PDF, DOC, DOCX and TXT files are allowed."));
+        }
+    }
+});
+
+// ==========================================
 // END LIBRARY UPLOAD CONFIG
 // ==========================================
 
@@ -804,6 +864,93 @@ const personalityImageSchema = new mongoose.Schema({
 const PersonalityImage = mongoose.model(
     "PersonalityImage",
     personalityImageSchema
+);
+
+// ==========================================
+// MATRIX PERSONAL VAULT - NOTES MODEL
+// ==========================================
+
+const personalNoteSchema = new mongoose.Schema({
+
+    userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    },
+
+    title: {
+        type: String,
+        required: true,
+        trim: true,
+        maxlength: 120
+    },
+
+    content: {
+        type: String,
+        required: true,
+        maxlength: 10000
+    }
+
+}, {
+    timestamps: true
+});
+
+personalNoteSchema.index({
+    userId: 1,
+    updatedAt: -1
+});
+
+const PersonalNote = mongoose.model(
+    "PersonalNote",
+    personalNoteSchema
+);
+
+// ==========================================
+// MATRIX PERSONAL VAULT - FILE MODEL
+// ==========================================
+
+const personalVaultFileSchema = new mongoose.Schema({
+
+    userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    },
+
+    originalName: {
+        type: String,
+        required: true,
+        maxlength: 255
+    },
+
+    cloudinaryPublicId: {
+        type: String,
+        required: true,
+        unique: true
+    },
+
+    fileFormat: {
+        type: String,
+        required: true
+    },
+
+    fileSize: {
+        type: Number,
+        required: true
+    }
+
+}, {
+    timestamps: true
+});
+
+personalVaultFileSchema.index({
+    userId: 1,
+    createdAt: -1
+});
+
+const PersonalVaultFile = mongoose.model(
+    "PersonalVaultFile",
+    personalVaultFileSchema
 );
 
 // ==========================================
@@ -2551,6 +2698,432 @@ app.delete(
         }
     }
 );
+
+// ==========================================
+// PERSONAL VAULT - FILE UPLOAD API
+// ==========================================
+
+app.post("/vault/files", (req, res) => {
+
+    if (!req.session.userId) {
+        return res.status(401).json({
+            success: false,
+            message: "Please login first."
+        });
+    }
+
+    personalVaultUpload.single("file")(req, res, async (error) => {
+
+        try {
+
+            if (error) {
+                return res.status(400).json({
+                    success: false,
+                    message: error.message
+                });
+            }
+
+            if (!req.file) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please select a file."
+                });
+            }
+
+            const extension = path.extname(req.file.originalname).toLowerCase();
+            const buffer = req.file.buffer;
+
+            const signatures = {
+                ".pdf": buffer.subarray(0, 5).toString() === "%PDF-",
+                ".doc": buffer.subarray(0, 8).equals(
+                    Buffer.from("D0CF11E0A1B11AE1", "hex")
+                ),
+                ".docx": buffer.subarray(0, 4).toString("hex") === "504b0304",
+                ".txt": !buffer.includes(0)
+            };
+
+            if (!signatures[extension]) {
+                return res.status(400).json({
+                    success: false,
+                    message: "File format verification failed."
+                });
+            }
+
+            const uploaded = await uploadPersonalVaultFile(
+                req.file,
+                req.session.userId
+            );
+
+            const savedFile = await PersonalVaultFile.create({
+
+                userId: req.session.userId,
+                originalName: req.file.originalname,
+                cloudinaryPublicId: uploaded.public_id,
+                fileFormat: extension,
+                fileSize: req.file.size
+
+            });
+
+            res.json({
+                success: true,
+                message: "File uploaded successfully.",
+                file: savedFile
+            });
+
+        } catch (error) {
+
+            console.error("PERSONAL VAULT UPLOAD ERROR:", error);
+
+            res.status(500).json({
+                success: false,
+                message: "File upload failed."
+            });
+        }
+    });
+});
+
+// ==========================================
+// PERSONAL VAULT - GET FILES API
+// ==========================================
+
+app.get("/vault/files", async (req, res) => {
+
+    try {
+
+        if (!req.session.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login first."
+            });
+        }
+
+        const files = await PersonalVaultFile.find({
+            userId: req.session.userId
+        }).sort({
+            createdAt: -1
+        });
+
+        res.json({
+            success: true,
+            files
+        });
+
+    } catch (error) {
+
+        console.error("PERSONAL VAULT FILE LIST ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to load files."
+        });
+    }
+});
+
+// ==========================================
+// PERSONAL VAULT - SECURE DOWNLOAD API
+// ==========================================
+
+app.get("/vault/files/:id/download", async (req, res) => {
+
+    try {
+
+        if (!req.session.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login first."
+            });
+        }
+
+        const file = await PersonalVaultFile.findOne({
+            _id: req.params.id,
+            userId: req.session.userId
+        });
+
+        if (!file) {
+            return res.status(404).json({
+                success: false,
+                message: "File not found."
+            });
+        }
+
+        const downloadUrl = cloudinary.utils.private_download_url(
+            file.cloudinaryPublicId,
+            null,
+            {
+                resource_type: "raw",
+                type: "authenticated",
+                expires_at: Math.floor(Date.now() / 1000) + 300,
+                attachment: file.originalName
+            }
+        );
+
+        res.json({
+            success: true,
+            downloadUrl
+        });
+
+    } catch (error) {
+
+        console.error("PERSONAL VAULT DOWNLOAD ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to download file."
+        });
+    }
+});
+
+// ==========================================
+// PERSONAL VAULT - DELETE FILE API
+// ==========================================
+
+app.delete("/vault/files/:id", async (req, res) => {
+
+    try {
+
+        if (!req.session.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please login first."
+            });
+        }
+
+        const file = await PersonalVaultFile.findOne({
+            _id: req.params.id,
+            userId: req.session.userId
+        });
+
+        if (!file) {
+            return res.status(404).json({
+                success: false,
+                message: "File not found."
+            });
+        }
+
+        await cloudinary.uploader.destroy(
+            file.cloudinaryPublicId,
+            {
+                resource_type: "raw",
+                type: "authenticated"
+            }
+        );
+
+        await PersonalVaultFile.deleteOne({
+            _id: file._id,
+            userId: req.session.userId
+        });
+
+        res.json({
+            success: true,
+            message: "File deleted successfully."
+        });
+
+    } catch (error) {
+
+        console.error("PERSONAL VAULT DELETE ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to delete file."
+        });
+    }
+});
+
+// PERSONAL VAULT - GET USER NOTES
+app.get("/vault/notes", async (req, res) => {
+    try {
+        if (!req.session?.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Login required."
+            });
+        }
+
+        const notes = await PersonalNote.find({
+            userId: req.session.userId
+        }).sort({ updatedAt: -1 }).lean();
+
+        res.json({
+            success: true,
+            total: notes.length,
+            notes
+        });
+
+    } catch (error) {
+        console.error("PERSONAL VAULT ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Could not retrieve notes."
+        });
+    }
+});
+
+// PERSONAL VAULT - CREATE NOTE
+app.post("/vault/notes", async (req, res) => {
+    try {
+        if (!req.session?.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Login required."
+            });
+        }
+
+        const { title, content } = req.body;
+
+        if (
+            typeof title !== "string" ||
+            typeof content !== "string" ||
+            !title.trim() ||
+            !content.trim() ||
+            title.trim().length > 120 ||
+            content.trim().length > 10000
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid note details."
+            });
+        }
+
+        const note = await PersonalNote.create({
+            userId: req.session.userId,
+            title: title.trim(),
+            content: content.trim()
+        });
+
+        res.status(201).json({
+            success: true,
+            message: "Note saved successfully.",
+            note
+        });
+
+    } catch (error) {
+        console.error("SAVE PERSONAL NOTE ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Could not save note."
+        });
+    }
+});
+
+// PERSONAL VAULT - UPDATE NOTE
+app.put("/vault/notes/:id", async (req, res) => {
+    try {
+        if (!req.session?.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Login required."
+            });
+        }
+
+        const { id } = req.params;
+        const { title, content } = req.body;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid note ID."
+            });
+        }
+
+        if (
+            typeof title !== "string" ||
+            typeof content !== "string" ||
+            !title.trim() ||
+            !content.trim() ||
+            title.trim().length > 120 ||
+            content.trim().length > 10000
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid note details."
+            });
+        }
+
+        const note = await PersonalNote.findOneAndUpdate(
+            {
+                _id: id,
+                userId: req.session.userId
+            },
+            {
+                title: title.trim(),
+                content: content.trim()
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!note) {
+            return res.status(404).json({
+                success: false,
+                message: "Note not found."
+            });
+        }
+
+        res.json({
+            success: true,
+            message: "Note updated successfully.",
+            note
+        });
+
+    } catch (error) {
+        console.error("UPDATE PERSONAL NOTE ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Could not update note."
+        });
+    }
+});
+
+// PERSONAL VAULT - DELETE NOTE
+app.delete("/vault/notes/:id", async (req, res) => {
+    try {
+        if (!req.session?.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Login required."
+            });
+        }
+
+        const { id } = req.params;
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid note ID."
+            });
+        }
+
+        const note = await PersonalNote.findOneAndDelete({
+            _id: id,
+            userId: req.session.userId
+        });
+
+        if (!note) {
+            return res.status(404).json({
+                success: false,
+                message: "Note not found."
+            });
+        }
+
+        res.json({
+            success: true,
+            message: "Note deleted successfully."
+        });
+
+    } catch (error) {
+        console.error("DELETE PERSONAL NOTE ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Could not delete note."
+        });
+    }
+});
 
 // Health check
 app.get("/", (req, res) => {
