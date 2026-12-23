@@ -2178,6 +2178,7 @@ flex flex-col gap-2 overflow-y-auto
             const languageCode = detectedLanguage.split("-")[0];
 
             selectedJarvisVoice = pickJarvisVoice(languageCode);
+            console.log("MATRIX VOICE:", selectedJarvisVoice?.name);
 
             if (selectedJarvisVoice) {
               utter.voice = selectedJarvisVoice;
