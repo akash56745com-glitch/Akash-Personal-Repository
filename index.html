@@ -2132,18 +2132,19 @@ flex flex-col gap-2 overflow-y-auto
           const hindiCount = (cleanSentence.match(/[\u0900-\u097F]/g) || []).length;
           const englishCount = (cleanSentence.match(/[A-Za-z]/g) || []).length;
 
-          const language = hindiCount >= englishCount && hindiCount > 0
+          const language = hindiCount > 0 && hindiCount >= englishCount
             ? "hi"
             : "en";
 
           segments.push({
             text: cleanSentence,
-            language: language
+            language
           });
         }
 
         return segments;
       }
+
 
       function speak(text) {
         lastSpokenReply = text;
