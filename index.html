@@ -2121,6 +2121,48 @@ flex flex-col gap-2 overflow-y-auto
         return "en-GB";
       }
 
+      function splitSpeechSegments(text) {
+        const segments = [];
+        let currentText = "";
+        let currentLanguage = null;
+
+        for (const char of text) {
+          let language = null;
+
+          if (/[\u0900-\u097F]/.test(char)) {
+            language = "hi";
+          } else if (/[A-Za-zÀ-ÖØ-öø-ÿ]/.test(char)) {
+            language = "en";
+          }
+
+          if (language && currentLanguage && language !== currentLanguage) {
+            if (currentText.trim()) {
+              segments.push({
+                text: currentText.trim(),
+                language: currentLanguage
+              });
+            }
+
+            currentText = "";
+          }
+
+          if (language) {
+            currentLanguage = language;
+          }
+
+          currentText += char;
+        }
+
+        if (currentText.trim()) {
+          segments.push({
+            text: currentText.trim(),
+            language: currentLanguage || "en"
+          });
+        }
+
+        return segments;
+      }
+
       function speak(text) {
         lastSpokenReply = text;
         if (!state.audioEnabled) return;
@@ -2172,38 +2214,53 @@ flex flex-col gap-2 overflow-y-auto
               .replace(/\s+/g, " ")
               .trim();
 
-            const utter = new SpeechSynthesisUtterance(cleanText);
+            const segments = splitSpeechSegments(cleanText);
 
-            const detectedLanguage = detectSpeechLanguage(cleanText);
-            const languageCode = detectedLanguage.split("-")[0];
+            let currentSegment = 0;
 
-            selectedJarvisVoice = pickJarvisVoice(languageCode);
-            console.log("MATRIX VOICE:", selectedJarvisVoice?.name);
+            function speakNextSegment() {
+              if (currentSegment >= segments.length) {
+                if (state.coreState === 'SPEAKING') {
+                  setCoreState('STANDBY');
+                }
 
-            if (selectedJarvisVoice) {
-              utter.voice = selectedJarvisVoice;
-            }
+                if (state.handsFree && state.mode === 'ASSISTANT' && recognition) {
+                  try { recognition.start(); } catch (_) { }
+                }
 
-            utter.lang = detectedLanguage;
-            utter.volume = 1;
-            if (languageCode === "hi") {
-              utter.rate = 0.85;
-              utter.pitch = 1;
-            } else {
-              utter.rate = 0.96;
-              utter.pitch = 0.85;
-            }
-            utter.onstart = () => setCoreState('SPEAKING');
-            utter.onerror = () => {
-              if (state.coreState === 'SPEAKING') setCoreState('STANDBY');
-            };
-            utter.onend = () => {
-              if (state.coreState === 'SPEAKING') setCoreState('STANDBY');
-              if (state.handsFree && state.mode === 'ASSISTANT' && recognition) {
-                try { recognition.start(); } catch (_) { }
+                return;
               }
-            };
-            synth.speak(utter);
+
+              const segment = segments[currentSegment];
+              const utter = new SpeechSynthesisUtterance(segment.text);
+
+              const language = segment.language;
+              const voice = pickJarvisVoice(language);
+
+              if (voice) {
+                utter.voice = voice;
+              }
+
+              utter.lang = language === "hi" ? "hi-IN" : "en-GB";
+              utter.volume = 1;
+              utter.rate = language === "hi" ? 0.85 : 0.96;
+              utter.pitch = language === "hi" ? 1 : 0.85;
+
+              utter.onstart = () => setCoreState('SPEAKING');
+
+              utter.onend = () => {
+                currentSegment++;
+                speakNextSegment();
+              };
+
+              utter.onerror = () => {
+                setCoreState('STANDBY');
+              };
+
+              synth.speak(utter);
+            }
+
+            speakNextSegment();
           };
 
           // Run synchronously inside the user gesture when idle; only yield 40ms if we had to cancel active speech
