@@ -494,43 +494,43 @@ flex flex-col gap-2 overflow-y-auto
         </button>
         <button data-mode-btn="COMBAT"
           class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-red-400/50 transition">
-          COMBAT
+          🤼COMBAT
         </button>
         <button data-mode-btn="STEALTH"
           class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-violet-400/50 transition">
-          STEALTH
+          ◉STEALTH
         </button>
         <button data-mode-btn="DIAGNOSTIC"
           class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-emerald-400/50 transition">
-          DIAGNOSTIC
+          ⚕DIAGNOSTIC
         </button>
         <button data-mode-btn="QUARRIE"
           class="mode-btn px-2.5 py-1 rounded text-[11px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-purple-400/60 transition">
-          QUARRIE
+          ⌬QUARRIE
         </button>
         <button data-mode-btn="RELATIVITY"
           class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-amber-400/60 transition">
-          RELATIVITY
+          ⚡RELATIVITY
         </button>
         <button data-mode-btn="THERMO"
           class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-orange-400/60 transition">
-          THERMO
+          🌡️THERMO
         </button>
         <button data-mode-btn="ELECTRO"
           class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-sky-400/60 transition">
-          ELECTRO
+          🪫ELECTRO
         </button>
         <button data-mode-btn="NUCLEAR"
           class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-lime-400/60 transition">
-          NUCLEAR
+          ⚛️NUCLEAR
         </button>
         <button data-mode-btn="ASSISTANT"
           class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-teal-400/60 transition">
-          AI ASSISTANT
+          🕵️AI ASSISTANT
         </button>
         <button data-mode-btn="MUSIC"
           class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-slate-700 bg-slate-900/60 text-slate-300 hover:border-pink-400/60 transition">
-          MEDIA PLAYER
+          🎬MEDIA PLAYER
         </button>
 
         <button id="libraryBtn"
@@ -587,10 +587,12 @@ flex flex-col gap-2 overflow-y-auto
   </header>
 
   <!-- Main HUD Grid -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+  <main
+    class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-5 grid grid-cols-1 min-[900px]:grid-cols-12 gap-4 items-stretch">
 
-    <!-- LEFT COLUMN: System Telemetry & Power Matrix -->
-    <section class="lg:col-span-3 lg:row-start-2 flex flex-col gap-4 lg:justify-between order-2 lg:order-1"></section>
+  <!-- LEFT COLUMN: System Telemetry & Power Matrix -->
+  <section
+    class="min-[900px]:col-span-3 min-[900px]:row-start-2 flex flex-col gap-4 lg:justify-between order-2 lg:order-1">
     <!-- Core Telemetry -->
     <div class="hud-panel rounded-lg p-4">
       <div class="flex items-center justify-between mb-3">
@@ -691,13 +693,13 @@ flex flex-col gap-2 overflow-y-auto
         <span id="totalDrawVal" class="text-amber-300 font-semibold">275 / 400 MW</span>
       </div>
     </div>
-    </section>
+  </section>
 
-    <!-- CENTER COLUMN: Arc Reactor Core & Command Console -->
-    <section class="lg:contents"></section>
+  <!-- CENTER COLUMN: Arc Reactor Core & Command Console -->
+  <section class="min-[900px]:contents">
     <!-- Holographic Arc Reactor Visualizer -->
     <div
-      class="hud-panel rounded-lg p-4 flex flex-col items-center justify-center relative overflow-hidden lg:col-start-4 lg:col-span-6 lg:row-start-1">
+      class="hud-panel rounded-lg p-4 flex flex-col items-center justify-center relative overflow-hidden min-[900px]:col-start-4 min-[900px]:col-span-6 min-[900px]:row-start-2">
       <div class="w-full flex justify-between items-center text-[11px] font-mono-hud text-cyan-400/80 mb-1">
         <span>CORE // PALLADIUM-FREE MK VII</span>
         <span id="coreStateBadge" class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-400/30 text-cyan-200">
@@ -903,482 +905,484 @@ flex flex-col gap-2 overflow-y-auto
     </div>
 
     <!-- Neural Command Terminal -->
-    <div class="hud-panel rounded-lg p-4 flex flex-col w-full min-w-0 lg:col-span-12 lg:row-start-2">
+    <div
+      class="hud-panel rounded-lg p-4 flex flex-col w-full min-w-0 order-first min-[900px]:col-span-12 min-[900px]:row-start-1">
 
-      <div class="flex items-center justify-between mb-3">
-        <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300">
-          Neural Command Log
-        </h2>
+    <div class="flex items-center justify-between mb-3">
+      <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300">
+        Neural Command Log
+      </h2>
 
-        <div class="flex items-center gap-1.5">
-          <button id="replayVoiceBtn" type="button"
-            class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition">
-            🔊 SPEAK LAST
-          </button>
+      <div class="flex items-center gap-1.5">
+        <button id="replayVoiceBtn" type="button"
+          class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition">
+          🔊 SPEAK LAST
+        </button>
 
-          <button id="clearLogBtn"
-            class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-slate-600 text-slate-300 hover:border-cyan-400/50 hover:text-cyan-200 transition">
-            CLEAR LOG
-          </button>
+        <button id="clearLogBtn"
+          class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-slate-600 text-slate-300 hover:border-cyan-400/50 hover:text-cyan-200 transition">
+          CLEAR LOG
+        </button>
+      </div>
+    </div>
+
+    <!-- MATRIX MEMORY CONTROL CENTER -->
+    <div class="mb-3 rounded-lg border border-purple-500/30 bg-slate-950/70 p-3">
+
+      <div class="flex items-center justify-between gap-3">
+
+        <div>
+          <h3 class="font-hud text-xs tracking-widest text-purple-300">
+            🧠 MEMORY CONTROL CENTER
+          </h3>
+
+          <p class="font-mono-hud text-[10px] text-slate-400 mt-1">
+            LONG-TERM NEURAL STORAGE
+          </p>
         </div>
+
+        <button id="toggleMemoryPanelBtn" type="button"
+          class="px-3 py-2 rounded border border-purple-400/40 bg-purple-500/10 text-purple-200 text-[10px] font-mono-hud hover:bg-purple-500/25 transition">
+          OPEN MEMORY
+        </button>
+
       </div>
 
-      <!-- MATRIX MEMORY CONTROL CENTER -->
-      <div class="mb-3 rounded-lg border border-purple-500/30 bg-slate-950/70 p-3">
+      <div id="memoryControlPanel" class="hidden mt-4 space-y-3">
 
-        <div class="flex items-center justify-between gap-3">
+        <!-- MEMORY HEADER -->
+        <div class="flex items-center justify-between">
 
-          <div>
-            <h3 class="font-hud text-xs tracking-widest text-purple-300">
-              🧠 MEMORY CONTROL CENTER
-            </h3>
+          <span id="memoryCount" class="font-mono-hud text-[11px] text-cyan-300">
+            0 MEMORIES STORED
+          </span>
 
-            <p class="font-mono-hud text-[10px] text-slate-400 mt-1">
-              LONG-TERM NEURAL STORAGE
-            </p>
-          </div>
-
-          <button id="toggleMemoryPanelBtn" type="button"
-            class="px-3 py-2 rounded border border-purple-400/40 bg-purple-500/10 text-purple-200 text-[10px] font-mono-hud hover:bg-purple-500/25 transition">
-            OPEN MEMORY
+          <button id="refreshMemoriesBtn" type="button"
+            class="px-2 py-1 rounded border border-cyan-500/30 text-cyan-300 text-[10px] hover:bg-cyan-500/10">
+            ↻ REFRESH
           </button>
 
         </div>
 
-        <div id="memoryControlPanel" class="hidden mt-4 space-y-3">
+        <!-- SMART CONVERSATION SEARCH -->
+        <div class="rounded-lg border border-cyan-500/25 bg-slate-950/70 p-3">
 
-          <!-- MEMORY HEADER -->
-          <div class="flex items-center justify-between">
+          <h4 class="font-hud text-[10px] tracking-widest text-cyan-300 mb-2">
+            🔍 SMART CONVERSATION SEARCH
+          </h4>
 
-            <span id="memoryCount" class="font-mono-hud text-[11px] text-cyan-300">
-              0 MEMORIES STORED
-            </span>
+          <form id="conversationSearchForm" class="flex gap-2">
 
-            <button id="refreshMemoriesBtn" type="button"
-              class="px-2 py-1 rounded border border-cyan-500/30 text-cyan-300 text-[10px] hover:bg-cyan-500/10">
-              ↻ REFRESH
-            </button>
-
-          </div>
-
-          <!-- SMART CONVERSATION SEARCH -->
-          <div class="rounded-lg border border-cyan-500/25 bg-slate-950/70 p-3">
-
-            <h4 class="font-hud text-[10px] tracking-widest text-cyan-300 mb-2">
-              🔍 SMART CONVERSATION SEARCH
-            </h4>
-
-            <form id="conversationSearchForm" class="flex gap-2">
-
-              <input id="conversationSearchInput" type="text" placeholder="Search past conversations..." maxlength="100"
-                required
-                class="flex-1 min-w-0 bg-slate-900 border border-cyan-500/30 rounded px-3 py-2 text-xs text-cyan-100 placeholder-slate-500 outline-none focus:border-cyan-400" />
-
-              <button type="submit"
-                class="px-3 py-2 rounded border border-cyan-400/40 bg-cyan-500/15 text-cyan-200 text-xs hover:bg-cyan-500/25 transition">
-                SEARCH
-              </button>
-
-            </form>
-
-            <div id="conversationSearchStatus" class="text-[10px] font-mono-hud text-cyan-300 mt-2 hidden">
-            </div>
-
-            <div id="conversationSearchResults" class="mt-3 space-y-2 max-h-80 overflow-y-auto">
-            </div>
-
-          </div>
-
-          <!-- MEMORY LIST -->
-          <div id="memoryList" class="space-y-2 max-h-80 overflow-y-auto">
-
-            <p class="text-center text-xs text-slate-500 py-4">
-              MEMORY DATABASE READY...
-            </p>
-
-          </div>
-
-          <!-- ADD MEMORY FORM -->
-          <form id="memoryCreateForm" class="border border-purple-500/25 rounded-lg p-3 space-y-2">
-
-            <h4 class="font-hud text-[10px] tracking-widest text-purple-300">
-              + CREATE NEW MEMORY
-            </h4>
-
-            <select id="memoryCategory" required
-              class="w-full bg-slate-900 border border-cyan-500/30 rounded p-2 text-xs text-cyan-100">
-
-              <option value="preference">Preference</option>
-              <option value="goal">Goal</option>
-              <option value="project">Project</option>
-              <option value="learning">Learning</option>
-              <option value="general">General</option>
-
-            </select>
-
-            <input id="memoryKey" type="text" maxlength="80" placeholder="Memory Key (e.g. favourite_subject)" required
-              class="w-full bg-slate-900 border border-cyan-500/30 rounded p-2 text-xs text-cyan-100 outline-none">
-
-            <textarea id="memoryValue" maxlength="1000" rows="3" placeholder="Enter memory information..." required
-              class="w-full bg-slate-900 border border-cyan-500/30 rounded p-2 text-xs text-cyan-100 outline-none resize-y"></textarea>
+            <input id="conversationSearchInput" type="text" placeholder="Search past conversations..." maxlength="100"
+              required
+              class="flex-1 min-w-0 bg-slate-900 border border-cyan-500/30 rounded px-3 py-2 text-xs text-cyan-100 placeholder-slate-500 outline-none focus:border-cyan-400" />
 
             <button type="submit"
-              class="w-full py-2 rounded border border-purple-400/50 bg-purple-500/20 text-purple-200 font-mono-hud text-xs hover:bg-purple-500/30 transition">
-              + SAVE MEMORY
+              class="px-3 py-2 rounded border border-cyan-400/40 bg-cyan-500/15 text-cyan-200 text-xs hover:bg-cyan-500/25 transition">
+              SEARCH
             </button>
 
           </form>
 
-          <p id="memoryStatus" class="text-center text-[11px] text-amber-300 font-mono-hud hidden">
-          </p>
+          <div id="conversationSearchStatus" class="text-[10px] font-mono-hud text-cyan-300 mt-2 hidden">
+          </div>
 
+          <div id="conversationSearchResults" class="mt-3 space-y-2 max-h-80 overflow-y-auto">
+          </div>
 
         </div>
 
+        <!-- MEMORY LIST -->
+        <div id="memoryList" class="space-y-2 max-h-80 overflow-y-auto">
+
+          <p class="text-center text-xs text-slate-500 py-4">
+            MEMORY DATABASE READY...
+          </p>
+
+        </div>
+
+        <!-- ADD MEMORY FORM -->
+        <form id="memoryCreateForm" class="border border-purple-500/25 rounded-lg p-3 space-y-2">
+
+          <h4 class="font-hud text-[10px] tracking-widest text-purple-300">
+            + CREATE NEW MEMORY
+          </h4>
+
+          <select id="memoryCategory" required
+            class="w-full bg-slate-900 border border-cyan-500/30 rounded p-2 text-xs text-cyan-100">
+
+            <option value="preference">Preference</option>
+            <option value="goal">Goal</option>
+            <option value="project">Project</option>
+            <option value="learning">Learning</option>
+            <option value="general">General</option>
+
+          </select>
+
+          <input id="memoryKey" type="text" maxlength="80" placeholder="Memory Key (e.g. favourite_subject)" required
+            class="w-full bg-slate-900 border border-cyan-500/30 rounded p-2 text-xs text-cyan-100 outline-none">
+
+          <textarea id="memoryValue" maxlength="1000" rows="3" placeholder="Enter memory information..." required
+            class="w-full bg-slate-900 border border-cyan-500/30 rounded p-2 text-xs text-cyan-100 outline-none resize-y"></textarea>
+
+          <button type="submit"
+            class="w-full py-2 rounded border border-purple-400/50 bg-purple-500/20 text-purple-200 font-mono-hud text-xs hover:bg-purple-500/30 transition">
+            + SAVE MEMORY
+          </button>
+
+        </form>
+
+        <p id="memoryStatus" class="text-center text-[11px] text-amber-300 font-mono-hud hidden">
+        </p>
+
+
       </div>
 
-      <!-- MATRIX PERSONALITY CORE -->
-      <div id="personalityCoreCard" class="mb-3 rounded-lg border border-fuchsia-500/30 bg-slate-950/80 p-3">
+    </div>
 
-        <!-- HEADER -->
-        <div class="flex items-center justify-between gap-3">
+    <!-- MATRIX PERSONALITY CORE -->
+    <div id="personalityCoreCard" class="mb-3 rounded-lg border border-fuchsia-500/30 bg-slate-950/80 p-3">
 
-          <div>
-            <h3 class="font-hud text-xs tracking-widest text-fuchsia-300">
-              🧬 PERSONALITY CORE
-            </h3>
+      <!-- HEADER -->
+      <div class="flex items-center justify-between gap-3">
 
-            <p class="font-mono-hud text-[10px] text-slate-400 mt-1">
-              PERSONAL INTELLIGENCE PROFILE
-            </p>
-          </div>
+        <div>
+          <h3 class="font-hud text-xs tracking-widest text-fuchsia-300">
+            🧬 PERSONALITY CORE
+          </h3>
 
-          <span id="personalityCoreBadge"
-            class="px-3 py-1 rounded border border-red-400/30 bg-red-500/10 text-red-300 text-[10px] font-mono-hud">
-            🔒 LOCKED
+          <p class="font-mono-hud text-[10px] text-slate-400 mt-1">
+            PERSONAL INTELLIGENCE PROFILE
+          </p>
+        </div>
+
+        <span id="personalityCoreBadge"
+          class="px-3 py-1 rounded border border-red-400/30 bg-red-500/10 text-red-300 text-[10px] font-mono-hud">
+          🔒 LOCKED
+        </span>
+
+      </div>
+
+      <!-- PROGRESS SECTION -->
+      <div class="mt-4">
+
+        <div class="flex justify-between items-center mb-2">
+
+          <span class="font-mono-hud text-[10px] text-slate-400">
+            INFORMATION COLLECTED
+          </span>
+
+          <span id="personalityCoreCount" class="font-mono-hud text-xs text-fuchsia-300">
+            0 / 50
           </span>
 
         </div>
 
-        <!-- PROGRESS SECTION -->
-        <div class="mt-4">
+        <!-- PROGRESS BAR -->
+        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
 
-          <div class="flex justify-between items-center mb-2">
-
-            <span class="font-mono-hud text-[10px] text-slate-400">
-              INFORMATION COLLECTED
-            </span>
-
-            <span id="personalityCoreCount" class="font-mono-hud text-xs text-fuchsia-300">
-              0 / 50
-            </span>
-
+          <div id="personalityCoreProgress"
+            class="h-full rounded-full bg-gradient-to-r from-purple-500 to-fuchsia-400 transition-all duration-700"
+            style="width: 0%">
           </div>
 
-          <!-- PROGRESS BAR -->
-          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+        </div>
 
-            <div id="personalityCoreProgress"
-              class="h-full rounded-full bg-gradient-to-r from-purple-500 to-fuchsia-400 transition-all duration-700"
-              style="width: 0%">
+        <p id="personalityCoreMessage" class="font-mono-hud text-[10px] text-slate-400 mt-3">
+          INITIALIZING PERSONALITY DATABASE...
+        </p>
+
+      </div>
+
+      <!-- ACCESS BUTTON -->
+      <button id="personalityCoreOpenBtn" type="button" disabled
+        class="w-full mt-4 py-2 rounded border border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-300 text-xs font-mono-hud opacity-50 cursor-not-allowed transition">
+        🔒 PERSONALITY CORE LOCKED
+      </button>
+
+      <!-- PERSONALITY PROFILE CONTENT -->
+
+      <!-- PERSONALITY CORE DASHBOARD -->
+      <div id="personalityCoreContent" class="hidden mt-4 space-y-4">
+
+        <!-- PERSONAL OVERVIEW -->
+        <div class="rounded-xl border border-fuchsia-500/30 bg-gradient-to-br from-fuchsia-950/30 to-slate-950 p-4">
+
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-hud text-xs tracking-widest text-fuchsia-300">
+              PERSONAL OVERVIEW
+            </h4>
+
+            <span id="personalityProfileVerificationBadge" class="text-[9px] font-mono-hud text-amber-300">
+              PROFILE PENDING
+            </span>
+
+            <div class="flex items-center gap-3">
+
+              <div id="personalityOverviewAvatar"
+                class="w-16 h-16 rounded-full border-2 border-fuchsia-400/50 overflow-hidden shrink-0 bg-slate-900 flex items-center justify-center shadow-lg shadow-fuchsia-500/10">
+
+                <span class="text-3xl">👤</span>
+
+              </div>
+
+              <div class="min-w-0">
+                <h3 class="text-sm text-white font-semibold">
+                  PERSONALITY PROFILE
+                </h3>
+
+                <p class="text-[10px] text-slate-400 mt-1">
+                  GENERATED FROM VERIFIED USER INFORMATION
+                </p>
+              </div>
+
+            </div>
+
+            <div id="personalityProfileSummary" class="text-xs text-slate-300 leading-relaxed mt-4">
+              PERSONALITY ANALYSIS PENDING...
             </div>
 
           </div>
 
-          <p id="personalityCoreMessage" class="font-mono-hud text-[10px] text-slate-400 mt-3">
-            INITIALIZING PERSONALITY DATABASE...
-          </p>
 
-        </div>
+          <!-- PERSONALITY INSIGHTS -->
+          <div class="rounded-xl border border-fuchsia-500/25 bg-slate-950/70 p-3">
 
-        <!-- ACCESS BUTTON -->
-        <button id="personalityCoreOpenBtn" type="button" disabled
-          class="w-full mt-4 py-2 rounded border border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-300 text-xs font-mono-hud opacity-50 cursor-not-allowed transition">
-          🔒 PERSONALITY CORE LOCKED
-        </button>
+            <h4 class="text-fuchsia-300 font-hud text-xs tracking-widest mb-3">
+              🧠 PERSONALITY INSIGHTS
+            </h4>
 
-        <!-- PERSONALITY PROFILE CONTENT -->
+            <div id="personalityInsights" class="space-y-3">
+            </div>
 
-        <!-- PERSONALITY CORE DASHBOARD -->
-        <div id="personalityCoreContent" class="hidden mt-4 space-y-4">
+          </div>
 
-          <!-- PERSONAL OVERVIEW -->
-          <div class="rounded-xl border border-fuchsia-500/30 bg-gradient-to-br from-fuchsia-950/30 to-slate-950 p-4">
+
+          <!-- INTEREST MAP -->
+          <div class="rounded-xl border border-cyan-500/25 bg-slate-950/70 p-3">
+
+            <h4 class="text-cyan-300 font-hud text-xs tracking-widest mb-3">
+              INTEREST MAP
+            </h4>
+
+            <div id="personalityInterestMap" class="space-y-2 text-xs text-slate-300">
+
+              AWAITING PERSONAL DATA...
+
+            </div>
+
+          </div>
+
+
+          <!-- LEARNING PROFILE -->
+          <div class="rounded-xl border border-blue-500/25 bg-slate-950/70 p-3">
+
+            <h4 class="text-blue-300 font-hud text-xs tracking-widest mb-3">
+              LEARNING PROFILE
+            </h4>
+
+            <div id="personalityLearningProfile" class="space-y-2 text-xs text-slate-300">
+
+              AWAITING LEARNING DATA...
+
+            </div>
+
+          </div>
+
+
+          <!-- GOALS AND AMBITIONS -->
+          <div class="rounded-xl border border-purple-500/25 bg-slate-950/70 p-3">
+
+            <h4 class="text-purple-300 font-hud text-xs tracking-widest mb-3">
+              GOALS & AMBITIONS
+            </h4>
+
+            <div id="personalityGoals" class="space-y-2 text-xs text-slate-300">
+
+              AWAITING GOAL DATA...
+
+            </div>
+
+          </div>
+
+
+          <!-- EVIDENCE VAULT -->
+          <div class="rounded-xl border border-emerald-500/25 bg-slate-950/70 p-3">
+
+            <h4 class="text-emerald-300 font-hud text-xs tracking-widest mb-3">
+              EVIDENCE VAULT
+            </h4>
+
+            <div id="personalityEvidenceVault" class="space-y-2 text-xs text-slate-300">
+
+              VERIFIED MEMORY REFERENCES WILL APPEAR HERE.
+
+            </div>
+
+          </div>
+
+          <!-- PERSONALITY EVOLUTION HISTORY -->
+          <div class="rounded-xl border border-amber-500/25 bg-slate-950/70 p-3">
 
             <div class="flex items-center justify-between mb-3">
-              <h4 class="font-hud text-xs tracking-widest text-fuchsia-300">
-                PERSONAL OVERVIEW
+
+              <h4 class="text-amber-300 font-hud text-xs tracking-widest">
+                ⏳ PERSONALITY EVOLUTION
               </h4>
 
-              <span id="personalityProfileVerificationBadge" class="text-[9px] font-mono-hud text-amber-300">
-                PROFILE PENDING
-              </span>
+              <button id="refreshPersonalityHistoryBtn" type="button"
+                class="px-2 py-1 rounded border border-amber-500/30 text-amber-300 text-[10px] hover:bg-amber-500/10">
 
-              <div class="flex items-center gap-3">
+                ↻ REFRESH
 
-                <div id="personalityOverviewAvatar"
-                  class="w-16 h-16 rounded-full border-2 border-fuchsia-400/50 overflow-hidden shrink-0 bg-slate-900 flex items-center justify-center shadow-lg shadow-fuchsia-500/10">
-
-                  <span class="text-3xl">👤</span>
-
-                </div>
-
-                <div class="min-w-0">
-                  <h3 class="text-sm text-white font-semibold">
-                    PERSONALITY PROFILE
-                  </h3>
-
-                  <p class="text-[10px] text-slate-400 mt-1">
-                    GENERATED FROM VERIFIED USER INFORMATION
-                  </p>
-                </div>
-
-              </div>
-
-              <div id="personalityProfileSummary" class="text-xs text-slate-300 leading-relaxed mt-4">
-                PERSONALITY ANALYSIS PENDING...
-              </div>
+              </button>
 
             </div>
 
+            <p class="text-[10px] text-slate-400 mb-3">
+              TRACK YOUR PERSONAL PROFILE THROUGH DIFFERENT VERSIONS.
+            </p>
 
-            <!-- PERSONALITY INSIGHTS -->
-            <div class="rounded-xl border border-fuchsia-500/25 bg-slate-950/70 p-3">
+            <div id="personalityHistoryList" class="space-y-3">
 
-              <h4 class="text-fuchsia-300 font-hud text-xs tracking-widest mb-3">
-                🧠 PERSONALITY INSIGHTS
-              </h4>
-
-              <div id="personalityInsights" class="space-y-3">
-              </div>
-
-            </div>
-
-
-            <!-- INTEREST MAP -->
-            <div class="rounded-xl border border-cyan-500/25 bg-slate-950/70 p-3">
-
-              <h4 class="text-cyan-300 font-hud text-xs tracking-widest mb-3">
-                INTEREST MAP
-              </h4>
-
-              <div id="personalityInterestMap" class="space-y-2 text-xs text-slate-300">
-
-                AWAITING PERSONAL DATA...
-
-              </div>
-
-            </div>
-
-
-            <!-- LEARNING PROFILE -->
-            <div class="rounded-xl border border-blue-500/25 bg-slate-950/70 p-3">
-
-              <h4 class="text-blue-300 font-hud text-xs tracking-widest mb-3">
-                LEARNING PROFILE
-              </h4>
-
-              <div id="personalityLearningProfile" class="space-y-2 text-xs text-slate-300">
-
-                AWAITING LEARNING DATA...
-
-              </div>
-
-            </div>
-
-
-            <!-- GOALS AND AMBITIONS -->
-            <div class="rounded-xl border border-purple-500/25 bg-slate-950/70 p-3">
-
-              <h4 class="text-purple-300 font-hud text-xs tracking-widest mb-3">
-                GOALS & AMBITIONS
-              </h4>
-
-              <div id="personalityGoals" class="space-y-2 text-xs text-slate-300">
-
-                AWAITING GOAL DATA...
-
-              </div>
-
-            </div>
-
-
-            <!-- EVIDENCE VAULT -->
-            <div class="rounded-xl border border-emerald-500/25 bg-slate-950/70 p-3">
-
-              <h4 class="text-emerald-300 font-hud text-xs tracking-widest mb-3">
-                EVIDENCE VAULT
-              </h4>
-
-              <div id="personalityEvidenceVault" class="space-y-2 text-xs text-slate-300">
-
-                VERIFIED MEMORY REFERENCES WILL APPEAR HERE.
-
-              </div>
-
-            </div>
-
-            <!-- PERSONALITY EVOLUTION HISTORY -->
-            <div class="rounded-xl border border-amber-500/25 bg-slate-950/70 p-3">
-
-              <div class="flex items-center justify-between mb-3">
-
-                <h4 class="text-amber-300 font-hud text-xs tracking-widest">
-                  ⏳ PERSONALITY EVOLUTION
-                </h4>
-
-                <button id="refreshPersonalityHistoryBtn" type="button"
-                  class="px-2 py-1 rounded border border-amber-500/30 text-amber-300 text-[10px] hover:bg-amber-500/10">
-
-                  ↻ REFRESH
-
-                </button>
-
-              </div>
-
-              <p class="text-[10px] text-slate-400 mb-3">
-                TRACK YOUR PERSONAL PROFILE THROUGH DIFFERENT VERSIONS.
+              <p class="text-xs text-slate-500 text-center py-3">
+                PERSONALITY HISTORY DATABASE READY...
               </p>
 
-              <div id="personalityHistoryList" class="space-y-3">
+            </div>
 
-                <p class="text-xs text-slate-500 text-center py-3">
-                  PERSONALITY HISTORY DATABASE READY...
-                </p>
+          </div>
+          <!-- END PERSONALITY EVOLUTION HISTORY -->
 
-              </div>
+
+          <!-- PERSONAL IMAGE -->
+          <div class="rounded-xl border border-purple-500/25 bg-slate-950/70 p-3">
+
+            <h4 class="text-purple-300 font-hud text-xs tracking-widest mb-3">
+              PERSONAL PROFILE IMAGE
+            </h4>
+
+            <div id="personalityImageContainer"
+              class="w-32 h-32 mx-auto rounded-full border-2 border-fuchsia-400/40 bg-slate-900 flex items-center justify-center overflow-hidden">
+
+              <span class="text-4xl">👤</span>
 
             </div>
-            <!-- END PERSONALITY EVOLUTION HISTORY -->
 
+            <input type="file" id="personalityImageInput" accept="image/png,image/jpeg,image/webp" hidden>
 
-            <!-- PERSONAL IMAGE -->
-            <div class="rounded-xl border border-purple-500/25 bg-slate-950/70 p-3">
+            <button id="personalityImageUploadBtn" type="button"
+              class="w-full mt-3 py-2 rounded border border-purple-400/40 bg-purple-500/10 text-purple-200 text-xs hover:bg-purple-500/20 transition">
 
-              <h4 class="text-purple-300 font-hud text-xs tracking-widest mb-3">
-                PERSONAL PROFILE IMAGE
-              </h4>
+              + UPLOAD PROFILE IMAGE
 
-              <div id="personalityImageContainer"
-                class="w-32 h-32 mx-auto rounded-full border-2 border-fuchsia-400/40 bg-slate-900 flex items-center justify-center overflow-hidden">
+            </button>
 
-                <span class="text-4xl">👤</span>
+            <button id="personalityImageDeleteBtn" type="button"
+              class="w-full mt-2 py-2 rounded border border-red-400/30 bg-red-500/10 text-red-300 text-xs hover:bg-red-500/20 transition hidden">
 
-              </div>
+              DELETE PROFILE IMAGE
 
-              <input type="file" id="personalityImageInput" accept="image/png,image/jpeg,image/webp" hidden>
-
-              <button id="personalityImageUploadBtn" type="button"
-                class="w-full mt-3 py-2 rounded border border-purple-400/40 bg-purple-500/10 text-purple-200 text-xs hover:bg-purple-500/20 transition">
-
-                + UPLOAD PROFILE IMAGE
-
-              </button>
-
-              <button id="personalityImageDeleteBtn" type="button"
-                class="w-full mt-2 py-2 rounded border border-red-400/30 bg-red-500/10 text-red-300 text-xs hover:bg-red-500/20 transition hidden">
-
-                DELETE PROFILE IMAGE
-
-              </button>
-
-            </div>
+            </button>
 
           </div>
 
         </div>
-      </div>
-      <!-- END PERSONALITY CORE -->
-
-      <div class="flex flex-col md:flex-row gap-3">
-
-        <!-- MAIN CHAT AREA -->
-        <div class="flex-1 min-w-0 flex flex-col">
-
-          <div id="terminalLog"
-            class="hud-scroll h-[clamp(18rem,40vh,36rem)] overflow-y-auto space-y-2 pr-1 font-mono-hud text-xs bg-slate-950/60 border border-cyan-500/15 rounded p-3 mb-3">
-          </div>
-
-          <form id="commandForm" class="flex gap-2 items-center">
-            <input type="file" id="matrixImageInput" accept="image/png,image/jpeg,image/webp" hidden />
-
-            <button type="button" id="imageUploadBtn"
-              class="w-9 h-9 rounded border border-purple-500/40 bg-purple-500/10 text-purple-200 hover:bg-purple-500/25 transition text-base shrink-0 flex items-center justify-center"
-              title="Upload Image" aria-label="Upload Image">
-              🖼️
-            </button>
-
-            <button type="button" id="voiceBtn"
-              class="w-9 h-9 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition text-base shrink-0 flex items-center justify-center"
-              title="Voice Input" aria-label="Voice Input">
-              🎙️
-            </button>
-
-            <input id="commandInput" type="text" autocomplete="off" placeholder="Issue command to M.A.T.R.I.X..."
-              class="flex-1 min-w-[120px] bg-slate-950/80 border border-cyan-500/30 rounded px-3 py-2.5 text-sm font-mono-hud text-cyan-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
-
-            <button type="submit"
-              class="w-9 h-9 rounded bg-cyan-500/25 border border-cyan-400/50 text-cyan-100 text-base hover:bg-cyan-500/40 transition shrink-0 flex items-center justify-center"
-              title="Execute Command" aria-label="Execute Command">
-              ➤
-            </button>
-          </form>
-          <!-- MATRIX SEARCH HISTORY -->
-          <div class="mt-4 border border-cyan-500/30 rounded-lg p-3 bg-slate-950/70">
-
-            <div class="flex justify-between items-center mb-3">
-              <h3 class="text-cyan-300 font-bold text-xs tracking-widest">
-                📁 SEARCH HISTORY
-              </h3>
-
-              <button id="clearHistoryBtn" class="text-red-400 text-xs hover:text-red-300">
-                CLEAR HISTORY
-              </button>
-            </div>
-
-            <div id="historyList" class="space-y-2 max-h-48 overflow-y-auto text-xs">
-              <p class="text-slate-500">No previous searches.</p>
-            </div>
-
-          </div>
-
-        </div>
-
-
 
       </div>
     </div>
+    <!-- END PERSONALITY CORE -->
 
-    <!-- RIGHT COLUMN: Tactical Radar & Subsystems -->
-    <section
-      class="lg:col-start-10 lg:col-span-3 lg:row-start-1 flex flex-col gap-4 lg:justify-between order-3 lg:order-3">
-      <!-- Tactical Radar -->
-      <div class="hud-panel rounded-lg p-4">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300">Tactical Radar</h2>
-          <button id="scanBtn"
-            class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition">
-            PING
+    <div class="flex flex-col md:flex-row gap-3">
+
+      <!-- MAIN CHAT AREA -->
+      <div class="flex-1 min-w-0 flex flex-col">
+
+        <div id="terminalLog"
+          class="hud-scroll h-[clamp(18rem,40vh,36rem)] overflow-y-auto space-y-2 pr-1 font-mono-hud text-xs bg-slate-950/60 border border-cyan-500/15 rounded p-3 mb-3">
+        </div>
+
+        <form id="commandForm" class="flex gap-2 items-center">
+          <input type="file" id="matrixImageInput" accept="image/png,image/jpeg,image/webp" hidden />
+
+          <button type="button" id="imageUploadBtn"
+            class="w-9 h-9 rounded border border-purple-500/40 bg-purple-500/10 text-purple-200 hover:bg-purple-500/25 transition text-base shrink-0 flex items-center justify-center"
+            title="Upload Image" aria-label="Upload Image">
+            🖼️
           </button>
+
+          <button type="button" id="voiceBtn"
+            class="w-9 h-9 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition text-base shrink-0 flex items-center justify-center"
+            title="Voice Input" aria-label="Voice Input">
+            🎙️
+          </button>
+
+          <input id="commandInput" type="text" autocomplete="off" placeholder="Issue command to M.A.T.R.I.X..."
+            class="flex-1 min-w-[120px] bg-slate-950/80 border border-cyan-500/30 rounded px-3 py-2.5 text-sm font-mono-hud text-cyan-100 placeholder-slate-500 focus:outline-none focus:border-cyan-400" />
+
+          <button type="submit"
+            class="w-9 h-9 rounded bg-cyan-500/25 border border-cyan-400/50 text-cyan-100 text-base hover:bg-cyan-500/40 transition shrink-0 flex items-center justify-center"
+            title="Execute Command" aria-label="Execute Command">
+            ➤
+          </button>
+        </form>
+        <!-- MATRIX SEARCH HISTORY -->
+        <div class="mt-4 border border-cyan-500/30 rounded-lg p-3 bg-slate-950/70">
+
+          <div class="flex justify-between items-center mb-3">
+            <h3 class="text-cyan-300 font-bold text-xs tracking-widest">
+              📁 SEARCH HISTORY
+            </h3>
+
+            <button id="clearHistoryBtn" class="text-red-400 text-xs hover:text-red-300">
+              CLEAR HISTORY
+            </button>
+          </div>
+
+          <div id="historyList" class="space-y-2 max-h-48 overflow-y-auto text-xs">
+            <p class="text-slate-500">No previous searches.</p>
+          </div>
+
         </div>
 
-        <div class="relative w-48 h-48 mx-auto my-2">
-          <canvas id="radarCanvas" class="w-full h-full rounded-full cursor-crosshair"></canvas>
-        </div>
-
-        <div id="radarReadout" class="font-mono-hud text-[11px] text-center text-cyan-300/80 mt-1">
-          3 CONTACTS TRACKED // RANGE 50 KM
-        </div>
       </div>
 
-      <!-- Active Subsystems -->
-      <div class="hud-panel rounded-lg p-4">
-        <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300 mb-3">Subsystems</h2>
-        <div id="subsystemsList" class="space-y-2 font-mono-hud text-xs">
-          <!-- Subsystems rendered by JS -->
-        </div>
+
+
+    </div>
+    </div>
+  </section>
+
+  <!-- RIGHT COLUMN: Tactical Radar & Subsystems -->
+  <section
+    class="min-[900px]:col-start-10 min-[900px]:col-span-3 min-[900px]:row-start-2 flex flex-col gap-4 lg:justify-between order-3 lg:order-3">
+    <!-- Tactical Radar -->
+    <div class="hud-panel rounded-lg p-4">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300">Tactical Radar</h2>
+        <button id="scanBtn"
+          class="text-[10px] font-mono-hud px-2 py-0.5 rounded border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:bg-cyan-500/25 transition">
+          PING
+        </button>
       </div>
-    </section>
+
+      <div class="relative w-48 h-48 mx-auto my-2">
+        <canvas id="radarCanvas" class="w-full h-full rounded-full cursor-crosshair"></canvas>
+      </div>
+
+      <div id="radarReadout" class="font-mono-hud text-[11px] text-center text-cyan-300/80 mt-1">
+        3 CONTACTS TRACKED // RANGE 50 KM
+      </div>
+    </div>
+
+    <!-- Active Subsystems -->
+    <div class="hud-panel rounded-lg p-4">
+      <h2 class="font-hud text-xs tracking-widest uppercase text-cyan-300 mb-3">Subsystems</h2>
+      <div id="subsystemsList" class="space-y-2 font-mono-hud text-xs">
+        <!-- Subsystems rendered by JS -->
+      </div>
+    </div>
+  </section>
   </main>
 
 
