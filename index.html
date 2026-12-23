@@ -2125,16 +2125,40 @@ flex flex-col gap-2 overflow-y-auto
         const sentences = text.match(/[^.!?।]+[.!?।]?/g) || [];
         const segments = [];
 
+        const hindiWords = new Set([
+          "arre", "arey", "bhai", "mera", "meri", "mere",
+          "naam", "hai", "hain", "ho", "kya", "kyun", "kyu",
+          "kaise", "kaisa", "kaisi", "aap", "tum", "main", "mai",
+          "mujhe", "hum", "ham", "hamara", "humara",
+          "tera", "teri", "tere", "yeh", "ye", "woh", "wo",
+          "nahi", "nahin", "nhi", "aur", "ab", "kar", "karo",
+          "karna", "karunga", "karungi", "raha", "rahi", "rahe",
+          "tha", "thi", "the", "chahiye", "achha", "accha",
+          "bahut", "bohot", "madad", "shukriya", "dhanyawad",
+          "kripya", "samajh", "samjha", "batao", "bolo",
+          "suno", "dekho", "chalo", "theek", "thik",
+          "ka", "ki", "ke", "se", "ko", "mein"
+        ]);
+
         for (const sentence of sentences) {
           const cleanSentence = sentence.trim();
           if (!cleanSentence) continue;
 
-          const hindiCount = (cleanSentence.match(/[\u0900-\u097F]/g) || []).length;
-          const englishCount = (cleanSentence.match(/[A-Za-z]/g) || []).length;
+          const hindiCount =
+            (cleanSentence.match(/[\u0900-\u097F]/g) || []).length;
 
-          const language = hindiCount > 0 && hindiCount >= englishCount
-            ? "hi"
-            : "en";
+          const words = cleanSentence.toLowerCase().match(/[a-z]+/g) || [];
+
+          const romanHindiCount = words.filter(word =>
+            hindiWords.has(word)
+          ).length;
+
+          const language =
+            hindiCount > 0
+              ? "hi"
+              : romanHindiCount >= 2
+                ? "hi"
+                : "en";
 
           segments.push({
             text: cleanSentence,
@@ -2144,7 +2168,6 @@ flex flex-col gap-2 overflow-y-auto
 
         return segments;
       }
-
 
       function speak(text) {
         lastSpokenReply = text;
