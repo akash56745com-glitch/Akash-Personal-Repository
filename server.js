@@ -7,6 +7,10 @@ const crypto = require("crypto");
 const multer = require("multer");
 const { GoogleGenAI } = require("@google/genai");
 const nodemailer = require("nodemailer");
+const helmet = require("helmet");
+const { rateLimit } = require("express-rate-limit");
+const fileTypeModulePromise = import("file-type");
+const unzipper = require("unzipper");
 
 // Load API key
 dotenv.config({
@@ -50,6 +54,9 @@ console.log("CLOUDINARY CONFIG:", {
 });
 
 const app = express();
+app.use(helmet({
+    contentSecurityPolicy: false
+}));
 
 // ==========================================
 // MATRIX PERSONALITY IMAGE UPLOAD CONFIG
@@ -215,8 +222,19 @@ const session = require("express-session");
 const MongoStore = require("connect-mongo").default;
 
 mongoose.connect(process.env.MONGODB_URI)
-    .then(() => console.log("MONGODB CONNECTED SUCCESSFULLY"))
-    .catch((error) => console.error("MONGODB CONNECTION ERROR:", error));
+    .then(async () => {
+        console.log("MONGODB CONNECTED SUCCESSFULLY");
+
+        await User.init();
+        await EmailOtp.init();
+
+        console.log("USER UNIQUE INDEX VERIFIED");
+        console.log("EMAIL OTP UNIQUE INDEX VERIFIED");
+    })
+    .catch((error) => {
+        console.error("MONGODB CONNECTION / INDEX ERROR:", error);
+        process.exit(1);
+    });
 
 const PORT = process.env.PORT || 3000;
 
@@ -230,10 +248,81 @@ app.use(cors({
     credentials: true
 }));
 
+// CSRF PROTECTION: ORIGIN VALIDATION
+const allowedOrigins = new Set([
+    "https://matrix-ai-dusky.vercel.app",
+    "http://localhost:5500",
+    "http://127.0.0.1:5500"
+]);
+
+app.use((req, res, next) => {
+    const safeMethods = ["GET", "HEAD", "OPTIONS"];
+
+    if (safeMethods.includes(req.method)) {
+        return next();
+    }
+
+    const origin = req.get("Origin");
+
+    // Browser requests with an untrusted origin are blocked.
+    if (origin && !allowedOrigins.has(origin)) {
+        return res.status(403).json({
+            success: false,
+            message: "Request origin is not allowed."
+        });
+    }
+
+    next();
+});
+
 app.use(express.json({ limit: "7mb" }));
 
 // PERSISTENT LOGIN SESSION
 app.set("trust proxy", 1);
+
+// SECURITY: AUTH RATE LIMITERS
+
+const loginLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        error: "Too many login attempts. Please try again after 15 minutes."
+    }
+});
+
+const otpSendLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        error: "Too many OTP requests. Please try again after 15 minutes."
+    }
+});
+
+const otpVerifyLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        error: "Too many OTP verification attempts. Please try again after 15 minutes."
+    }
+});
+
+// SECURITY: GLOBAL API RATE LIMITER
+
+const globalApiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 300,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        error: "Too many requests. Please try again later."
+    }
+});
 
 app.use(session({
     name: "matrix.sid",
@@ -252,6 +341,7 @@ app.use(session({
         maxAge: 30 * 24 * 60 * 60 * 1000
     }
 }));
+app.use(globalApiLimiter);
 
 // Check API key
 if (!process.env.GEMINI_API_KEY) {
@@ -1506,9 +1596,27 @@ async function generateTextEmbedding(
 // SEND EMAIL OTP API
 // ==========================================
 
-app.post("/auth/send-otp", async (req, res) => {
+app.post("/auth/send-otp", otpSendLimiter, async (req, res) => {
     try {
         const { name, email, password } = req.body;
+
+        if (
+            typeof name !== "string" ||
+            typeof email !== "string" ||
+            typeof password !== "string"
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid input format."
+            });
+        }
+
+        if (name.trim().length < 2 || name.trim().length > 60) {
+            return res.status(400).json({
+                success: false,
+                message: "Name must be between 2 and 60 characters."
+            });
+        }
 
         if (!name || !email || !password) {
             return res.status(400).json({
@@ -1527,10 +1635,14 @@ app.post("/auth/send-otp", async (req, res) => {
             });
         }
 
-        if (password.length < 8) {
+        if (
+            typeof password !== "string" ||
+            password.length < 8 ||
+            Buffer.byteLength(password, "utf8") > 128
+        ) {
             return res.status(400).json({
                 success: false,
-                message: "Password must be at least 8 characters."
+                message: "Password must be at least 8 characters and within 128 bytes."
             });
         }
 
@@ -1545,20 +1657,6 @@ app.post("/auth/send-otp", async (req, res) => {
             });
         }
 
-        let pendingOtp = await EmailOtp.findOne({
-            email: cleanEmail
-        });
-
-        if (
-            pendingOtp &&
-            Date.now() - pendingOtp.lastSentAt.getTime() < 60000
-        ) {
-            return res.status(429).json({
-                success: false,
-                message: "Please wait 60 seconds before requesting another OTP."
-            });
-        }
-
         const otp = crypto.randomInt(100000, 1000000).toString();
 
         const otpHash = crypto
@@ -1568,20 +1666,50 @@ app.post("/auth/send-otp", async (req, res) => {
 
         const passwordHash = await bcrypt.hash(password, 12);
 
-        if (!pendingOtp) {
-            pendingOtp = new EmailOtp({
-                email: cleanEmail
-            });
+        const now = new Date();
+        const cooldownCutoff = new Date(now.getTime() - 60000);
+
+        let savedOtp;
+
+        try {
+            savedOtp = await EmailOtp.findOneAndUpdate(
+                {
+                    email: cleanEmail,
+                    $or: [
+                        { lastSentAt: { $lte: cooldownCutoff } },
+                        { lastSentAt: { $exists: false } }
+                    ]
+                },
+                {
+                    $set: {
+                        name: cleanName,
+                        passwordHash,
+                        otpHash,
+                        expiresAt: new Date(now.getTime() + 5 * 60 * 1000),
+                        attempts: 0,
+                        lastSentAt: now
+                    },
+                    $setOnInsert: {
+                        email: cleanEmail
+                    }
+                },
+                {
+                    upsert: true,
+                    new: true,
+                    runValidators: true,
+                    setDefaultsOnInsert: true
+                }
+            );
+        } catch (error) {
+            if (error.code === 11000) {
+                return res.status(429).json({
+                    success: false,
+                    message: "Please wait 60 seconds before requesting another OTP."
+                });
+            }
+
+            throw error;
         }
-
-        pendingOtp.name = cleanName;
-        pendingOtp.passwordHash = passwordHash;
-        pendingOtp.otpHash = otpHash;
-        pendingOtp.expiresAt = new Date(Date.now() + 5 * 60 * 1000);
-        pendingOtp.attempts = 0;
-        pendingOtp.lastSentAt = new Date();
-
-        await pendingOtp.save();
 
         await emailTransporter.sendMail({
             from: process.env.SMTP_USER,
@@ -1622,7 +1750,7 @@ app.post("/auth/send-otp", async (req, res) => {
 // VERIFY EMAIL OTP API
 // ==========================================
 
-app.post("/auth/verify-otp", async (req, res) => {
+app.post("/auth/verify-otp", otpVerifyLimiter, async (req, res) => {
     try {
         const { email, otp } = req.body;
 
@@ -1716,11 +1844,9 @@ app.post("/auth/verify-otp", async (req, res) => {
             _id: pendingOtp._id
         });
 
-        req.session.userId = newUser._id.toString();
-
-        req.session.save((error) => {
+        req.session.regenerate((error) => {
             if (error) {
-                console.error("OTP SESSION ERROR:", error);
+                console.error("OTP SESSION REGENERATION ERROR:", error);
 
                 return res.status(500).json({
                     success: false,
@@ -1728,13 +1854,26 @@ app.post("/auth/verify-otp", async (req, res) => {
                 });
             }
 
-            return res.status(201).json({
-                success: true,
-                message: "Email verified and account created successfully!",
-                user: {
-                    name: newUser.name,
-                    email: newUser.email
+            req.session.userId = newUser._id.toString();
+
+            req.session.save((error) => {
+                if (error) {
+                    console.error("OTP SESSION SAVE ERROR:", error);
+
+                    return res.status(500).json({
+                        success: false,
+                        message: "Account created, but session creation failed. Please log in."
+                    });
                 }
+
+                return res.status(201).json({
+                    success: true,
+                    message: "Email verified and account created successfully!",
+                    user: {
+                        name: newUser.name,
+                        email: newUser.email
+                    }
+                });
             });
         });
 
@@ -1764,7 +1903,7 @@ app.post("/auth/signup", (req, res) => {
 
 
 // USER LOGIN API
-app.post("/auth/login", async (req, res) => {
+app.post("/auth/login", loginLimiter, async (req, res) => {
     try {
         const { email, password } = req.body;
 
@@ -1930,9 +2069,10 @@ app.post("/auth/logout", (req, res) => {
         }
 
         res.clearCookie("matrix.sid", {
+            path: "/",
             httpOnly: true,
-            secure: true,
-            sameSite: "none"
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax"
         });
 
         res.json({
@@ -5565,7 +5705,7 @@ async function requireLibraryAdmin(req, res, next) {
 
         const user = await User.findById(req.session.userId);
 
-        if (!user || user.email !== adminEmail) {
+        if (!user || String(user.email || "").trim().toLowerCase() !== adminEmail) {
             return res.status(403).json({
                 success: false,
                 message: "Admin access denied."
@@ -5676,6 +5816,133 @@ app.post("/library/upload", (req, res) => {
                     success: false,
                     message: "File format does not match the selected category."
                 });
+            }
+
+            const { fileTypeFromBuffer } = await fileTypeModulePromise;
+
+            const detectedFile = await fileTypeFromBuffer(mainFile.buffer);
+
+            if (!detectedFile) {
+                return res.status(400).json({
+                    success: false,
+                    message: "File content could not be verified."
+                });
+            }
+
+            const validMimeTypes = {
+                ".pdf": ["application/pdf"],
+                ".epub": ["application/zip"],
+                ".mp3": ["audio/mpeg"],
+                ".m4b": ["video/mp4", "audio/mp4"],
+                ".m4a": ["video/mp4", "audio/mp4"]
+            };
+
+            if (!validMimeTypes[extension]?.includes(detectedFile.mime)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "File content does not match its extension."
+                });
+            }
+
+            if (extension === ".epub") {
+                const directory = await unzipper.Open.buffer(mainFile.buffer);
+
+                const epubPaths = new Set();
+
+                for (const entry of directory.files) {
+                    const entryPath = entry.path;
+                    const normalizedPath = entryPath.replace(/\\/g, "/");
+
+                    if (
+                        !entryPath ||
+                        normalizedPath.startsWith("/") ||
+                        normalizedPath.split("/").includes("..") ||
+                        normalizedPath.includes("\0")
+                    ) {
+                        return res.status(400).json({
+                            success: false,
+                            message: "EPUB contains an unsafe file path."
+                        });
+                    }
+
+                    if (epubPaths.has(normalizedPath)) {
+                        return res.status(400).json({
+                            success: false,
+                            message: "EPUB contains duplicate file paths."
+                        });
+                    }
+
+                    epubPaths.add(normalizedPath);
+                }
+
+                if (directory.files.length > 5000) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "EPUB contains too many files."
+                    });
+                }
+
+                const MAX_EPUB_TOTAL_SIZE = 300 * 1024 * 1024;
+
+                const totalUncompressedSize = directory.files.reduce(
+                    (total, entry) => total + (entry.uncompressedSize || 0),
+                    0
+                );
+
+                if (totalUncompressedSize > MAX_EPUB_TOTAL_SIZE) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "EPUB uncompressed size exceeds the allowed limit."
+                    });
+                }
+
+                const mimetypeEntry = directory.files.find(
+                    entry => entry.path === "mimetype"
+                );
+
+                const containerEntry = directory.files.find(
+                    entry => entry.path === "META-INF/container.xml"
+                );
+
+                if (!mimetypeEntry || !containerEntry) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Invalid EPUB package structure."
+                    });
+                }
+
+                if (
+                    mimetypeEntry.uncompressedSize > 100 ||
+                    mimetypeEntry.compressedSize > 100
+                ) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Invalid EPUB mimetype entry."
+                    });
+                }
+
+                const epubMime = (await mimetypeEntry.buffer()).toString("utf8");
+
+                if (epubMime !== "application/epub+zip") {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Invalid EPUB mimetype."
+                    });
+                }
+            }
+
+            if (coverFile) {
+                const detectedCover = await fileTypeFromBuffer(coverFile.buffer);
+
+                if (
+                    !detectedCover ||
+                    !["image/jpeg", "image/png", "image/webp"].includes(detectedCover.mime)
+                ) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Invalid cover image content."
+                    });
+                }
             }
 
             // Upload file to Cloudinary
