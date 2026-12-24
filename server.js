@@ -6,11 +6,33 @@ const path = require("path");
 const crypto = require("crypto");
 const multer = require("multer");
 const { GoogleGenAI } = require("@google/genai");
+const nodemailer = require("nodemailer");
 
 // Load API key
 dotenv.config({
     path: path.join(__dirname, "API.env")
 });
+
+// EMAIL OTP CONFIGURATION
+const emailTransporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: 465,
+    secure: true,
+
+    auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS
+    }
+});
+
+// TEST EMAIL SMTP CONNECTION
+emailTransporter.verify()
+    .then(() => {
+        console.log("EMAIL SMTP CONNECTION SUCCESSFUL");
+    })
+    .catch((error) => {
+        console.error("EMAIL SMTP CONNECTION FAILED:", error.message);
+    });
 
 // CLOUDINARY CONFIGURATION
 const cloudinary = require("cloudinary").v2;
@@ -258,6 +280,60 @@ const userSchema = new mongoose.Schema({
 });
 
 const User = mongoose.model("User", userSchema);
+
+// ==========================================
+// MATRIX EMAIL OTP VERIFICATION MODEL
+// ==========================================
+
+const emailOtpSchema = new mongoose.Schema({
+
+    name: {
+        type: String,
+        required: true
+    },
+
+    email: {
+        type: String,
+        required: true,
+        unique: true,
+        lowercase: true
+    },
+
+    passwordHash: {
+        type: String,
+        required: true
+    },
+
+    otpHash: {
+        type: String,
+        required: true
+    },
+
+    expiresAt: {
+        type: Date,
+        required: true,
+        index: { expires: 0 }
+    },
+
+    attempts: {
+        type: Number,
+        default: 0
+    },
+
+    lastSentAt: {
+        type: Date,
+        default: Date.now
+    }
+
+}, {
+    timestamps: true
+});
+
+const EmailOtp = mongoose.model("EmailOtp", emailOtpSchema);
+
+// ==========================================
+// END EMAIL OTP MODEL
+// ==========================================
 
 // ==========================================
 // MATRIX COMMUNITY DISCUSSION MODEL
@@ -1426,8 +1502,11 @@ async function generateTextEmbedding(
 // END SEMANTIC EMBEDDING ENGINE
 // ==========================================
 
-// USER SIGNUP API
-app.post("/auth/signup", async (req, res) => {
+// ==========================================
+// SEND EMAIL OTP API
+// ==========================================
+
+app.post("/auth/send-otp", async (req, res) => {
     try {
         const { name, email, password } = req.body;
 
@@ -1435,6 +1514,16 @@ app.post("/auth/signup", async (req, res) => {
             return res.status(400).json({
                 success: false,
                 message: "All fields are required."
+            });
+        }
+
+        const cleanName = name.trim();
+        const cleanEmail = email.trim().toLowerCase();
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid email address."
             });
         }
 
@@ -1446,7 +1535,7 @@ app.post("/auth/signup", async (req, res) => {
         }
 
         const existingUser = await User.findOne({
-            email: email.trim().toLowerCase()
+            email: cleanEmail
         });
 
         if (existingUser) {
@@ -1456,27 +1545,192 @@ app.post("/auth/signup", async (req, res) => {
             });
         }
 
-        const hashedPassword = await bcrypt.hash(password, 12);
+        let pendingOtp = await EmailOtp.findOne({
+            email: cleanEmail
+        });
+
+        if (
+            pendingOtp &&
+            Date.now() - pendingOtp.lastSentAt.getTime() < 60000
+        ) {
+            return res.status(429).json({
+                success: false,
+                message: "Please wait 60 seconds before requesting another OTP."
+            });
+        }
+
+        const otp = crypto.randomInt(100000, 1000000).toString();
+
+        const otpHash = crypto
+            .createHmac("sha256", process.env.SESSION_SECRET)
+            .update(otp)
+            .digest("hex");
+
+        const passwordHash = await bcrypt.hash(password, 12);
+
+        if (!pendingOtp) {
+            pendingOtp = new EmailOtp({
+                email: cleanEmail
+            });
+        }
+
+        pendingOtp.name = cleanName;
+        pendingOtp.passwordHash = passwordHash;
+        pendingOtp.otpHash = otpHash;
+        pendingOtp.expiresAt = new Date(Date.now() + 5 * 60 * 1000);
+        pendingOtp.attempts = 0;
+        pendingOtp.lastSentAt = new Date();
+
+        await pendingOtp.save();
+
+        await emailTransporter.sendMail({
+            from: process.env.SMTP_USER,
+            to: cleanEmail,
+            subject: "M.A.T.R.I.X. Email Verification",
+            text: `Your M.A.T.R.I.X. verification OTP is ${otp}. It expires in 5 minutes.`,
+            html: `
+                <div style="font-family:Arial;padding:20px;">
+                    <h2>M.A.T.R.I.X. Email Verification</h2>
+                    <p>Your verification OTP is:</p>
+                    <h1 style="letter-spacing:8px;">${otp}</h1>
+                    <p>This OTP expires in 5 minutes.</p>
+                    <p>If you did not request this, ignore this email.</p>
+                </div>
+            `
+        });
+
+        res.json({
+            success: true,
+            message: "OTP sent successfully to your email."
+        });
+
+    } catch (error) {
+        console.error("SEND OTP ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Unable to send OTP. Please try again."
+        });
+    }
+});
+
+// ==========================================
+// END SEND EMAIL OTP API
+// ==========================================
+
+// ==========================================
+// VERIFY EMAIL OTP API
+// ==========================================
+
+app.post("/auth/verify-otp", async (req, res) => {
+    try {
+        const { email, otp } = req.body;
+
+        if (!email || !otp) {
+            return res.status(400).json({
+                success: false,
+                message: "Email and OTP are required."
+            });
+        }
+
+        const cleanEmail = email.trim().toLowerCase();
+
+        const pendingOtp = await EmailOtp.findOne({
+            email: cleanEmail
+        });
+
+        if (!pendingOtp) {
+            return res.status(404).json({
+                success: false,
+                message: "OTP request not found. Please request a new OTP."
+            });
+        }
+
+        if (pendingOtp.expiresAt.getTime() <= Date.now()) {
+            await EmailOtp.deleteOne({ _id: pendingOtp._id });
+
+            return res.status(400).json({
+                success: false,
+                message: "OTP expired. Please request a new OTP."
+            });
+        }
+
+        if (pendingOtp.attempts >= 5) {
+            await EmailOtp.deleteOne({ _id: pendingOtp._id });
+
+            return res.status(429).json({
+                success: false,
+                message: "Too many incorrect attempts. Please request a new OTP."
+            });
+        }
+
+        if (!/^\d{6}$/.test(String(otp))) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid 6-digit OTP."
+            });
+        }
+
+        const submittedHash = crypto
+            .createHmac("sha256", process.env.SESSION_SECRET)
+            .update(String(otp))
+            .digest("hex");
+
+        const submittedBuffer = Buffer.from(submittedHash, "hex");
+        const storedBuffer = Buffer.from(pendingOtp.otpHash, "hex");
+
+        const isValid =
+            submittedBuffer.length === storedBuffer.length &&
+            crypto.timingSafeEqual(submittedBuffer, storedBuffer);
+
+        if (!isValid) {
+            pendingOtp.attempts += 1;
+            await pendingOtp.save();
+
+            return res.status(400).json({
+                success: false,
+                message: "Incorrect OTP. Please try again."
+            });
+        }
+
+        const existingUser = await User.findOne({
+            email: cleanEmail
+        });
+
+        if (existingUser) {
+            await EmailOtp.deleteOne({ _id: pendingOtp._id });
+
+            return res.status(409).json({
+                success: false,
+                message: "Email already registered."
+            });
+        }
 
         const newUser = await User.create({
-            name: name.trim(),
-            email: email.trim().toLowerCase(),
-            password: hashedPassword
+            name: pendingOtp.name,
+            email: pendingOtp.email,
+            password: pendingOtp.passwordHash
+        });
+
+        await EmailOtp.deleteOne({
+            _id: pendingOtp._id
         });
 
         req.session.userId = newUser._id.toString();
 
         req.session.save((error) => {
             if (error) {
+                console.error("OTP SESSION ERROR:", error);
+
                 return res.status(500).json({
                     success: false,
-                    message: "Session creation failed."
+                    message: "Account created, but session creation failed. Please log in."
                 });
             }
 
-            res.status(201).json({
+            return res.status(201).json({
                 success: true,
-                message: "Account created successfully!",
+                message: "Email verified and account created successfully!",
                 user: {
                     name: newUser.name,
                     email: newUser.email
@@ -1485,14 +1739,29 @@ app.post("/auth/signup", async (req, res) => {
         });
 
     } catch (error) {
-        console.error("SIGNUP ERROR:", error);
+        console.error("VERIFY OTP ERROR:", error);
 
         res.status(500).json({
             success: false,
-            message: "Signup failed."
+            message: "OTP verification failed."
         });
     }
 });
+
+// ==========================================
+// END VERIFY EMAIL OTP API
+// ==========================================
+
+// OLD SIGNUP API DISABLED
+// Accounts can only be created after email OTP verification.
+
+app.post("/auth/signup", (req, res) => {
+    return res.status(410).json({
+        success: false,
+        message: "Direct signup is disabled. Please verify your email using OTP."
+    });
+});
+
 
 // USER LOGIN API
 app.post("/auth/login", async (req, res) => {

@@ -358,9 +358,18 @@
           autocomplete="new-password"
           class="w-full p-3 rounded-lg bg-slate-900 border border-cyan-400/30 text-white outline-none">
 
-        <button type="submit"
+        <input id="signupOtp" type="text" placeholder="Enter 6-Digit Email OTP" maxlength="6" inputmode="numeric"
+          autocomplete="one-time-code"
+          class="w-full p-3 rounded-lg bg-slate-900 border border-cyan-400/30 text-white outline-none hidden">
+
+        <button type="button" id="sendOtpBtn"
           class="w-full py-3 rounded-lg bg-purple-500/20 border border-purple-400 text-purple-200 font-bold tracking-widest">
-          SIGN UP
+          SEND OTP
+        </button>
+
+        <button type="button" id="verifyOtpBtn"
+          class="w-full py-3 rounded-lg bg-cyan-500/20 border border-cyan-400 text-cyan-200 font-bold tracking-widest hidden">
+          VERIFY OTP & CREATE ACCOUNT
         </button>
 
         <button type="button" onclick="document.getElementById('loginOverlay').classList.add('hidden')"
@@ -502,18 +511,18 @@ flex flex-col gap-2 overflow-y-auto
           class="mode-btn px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-pink-400/60 bg-gradient-to-r from-pink-500/25 to-purple-500/20 text-pink-200 hover:border-pink-300 hover:from-pink-500/40 hover:to-purple-500/35 transition shadow-md shadow-pink-500/10">
           🎬MEDIA PLAYER </button>
 
-          <button id="libraryBtn"
-            class="px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-violet-500/40 bg-violet-500/10 text-violet-200 hover:border-violet-400 hover:bg-violet-500/20 transition">
-            📚 PUBLIC LIBRARY
-          </button>
-          <button id="communityBtn"
-            class="px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:border-emerald-400 hover:bg-emerald-500/20 transition">
-            ◈ COMMUNITY
-          </button>
-          <button id="personalVaultBtn"
-            class="px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:border-cyan-400 hover:bg-cyan-500/20 transition">
-            🔐 PERSONAL VAULT
-          </button>
+        <button id="libraryBtn"
+          class="px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-violet-500/40 bg-violet-500/10 text-violet-200 hover:border-violet-400 hover:bg-violet-500/20 transition">
+          📚 PUBLIC LIBRARY
+        </button>
+        <button id="communityBtn"
+          class="px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:border-emerald-400 hover:bg-emerald-500/20 transition">
+          ◈ COMMUNITY
+        </button>
+        <button id="personalVaultBtn"
+          class="px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:border-cyan-400 hover:bg-cyan-500/20 transition">
+          🔐 PERSONAL VAULT
+        </button>
       </div>
 
       <!-- Audio & Clock -->
@@ -7789,24 +7798,55 @@ flex flex-col gap-2 overflow-y-auto
           ? "http://localhost:3000"
           : "/api";
 
-      // SIGNUP
-      signupForm.addEventListener("submit", async (e) => {
+      // EMAIL OTP SIGNUP SYSTEM
+
+      const sendOtpBtn = document.getElementById("sendOtpBtn");
+      const verifyOtpBtn = document.getElementById("verifyOtpBtn");
+      const signupOtp = document.getElementById("signupOtp");
+
+      let otpSent = false;
+
+      // Prevent old signup submission
+      signupForm.addEventListener("submit", (e) => {
         e.preventDefault();
+      });
+
+      // SEND OTP
+      sendOtpBtn.addEventListener("click", async () => {
+
+        const name = document.getElementById("signupName").value.trim();
+        const email = document.getElementById("signupEmail").value.trim();
+        const password = document.getElementById("signupPassword").value;
+
+        if (!name || !email || !password) {
+          authStatus.classList.remove("hidden");
+          authStatus.textContent = "Please complete all fields.";
+          return;
+        }
+
+        if (password.length < 8) {
+          authStatus.classList.remove("hidden");
+          authStatus.textContent = "Password must be at least 8 characters.";
+          return;
+        }
+
+        sendOtpBtn.disabled = true;
+        sendOtpBtn.textContent = "SENDING OTP...";
 
         authStatus.classList.remove("hidden");
-        authStatus.textContent = "Creating your account...";
+        authStatus.textContent = "Sending verification code...";
 
         try {
-          const response = await fetch(`${AUTH_API}/auth/signup`, {
+          const response = await fetch(`${AUTH_API}/auth/send-otp`, {
             method: "POST",
             headers: {
               "Content-Type": "application/json"
             },
             credentials: "include",
             body: JSON.stringify({
-              name: document.getElementById("signupName").value,
-              email: document.getElementById("signupEmail").value,
-              password: document.getElementById("signupPassword").value
+              name,
+              email,
+              password
             })
           });
 
@@ -7816,14 +7856,80 @@ flex flex-col gap-2 overflow-y-auto
             throw new Error(data.message);
           }
 
-          authStatus.textContent = "Account created successfully!";
-          loginOverlay.classList.add("hidden");
+          otpSent = true;
 
-          appendLog("M.A.T.R.I.X.", "Account created successfully. Welcome!");
-          speak("Account created successfully. Welcome!");
+          signupOtp.classList.remove("hidden");
+          signupOtp.required = true;
+
+          sendOtpBtn.classList.add("hidden");
+          verifyOtpBtn.classList.remove("hidden");
+
+          authStatus.textContent = "OTP sent! Check your email.";
 
         } catch (error) {
           authStatus.textContent = error.message;
+
+        } finally {
+          sendOtpBtn.disabled = false;
+          sendOtpBtn.textContent = "SEND OTP";
+        }
+      });
+
+      // VERIFY OTP
+      verifyOtpBtn.addEventListener("click", async () => {
+
+        const email = document.getElementById("signupEmail").value.trim();
+        const otp = signupOtp.value.trim();
+
+        if (!otpSent) return;
+
+        if (!/^\d{6}$/.test(otp)) {
+          authStatus.textContent = "Enter a valid 6-digit OTP.";
+          return;
+        }
+
+        verifyOtpBtn.disabled = true;
+        verifyOtpBtn.textContent = "VERIFYING...";
+
+        authStatus.textContent = "Verifying your email...";
+
+        try {
+          const response = await fetch(`${AUTH_API}/auth/verify-otp`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            credentials: "include",
+            body: JSON.stringify({
+              email,
+              otp
+            })
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message);
+          }
+
+          window.matrixIsAuthenticated = true;
+          window.matrixCurrentUser = data.user;
+
+          syncAuthButtons();
+
+          authStatus.textContent = "Email verified! Account created.";
+
+          loginOverlay.classList.add("hidden");
+
+          appendLog("M.A.T.R.I.X.", "Email verified. Account created successfully.");
+          speak("Email verified. Account created successfully.");
+
+        } catch (error) {
+          authStatus.textContent = error.message;
+
+        } finally {
+          verifyOtpBtn.disabled = false;
+          verifyOtpBtn.textContent = "VERIFY OTP & CREATE ACCOUNT";
         }
       });
 
