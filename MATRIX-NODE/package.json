@@ -1,0 +1,12 @@
+{
+    "name": "matrix-node",
+    "version": "1.0.0",
+    "description": "M.A.T.R.I.X. Windows Companion",
+    "main": "main.js",
+    "scripts": {
+        "start": "electron ."
+    },
+    "devDependencies": {
+        "electron": "latest"
+    }
+}

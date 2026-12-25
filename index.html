@@ -523,6 +523,18 @@ flex flex-col gap-2 overflow-y-auto
           class="px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:border-cyan-400 hover:bg-cyan-500/20 transition">
           🔐 PERSONAL VAULT
         </button>
+        <button id="nearbyRadarBtn" class="px-2 py-1 rounded text-[10px] font-hud tracking-wider
+  border border-cyan-400/50 bg-cyan-500/10
+  text-cyan-200 hover:border-cyan-300
+  hover:bg-cyan-500/20 transition">
+
+          🛰️ NEARBY SYSTEM RADAR
+
+        </button>
+        <button id="deviceManagerBtn"
+          class="px-2 py-1 rounded text-[10px] font-hud tracking-wider border border-amber-500/40 bg-amber-500/10 text-amber-200 hover:border-amber-400 hover:bg-amber-500/20 transition">
+          💻 DEVICE MANAGER
+        </button>
       </div>
 
       <!-- Audio & Clock -->
@@ -1363,6 +1375,204 @@ flex flex-col gap-2 overflow-y-auto
         </div>
       </div>
     </section>
+    <!-- NEARBY SYSTEM RADAR -->
+    <section id="nearbyRadarPanel" class="hidden fixed inset-0 z-[999] bg-black/95
+    backdrop-blur-md overflow-y-auto p-4">
+
+      <div class="max-w-5xl mx-auto mt-8
+        border border-cyan-500/40 rounded-xl
+        bg-slate-950/90 p-5 shadow-lg">
+
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-cyan-300 text-xl font-hud">
+            🛰️ NEARBY SYSTEM RADAR
+          </h2>
+
+          <button id="closeRadarBtn" class="text-red-400 border border-red-500/40
+                rounded px-3 py-1 text-sm">
+            CLOSE ✕
+          </button>
+        </div>
+
+        <div class="flex flex-col items-center py-10">
+
+          <!-- RADAR SCANNER -->
+          <div class="relative w-64 h-64 rounded-full
+        border border-cyan-400/40
+        bg-cyan-950/10 overflow-hidden
+        shadow-[0_0_35px_rgba(0,255,255,0.12)]">
+
+            <!-- Radar Grid -->
+            <div class="absolute inset-0 rounded-full
+            border border-cyan-400/30 scale-75"></div>
+
+            <div class="absolute inset-0 rounded-full
+            border border-cyan-400/30 scale-50"></div>
+
+            <div class="absolute inset-0 rounded-full
+            border border-cyan-400/30 scale-25"></div>
+
+            <!-- Cross Lines -->
+            <div class="absolute top-1/2 left-0 w-full
+            h-px bg-cyan-400/30"></div>
+
+            <div class="absolute left-1/2 top-0 h-full
+            w-px bg-cyan-400/30"></div>
+
+            <!-- Scanning Beam -->
+            <div class="absolute inset-0 rounded-full
+            animate-[spin_4s_linear_infinite]" style="background: conic-gradient(
+                from 0deg,
+                transparent 0deg,
+                transparent 280deg,
+                rgba(0,255,255,0.05) 310deg,
+                rgba(0,255,255,0.65) 360deg
+            );">
+            </div>
+
+            <!-- Center -->
+            <div class="absolute inset-0 flex items-center
+            justify-center">
+
+              <div class="w-3 h-3 rounded-full
+                bg-cyan-300 shadow-[0_0_15px_cyan]">
+              </div>
+
+            </div>
+
+            <!-- Radar Points (Visual Only) -->
+            <div class="absolute top-[25%] left-[65%]
+            w-2 h-2 rounded-full bg-cyan-300
+            shadow-[0_0_10px_cyan] animate-pulse"></div>
+
+            <div class="absolute top-[65%] left-[30%]
+            w-2 h-2 rounded-full bg-green-400
+            shadow-[0_0_10px_lime] animate-pulse"></div>
+
+          </div>
+
+          <h3 class="text-cyan-300 text-lg font-hud mt-8 mb-3">
+            RADAR SCANNING
+          </h3>
+
+          <p class="text-gray-400 text-sm text-center">
+            MATRIX radar interface initialized.
+            <br>
+            Waiting for authorized devices.
+          </p>
+
+          <div class="mt-5 text-xs font-mono
+        text-cyan-400 animate-pulse">
+            ● SYSTEM ONLINE
+          </div>
+
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+          <!-- REGISTERED DEVICES -->
+          <div class="border border-cyan-500/30 rounded-lg p-4">
+
+            <div class="flex justify-between items-center mb-4">
+
+              <h4 class="text-cyan-300 font-hud">
+                REGISTERED DEVICES
+              </h4>
+
+              <span id="deviceCount" class="text-xs text-cyan-400">
+                0 DEVICES
+              </span>
+
+            </div>
+
+            <div id="registeredDevicesList" class="space-y-3">
+
+              <p class="text-gray-400 text-sm">
+                No devices registered yet.
+              </p>
+
+            </div>
+
+            <button id="refreshDevicesBtn" class="mt-4 w-full border border-cyan-500/40
+            rounded py-2 text-xs text-cyan-300
+            hover:bg-cyan-500/10 transition">
+
+              ↻ REFRESH DEVICES
+
+            </button>
+
+          </div>
+
+
+          <!-- LOCAL NETWORK -->
+          <div class="border border-cyan-500/30 rounded-lg p-4">
+
+            <h4 class="text-cyan-300 font-hud mb-3">
+              🌐 GLOBAL MATRIX NETWORK
+            </h4>
+
+            <div class="space-y-4">
+
+              <!-- DISCOVERABILITY -->
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-cyan-200 text-sm font-semibold">
+                    Discoverability
+                  </p>
+                  <p class="text-gray-500 text-xs">
+                    Allow other MATRIX users to discover you.
+                  </p>
+                </div>
+
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" id="networkDiscoverabilityToggle" class="sr-only peer">
+
+                  <div class="w-11 h-6 bg-gray-700 rounded-full
+        peer peer-checked:bg-cyan-500
+        after:content-[''] after:absolute
+        after:top-0.5 after:left-0.5
+        after:bg-white after:rounded-full
+        after:h-5 after:w-5 after:transition-all
+        peer-checked:after:translate-x-5">
+                  </div>
+                </label>
+              </div>
+
+              <!-- ACTIVE USERS -->
+              <div class="border border-cyan-500/20 rounded-lg p-3">
+                <p class="text-gray-400 text-xs">DISCOVERABLE MATRIX USERS</p>
+
+                <p id="networkActiveUsers" class="text-cyan-300 text-3xl font-hud mt-2">
+                  --
+                </p>
+                <p class="text-green-400 text-sm mt-2">
+                  🟢 ONLINE NOW:
+                  <span id="networkOnlineUsers">--</span>
+                </p>
+              </div>
+
+              <p id="networkStatus" class="text-gray-500 text-xs">
+                ● NETWORK DISCONNECTED
+              </p>
+
+              <button id="refreshNetworkBtn" class="w-full border border-cyan-500/40 rounded py-2
+    text-xs text-cyan-300 hover:bg-cyan-500/10 transition">
+                ↻ REFRESH NETWORK
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <p class="text-gray-500 text-xs text-center mt-6">
+          Only devices that explicitly authorize discovery
+          can appear here.
+        </p>
+
+      </div>
+    </section>
   </main>
 
 
@@ -1945,6 +2155,41 @@ flex flex-col gap-2 overflow-y-auto
   <!-- END PERSONAL VAULT PANEL -->
 
   <!-- END PUBLIC LIBRARY -->
+
+  <!-- DEVICE MANAGER PANEL -->
+  <div id="deviceManagerPanel" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md overflow-y-auto p-4">
+
+    <div class="max-w-5xl mx-auto mt-8 border border-amber-500/30 rounded-xl bg-slate-900/90 p-5">
+
+      <div class="flex items-center justify-between mb-6">
+        <h2 class="font-hud text-xl text-amber-300 tracking-widest">
+          💻 DEVICE MANAGER
+        </h2>
+
+        <button id="closeDeviceManagerBtn"
+          class="px-3 py-1 rounded border border-red-400/40 text-red-300 hover:bg-red-500/20 transition">
+          ✕ CLOSE
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between mb-4">
+        <p class="text-sm text-slate-400">
+          Manage your paired devices.
+        </p>
+
+        <button id="refreshDevicesBtn"
+          class="px-3 py-2 rounded border border-cyan-400/40 bg-cyan-500/10 text-cyan-300 text-xs hover:bg-cyan-500/20 transition">
+          ↻ REFRESH
+        </button>
+      </div>
+
+      <div id="deviceList" class="space-y-3">
+        <p class="text-slate-400 text-sm">Loading devices...</p>
+      </div>
+
+    </div>
+  </div>
+  <!-- END DEVICE MANAGER PANEL -->
 
   <!-- Special Floating Mic Button -->
   <button id="floatingMicBtn" type="button" title="Talk to M.A.T.R.I.X." aria-label="Floating Voice Microphone"
@@ -2976,6 +3221,313 @@ flex flex-col gap-2 overflow-y-auto
         document.body.classList.remove("overflow-hidden");
 
         appendLog("M.A.T.R.I.X.", "Personal Vault closed.");
+
+      });
+
+      // ==========================================
+      // NEARBY SYSTEM RADAR
+      // ==========================================
+
+      const nearbyRadarBtn =
+        document.getElementById("nearbyRadarBtn");
+
+      const nearbyRadarPanel =
+        document.getElementById("nearbyRadarPanel");
+
+      const closeRadarBtn =
+        document.getElementById("closeRadarBtn");
+
+      nearbyRadarBtn.addEventListener("click", () => {
+
+        if (window.matrixIsAuthenticated !== true) {
+
+          alert("Please sign in to access your devices.");
+          document.getElementById("signInBtn").click();
+
+          return;
+        }
+
+        nearbyRadarPanel.classList.remove("hidden");
+        document.body.classList.add("overflow-hidden");
+
+        loadRegisteredDevices();
+
+        appendLog("M.A.T.R.I.X.", "Nearby System Radar opened.");
+
+      });
+
+      closeRadarBtn.addEventListener("click", () => {
+
+        nearbyRadarPanel.classList.add("hidden");
+        document.body.classList.remove("overflow-hidden");
+
+        appendLog("M.A.T.R.I.X.", "Nearby System Radar closed.");
+
+      });
+
+      // ==========================================
+      // MATRIX DEVICE REGISTRY - FRONTEND
+      // ==========================================
+
+      const registeredDevicesList =
+        document.getElementById("registeredDevicesList");
+
+      const deviceCount =
+        document.getElementById("deviceCount");
+
+      const refreshDevicesBtn =
+        document.getElementById("refreshDevicesBtn");
+
+
+      // LOAD REGISTERED DEVICES
+      async function loadRegisteredDevices() {
+
+        try {
+
+          registeredDevicesList.textContent = "Loading devices...";
+
+          const response = await fetch(
+            `${MEMORY_API_BASE}/devices`,
+            {
+              method: "GET",
+              credentials: "include"
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message || "Failed to load devices.");
+          }
+
+          const devices = data.devices || [];
+
+          deviceCount.textContent = `${devices.length} DEVICES`;
+
+          registeredDevicesList.replaceChildren();
+
+          if (devices.length === 0) {
+
+            registeredDevicesList.textContent =
+              "No devices registered yet.";
+
+            return;
+          }
+
+          devices.forEach(device => {
+
+            const card = document.createElement("div");
+
+            card.className =
+              "border border-cyan-500/20 rounded-lg p-3 bg-slate-900/60";
+
+            const name = document.createElement("h5");
+
+            name.className = "text-cyan-200 text-sm font-semibold";
+            name.textContent = device.deviceName;
+
+            const platform = document.createElement("p");
+
+            platform.className = "text-gray-400 text-xs mt-1";
+            platform.textContent = device.platform;
+
+            const status = document.createElement("p");
+
+            status.className =
+              device.status === "online"
+                ? "text-green-400 text-xs mt-2"
+                : "text-gray-500 text-xs mt-2";
+
+            status.textContent =
+              device.status === "online"
+                ? "● ONLINE"
+                : "● OFFLINE";
+
+            const lastSeen = document.createElement("p");
+
+            lastSeen.className = "text-gray-500 text-xs mt-1";
+
+            lastSeen.textContent = device.lastSeen
+              ? `Last Seen: ${new Date(device.lastSeen).toLocaleString()}`
+              : "Last Seen: Unknown";
+
+            card.append(name, platform, status, lastSeen);
+
+            registeredDevicesList.appendChild(card);
+
+          });
+
+        } catch (error) {
+
+          console.error("DEVICE LOADING ERROR:", error);
+
+          registeredDevicesList.textContent = error.message;
+
+        }
+
+      }
+
+      // ==========================================
+      // GLOBAL MATRIX NETWORK FRONTEND
+      // ==========================================
+
+      const networkDiscoverabilityToggle =
+        document.getElementById("networkDiscoverabilityToggle");
+
+      const networkActiveUsers =
+        document.getElementById("networkActiveUsers");
+
+      const networkOnlineUsers =
+        document.getElementById("networkOnlineUsers");
+
+      const networkStatus =
+        document.getElementById("networkStatus");
+
+      const refreshNetworkBtn =
+        document.getElementById("refreshNetworkBtn");
+
+      let networkShareApproxLocation = false;
+
+
+      // LOAD NETWORK SETTINGS
+      async function loadNetworkSettings() {
+        try {
+          networkStatus.textContent = "● LOADING SETTINGS...";
+
+          const response = await fetch(
+            `${MEMORY_API_BASE}/network/settings`,
+            { credentials: "include" }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message);
+          }
+
+          networkDiscoverabilityToggle.checked =
+            data.settings.discoverability;
+
+          networkShareApproxLocation =
+            data.settings.shareApproxLocation;
+
+          networkStatus.textContent = "● SETTINGS LOADED";
+
+        } catch (error) {
+          networkStatus.textContent = "● SETTINGS ERROR";
+          console.error("NETWORK SETTINGS ERROR:", error);
+        }
+      }
+
+
+      // UPDATE DISCOVERABILITY
+      networkDiscoverabilityToggle.addEventListener("change", async () => {
+
+        console.log("DISCOVERABILITY TOGGLE EVENT FIRED");
+        try {
+          networkDiscoverabilityToggle.disabled = true;
+
+          console.log("NETWORK API URL:", `${MEMORY_API_BASE}/network/settings`);
+
+          const response = await fetch(
+            `${MEMORY_API_BASE}/network/settings`,
+            {
+              method: "POST",
+              credentials: "include",
+              headers: {
+                "Content-Type": "application/json"
+              },
+              body: JSON.stringify({
+                discoverability:
+                  networkDiscoverabilityToggle.checked,
+
+                shareApproxLocation:
+                  networkShareApproxLocation
+              })
+            }
+          );
+
+          const data = await response.json();
+          console.log("NETWORK API RESPONSE:", data);
+
+          if (!response.ok) {
+            throw new Error(data.message);
+          }
+
+          networkStatus.textContent =
+            networkDiscoverabilityToggle.checked
+              ? "● DISCOVERABILITY ENABLED"
+              : "● DISCOVERABILITY DISABLED";
+
+          loadNetworkStats();
+
+        } catch (error) {
+          networkDiscoverabilityToggle.checked =
+            !networkDiscoverabilityToggle.checked;
+
+          networkStatus.textContent = "● UPDATE FAILED";
+          console.error(error);
+
+        } finally {
+          networkDiscoverabilityToggle.disabled = false;
+        }
+      });
+
+
+      // LOAD NETWORK STATISTICS
+      async function loadNetworkStats() {
+        try {
+          const response = await fetch(
+            `${MEMORY_API_BASE}/network/stats`,
+            { credentials: "include" }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.message);
+          }
+
+          networkActiveUsers.textContent = data.activeUsers;
+          networkOnlineUsers.textContent = data.onlineUsers;
+
+        } catch (error) {
+          networkActiveUsers.textContent = "--";
+          console.error("NETWORK STATS ERROR:", error);
+        }
+      }
+
+
+      // REFRESH NETWORK
+      refreshNetworkBtn.addEventListener("click", async () => {
+        await loadNetworkSettings();
+        await loadNetworkStats();
+      });
+
+
+      // REFRESH BUTTON
+      refreshDevicesBtn.addEventListener("click", () => {
+
+        loadRegisteredDevices();
+
+      });
+
+
+      // LOAD DEVICES WHEN RADAR OPENS
+      nearbyRadarBtn.addEventListener("click", () => {
+
+        if (window.matrixIsAuthenticated !== true) {
+
+          alert("Please sign in to access your devices.");
+
+          document.getElementById("signInBtn").click();
+
+          return;
+        }
+
+        loadRegisteredDevices();
+        loadNetworkSettings();
+        loadNetworkStats();
 
       });
 
@@ -8732,6 +9284,126 @@ flex flex-col gap-2 overflow-y-auto
   </div>
 
   <script>
+    // ==========================================
+    // MATRIX DEVICE MANAGER
+    // ==========================================
+
+    const deviceManagerBtn = document.getElementById("deviceManagerBtn");
+    const deviceManagerPanel = document.getElementById("deviceManagerPanel");
+    const closeDeviceManagerBtn = document.getElementById("closeDeviceManagerBtn");
+    const refreshDevicesBtn = document.getElementById("refreshDevicesBtn");
+    const deviceList = document.getElementById("deviceList");
+    const DEVICE_API_BASE =
+      (window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1")
+        ? "http://localhost:3000"
+        : "/api";
+
+    // Load paired devices
+    async function loadDevices() {
+      try {
+        deviceList.innerHTML =
+          '<p class="text-cyan-300">Loading devices...</p>';
+
+        const response = await fetch(
+          `${DEVICE_API_BASE}/devices`,
+          { credentials: "include" }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.message || "Could not load devices.");
+        }
+
+        if (!data.devices || data.devices.length === 0) {
+          deviceList.innerHTML =
+            '<p class="text-slate-400">No paired devices found.</p>';
+          return;
+        }
+
+        deviceList.innerHTML = "";
+
+        data.devices.forEach(device => {
+          const card = document.createElement("div");
+
+          card.className =
+            "p-4 rounded-lg border border-amber-500/20 bg-slate-950/70";
+
+          const name = document.createElement("h3");
+          name.className = "text-amber-300 font-bold";
+          name.textContent = device.deviceName;
+
+          const details = document.createElement("p");
+          details.className = "text-slate-400 text-sm mt-2";
+          details.textContent =
+            `Platform: ${device.platform} | Status: ${device.status.toUpperCase()}`;
+
+          const lastSeen = document.createElement("p");
+          lastSeen.className = "text-slate-500 text-xs mt-1";
+          lastSeen.textContent = device.lastSeen
+            ? `Last Seen: ${new Date(device.lastSeen).toLocaleString()}`
+            : "Last Seen: Never";
+
+          const revokeBtn = document.createElement("button");
+
+          revokeBtn.textContent = "REVOKE DEVICE";
+          revokeBtn.className =
+            "mt-3 px-3 py-2 rounded border border-red-500/40 bg-red-500/10 text-red-300 text-xs hover:bg-red-500/20 transition";
+
+          revokeBtn.addEventListener("click", async () => {
+            if (!confirm(`Revoke access for ${device.deviceName}?`)) return;
+
+            try {
+              const response = await fetch(
+                `${DEVICE_API_BASE}/devices/${encodeURIComponent(device.deviceId)}`,
+                {
+                  method: "DELETE",
+                  credentials: "include"
+                }
+              );
+
+              const result = await response.json();
+
+              if (!response.ok) {
+                throw new Error(result.message || "Revoke failed.");
+              }
+
+              alert("Device access revoked successfully.");
+              loadDevices();
+
+            } catch (error) {
+              alert(error.message);
+            }
+          });
+
+          card.append(name, details, lastSeen, revokeBtn);
+          deviceList.appendChild(card);
+          deviceList.appendChild(card);
+        });
+
+      } catch (error) {
+        deviceList.innerHTML =
+          `<p class="text-red-400">${error.message}</p>`;
+      }
+    }
+
+    // Open Device Manager
+    deviceManagerBtn.addEventListener("click", () => {
+      deviceManagerPanel.classList.remove("hidden");
+      loadDevices();
+    });
+
+    // Close Device Manager
+    closeDeviceManagerBtn.addEventListener("click", () => {
+      deviceManagerPanel.classList.add("hidden");
+    });
+
+    // Refresh Devices
+    refreshDevicesBtn.addEventListener("click", () => {
+      loadDevices();
+    });
+
     const navMenuToggle = document.getElementById('navMenuToggle');
     const navMenuPanel = document.getElementById('navMenuPanel');
     const navMenuOverlay = document.getElementById('navMenuOverlay');

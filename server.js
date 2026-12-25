@@ -243,7 +243,9 @@ app.use(cors({
     origin: [
         "https://matrix-ai-dusky.vercel.app",
         "http://localhost:5500",
-        "http://127.0.0.1:5500"
+        "http://127.0.0.1:5500",
+        "http://localhost:5000",
+        "http://127.0.0.1:5000"
     ],
     credentials: true
 }));
@@ -252,7 +254,9 @@ app.use(cors({
 const allowedOrigins = new Set([
     "https://matrix-ai-dusky.vercel.app",
     "http://localhost:5500",
-    "http://127.0.0.1:5500"
+    "http://127.0.0.1:5500",
+    "http://localhost:5000",
+    "http://127.0.0.1:5000"
 ]);
 
 app.use((req, res, next) => {
@@ -299,6 +303,17 @@ const otpSendLimiter = rateLimit({
     legacyHeaders: false,
     message: {
         error: "Too many OTP requests. Please try again after 15 minutes."
+    }
+});
+
+const devicePairingLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: "Too many pairing attempts. Please try again after 15 minutes."
     }
 });
 
@@ -364,12 +379,147 @@ const userSchema = new mongoose.Schema({
     password: {
         type: String,
         required: true
+    },
+
+    discoverability: {
+        type: Boolean,
+        default: false
+    },
+
+    shareApproxLocation: {
+        type: Boolean,
+        default: false
+    },
+
+    approxLocation: {
+        city: {
+            type: String,
+            default: null
+        },
+        region: {
+            type: String,
+            default: null
+        },
+        country: {
+            type: String,
+            default: null
+        }
     }
+
 }, {
     timestamps: true
 });
 
 const User = mongoose.model("User", userSchema);
+
+
+// ==========================================
+// MATRIX DEVICE REGISTRY MODEL
+// ==========================================
+
+const deviceSchema = new mongoose.Schema({
+
+    userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true,
+        index: true
+    },
+
+    deviceId: {
+        type: String,
+        required: true,
+        trim: true,
+        maxlength: 100
+    },
+
+    tokenHash: {
+        type: String,
+        default: null,
+        select: false
+    },
+
+    deviceName: {
+        type: String,
+        required: true,
+        trim: true,
+        maxlength: 80
+    },
+
+    platform: {
+        type: String,
+        enum: ["Windows", "Android", "Linux", "macOS", "Other"],
+        required: true
+    },
+
+    status: {
+        type: String,
+        enum: ["online", "offline"],
+        default: "offline"
+    },
+
+    lastSeen: {
+        type: Date,
+        default: null
+    },
+
+    revoked: {
+        type: Boolean,
+        default: false
+    }
+
+}, {
+    timestamps: true
+});
+
+// One device ID per user
+deviceSchema.index(
+    { userId: 1, deviceId: 1 },
+    { unique: true }
+);
+
+const Device = mongoose.model("Device", deviceSchema);
+
+// ==========================================
+// END MATRIX DEVICE REGISTRY MODEL
+// =======================================
+// ===
+
+// ==========================================
+// MATRIX DEVICE PAIRING MODEL
+// ==========================================
+const pairingSchema = new mongoose.Schema({
+    userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    },
+    codeHash: {
+        type: String,
+        required: true,
+        unique: true
+    },
+    expiresAt: {
+        type: Date,
+        required: true
+    },
+    used: {
+        type: Boolean,
+        default: false
+    }
+}, {
+    timestamps: true
+});
+
+pairingSchema.index(
+    { expiresAt: 1 },
+    { expireAfterSeconds: 0 }
+);
+
+const DevicePairing = mongoose.model(
+    "DevicePairing",
+    pairingSchema
+);
 
 // ==========================================
 // MATRIX EMAIL OTP VERIFICATION MODEL
@@ -3367,6 +3517,647 @@ app.get("/vault/notes", async (req, res) => {
         });
     }
 });
+
+// ==========================================
+// MATRIX DEVICE REGISTRATION API
+// ==========================================
+
+app.post("/devices/register", async (req, res) => {
+
+    try {
+
+        // Authentication
+        if (!req.session?.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Login required."
+            });
+        }
+
+        const { deviceId, deviceName, platform } = req.body;
+
+        // Input validation
+        const allowedPlatforms = [
+            "Windows",
+            "Android",
+            "Linux",
+            "macOS",
+            "Other"
+        ];
+
+        if (
+            typeof deviceId !== "string" ||
+            typeof deviceName !== "string" ||
+            typeof platform !== "string" ||
+            !/^[a-zA-Z0-9_-]{8,100}$/.test(deviceId) ||
+            !deviceName.trim() ||
+            deviceName.trim().length > 80 ||
+            !allowedPlatforms.includes(platform)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid device details."
+            });
+        }
+
+        // Maximum 10 active devices per account
+        const activeDeviceCount = await Device.countDocuments({
+            userId: req.session.userId,
+            revoked: false
+        });
+
+        const existingDevice = await Device.findOne({
+            userId: req.session.userId,
+            deviceId
+        });
+
+        if (!existingDevice && activeDeviceCount >= 10) {
+            return res.status(403).json({
+                success: false,
+                message: "Device registration limit reached."
+            });
+        }
+
+        // Register or update device
+        const device = await Device.findOneAndUpdate(
+            {
+                userId: req.session.userId,
+                deviceId
+            },
+            {
+                $set: {
+                    deviceName: deviceName.trim(),
+                    platform,
+                    status: "online",
+                    lastSeen: new Date(),
+                    revoked: false
+                }
+            },
+            {
+                new: true,
+                upsert: true,
+                runValidators: true,
+                setDefaultsOnInsert: true
+            }
+        );
+
+        return res.status(200).json({
+            success: true,
+            message: "Device registered successfully.",
+            device: {
+                deviceId: device.deviceId,
+                deviceName: device.deviceName,
+                platform: device.platform,
+                status: device.status,
+                lastSeen: device.lastSeen
+            }
+        });
+
+    } catch (error) {
+
+        console.error("DEVICE REGISTRATION ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Device registration failed."
+        });
+
+    }
+
+});
+
+// ==========================================
+// END DEVICE REGISTRATION API
+// ==========================================
+
+// ==========================================
+// MATRIX NODE PAIRING VERIFICATION
+// ==========================================
+app.post("/devices/pairing/verify", devicePairingLimiter, async (req, res) => {
+    try {
+        const { pairingCode, deviceId, deviceName, platform } = req.body;
+
+        const allowedPlatforms = [
+            "Windows",
+            "Android",
+            "Linux",
+            "macOS",
+            "Other"
+        ];
+
+        if (
+            typeof pairingCode !== "string" ||
+            !/^\d{6}$/.test(pairingCode) ||
+            typeof deviceId !== "string" ||
+            !/^[a-zA-Z0-9_-]{8,100}$/.test(deviceId) ||
+            typeof deviceName !== "string" ||
+            !deviceName.trim() ||
+            deviceName.trim().length > 80 ||
+            !allowedPlatforms.includes(platform)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid pairing details."
+            });
+        }
+
+        const codeHash = crypto
+            .createHash("sha256")
+            .update(pairingCode)
+            .digest("hex");
+
+        const pairing = await DevicePairing.findOne({
+            codeHash,
+            used: false,
+            expiresAt: { $gt: new Date() }
+        });
+
+        if (!pairing) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid or expired pairing code."
+            });
+        }
+
+        const existingDevice = await Device.findOne({
+            userId: pairing.userId,
+            deviceId
+        });
+
+        const activeCount = await Device.countDocuments({
+            userId: pairing.userId,
+            revoked: false
+        });
+
+        if (!existingDevice && activeCount >= 10) {
+            return res.status(403).json({
+                success: false,
+                message: "Device registration limit reached."
+            });
+        }
+
+        const consumedPairing = await DevicePairing.findOneAndUpdate(
+            {
+                _id: pairing._id,
+                used: false,
+                expiresAt: { $gt: new Date() }
+            },
+            {
+                $set: { used: true }
+            },
+            { new: true }
+        );
+
+        if (!consumedPairing) {
+            return res.status(400).json({
+                success: false,
+                message: "Pairing code has already been used."
+            });
+        }
+
+        const deviceToken = crypto.randomBytes(32).toString("hex");
+
+        const tokenHash = crypto
+            .createHash("sha256")
+            .update(deviceToken)
+            .digest("hex");
+
+        const device = await Device.findOneAndUpdate(
+            {
+                userId: pairing.userId,
+                deviceId
+            },
+            {
+                $set: {
+                    deviceName: deviceName.trim(),
+                    platform,
+                    tokenHash,
+                    status: "online",
+                    lastSeen: new Date(),
+                    revoked: false
+                }
+            },
+            {
+                new: true,
+                upsert: true,
+                runValidators: true,
+                setDefaultsOnInsert: true
+            }
+        );
+
+        return res.json({
+            success: true,
+            message: "MATRIX NODE paired successfully.",
+            deviceToken,
+            device: {
+                deviceId: device.deviceId,
+                deviceName: device.deviceName,
+                platform: device.platform,
+                status: device.status
+            }
+        });
+
+    } catch (error) {
+        console.error("NODE PAIRING ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Device pairing failed."
+        });
+    }
+});
+
+// ==========================================
+// MATRIX DEVICE PAIRING CODE
+// ==========================================
+app.post("/devices/pairing/create", devicePairingLimiter, async (req, res) => {
+    try {
+        if (!req.session?.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Please sign in first."
+            });
+        }
+
+        const code = crypto.randomInt(100000, 1000000).toString();
+
+        const codeHash = crypto
+            .createHash("sha256")
+            .update(code)
+            .digest("hex");
+
+        await DevicePairing.create({
+            userId: req.session.userId,
+            codeHash,
+            expiresAt: new Date(Date.now() + 2 * 60 * 1000)
+        });
+
+        res.json({
+            success: true,
+            pairingCode: code,
+            expiresIn: 120
+        });
+
+    } catch (error) {
+        console.error("PAIRING CREATE ERROR:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Could not create pairing code."
+        });
+    }
+});
+
+// ==========================================
+// MATRIX - GET REGISTERED DEVICES
+// ==========================================
+
+// ==========================================
+// MATRIX NETWORK PRIVACY SETTINGS API
+// ==========================================
+
+app.post("/network/settings", async (req, res) => {
+    try {
+        if (!req.session?.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Login required."
+            });
+        }
+
+        const { discoverability, shareApproxLocation } = req.body;
+        console.log("NETWORK SETTINGS DEBUG:", {
+            body: req.body,
+            discoverabilityType: typeof req.body.discoverability,
+            locationType: typeof req.body.shareApproxLocation
+        });
+
+        if (typeof discoverability !== "boolean") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid settings."
+            });
+        }
+
+        const user = await User.findByIdAndUpdate(
+            req.session.userId,
+            {
+                $set: {
+                    discoverability,
+                    shareApproxLocation
+                }
+            },
+            { new: true }
+        ).select("_id discoverability shareApproxLocation");
+        console.log("SAVED NETWORK USER:", user);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found."
+            });
+        }
+
+        return res.json({
+            success: true,
+            message: "Network settings updated.",
+            settings: {
+                discoverability: user.discoverability,
+                shareApproxLocation: user.shareApproxLocation
+            }
+        });
+
+    } catch (error) {
+        console.error("NETWORK SETTINGS ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not update network settings."
+        });
+    }
+});
+
+// ==========================================
+// GET MATRIX NETWORK SETTINGS
+// ==========================================
+
+app.get("/network/settings", async (req, res) => {
+    try {
+        if (!req.session?.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Login required."
+            });
+        }
+
+        const user = await User.findById(req.session.userId)
+            .select("discoverability shareApproxLocation");
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found."
+            });
+        }
+
+        return res.json({
+            success: true,
+            settings: {
+                discoverability: user.discoverability,
+                shareApproxLocation: user.shareApproxLocation
+            }
+        });
+
+    } catch (error) {
+        console.error("GET NETWORK SETTINGS ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not load network settings."
+        });
+    }
+});
+
+// ==========================================
+// MATRIX GLOBAL NETWORK API
+// ==========================================
+
+// ==========================================
+// GET GLOBAL MATRIX NETWORK STATS
+// ==========================================
+app.get("/network/stats", async (req, res) => {
+    try {
+        if (!req.session?.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Login required."
+            });
+        }
+
+        // Discoverable users
+        const activeUsers = await User.countDocuments({
+            discoverability: true
+        });
+
+        // Devices active within the last 2 minutes
+        const twoMinutesAgo = new Date(Date.now() - 2 * 60 * 1000);
+
+        const onlineUserIds = await Device.distinct("userId", {
+            revoked: false,
+            lastSeen: { $gte: twoMinutesAgo }
+        });
+
+        // Only count users who enabled discoverability
+        const onlineUsers = await User.countDocuments({
+            _id: { $in: onlineUserIds },
+            discoverability: true
+        });
+
+        return res.json({
+            success: true,
+            activeUsers,
+            onlineUsers
+        });
+
+    } catch (error) {
+        console.error("NETWORK STATS ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not load network statistics."
+        });
+    }
+});
+
+app.get("/devices", async (req, res) => {
+
+    try {
+
+        if (!req.session?.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Login required."
+            });
+        }
+
+        const devices = await Device.find({
+            userId: req.session.userId,
+            revoked: false
+        })
+            .select(
+                "deviceId deviceName platform status lastSeen createdAt"
+            )
+            .sort({ lastSeen: -1 });
+
+        return res.json({
+            success: true,
+            total: devices.length,
+            devices
+        });
+
+    } catch (error) {
+
+        console.error("GET DEVICES ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not load devices."
+        });
+
+    }
+
+});
+
+// ==========================================
+// END GET REGISTERED DEVICES
+// ==========================================
+
+// ==========================================
+// MATRIX DEVICE REVOKE API
+// ==========================================
+
+app.delete("/devices/:deviceId", async (req, res) => {
+    try {
+        if (!req.session?.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Login required."
+            });
+        }
+
+        const device = await Device.findOneAndUpdate(
+            {
+                deviceId: req.params.deviceId,
+                userId: req.session.userId,
+                revoked: false
+            },
+            {
+                $set: {
+                    revoked: true,
+                    status: "offline",
+                    tokenHash: null
+                }
+            },
+            { new: true }
+        );
+
+        if (!device) {
+            return res.status(404).json({
+                success: false,
+                message: "Device not found."
+            });
+        }
+
+        return res.json({
+            success: true,
+            message: "Device revoked successfully."
+        });
+
+    } catch (error) {
+        console.error("DEVICE REVOKE ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not revoke device."
+        });
+    }
+});
+
+// ==========================================
+// MATRIX DEVICE HEARTBEAT API
+// ==========================================
+
+app.post("/devices/heartbeat", async (req, res) => {
+    try {
+        const { deviceId } = req.body;
+        const deviceToken = req.headers["x-device-token"];
+
+        if (
+            typeof deviceId !== "string" ||
+            !/^[a-zA-Z0-9_-]{8,100}$/.test(deviceId)
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid device ID."
+            });
+        }
+
+        let device;
+
+        // WINDOWS NODE TOKEN AUTHENTICATION
+        if (typeof deviceToken === "string" && deviceToken.length === 64) {
+
+            const tokenHash = crypto
+                .createHash("sha256")
+                .update(deviceToken)
+                .digest("hex");
+
+            device = await Device.findOneAndUpdate(
+                {
+                    deviceId,
+                    tokenHash,
+                    revoked: false
+                },
+                {
+                    $set: {
+                        status: "online",
+                        lastSeen: new Date()
+                    }
+                },
+                { new: true }
+            );
+
+        } else {
+            // EXISTING BROWSER SESSION AUTHENTICATION
+            if (!req.session?.userId) {
+                return res.status(401).json({
+                    success: false,
+                    message: "Authentication required."
+                });
+            }
+
+            device = await Device.findOneAndUpdate(
+                {
+                    userId: req.session.userId,
+                    deviceId,
+                    revoked: false
+                },
+                {
+                    $set: {
+                        status: "online",
+                        lastSeen: new Date()
+                    }
+                },
+                { new: true }
+            );
+        }
+
+        if (!device) {
+            return res.status(401).json({
+                success: false,
+                message: "Device authentication failed."
+            });
+        }
+
+        return res.json({
+            success: true,
+            status: "online",
+            lastSeen: device.lastSeen
+        });
+
+    } catch (error) {
+        console.error("DEVICE HEARTBEAT ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Heartbeat failed."
+        });
+    }
+});
+
+// ==========================================
+// END DEVICE HEARTBEAT API
+// ==========================================
 
 // PERSONAL VAULT - CREATE NOTE
 app.post("/vault/notes", async (req, res) => {
