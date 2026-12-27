@@ -3839,16 +3839,55 @@ app.post("/network/settings", async (req, res) => {
             });
         }
 
+        if (typeof shareApproxLocation !== "boolean") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid location sharing setting."
+            });
+        }
+
+        // Location sharing requires a saved approximate location
+        if (shareApproxLocation === true) {
+
+            const locationUser = await User.findById(
+                req.session.userId
+            ).select("approxLocation");
+
+            const location = locationUser?.approxLocation;
+
+            if (
+                !location?.city ||
+                !location?.region ||
+                !location?.country
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Save your approximate location before enabling sharing."
+                });
+            }
+        }
+
+        const updateData = {
+            $set: {
+                discoverability,
+                shareApproxLocation
+            }
+        };
+
+        // Location sharing OFF = clear saved location
+        if (shareApproxLocation === false) {
+            updateData.$unset = {
+                approxLocation: 1
+            };
+        }
+
         const user = await User.findByIdAndUpdate(
             req.session.userId,
-            {
-                $set: {
-                    discoverability,
-                    shareApproxLocation
-                }
-            },
+            updateData,
             { new: true }
         ).select("_id discoverability shareApproxLocation");
+
+        console.log("SAVED NETWORK USER:", user);
         console.log("SAVED NETWORK USER:", user);
 
         if (!user) {
@@ -3923,6 +3962,89 @@ app.get("/network/settings", async (req, res) => {
 // ==========================================
 
 // ==========================================
+// SAVE APPROXIMATE GEO LOCATION
+// ==========================================
+
+app.post("/network/geo-location", async (req, res) => {
+    try {
+        if (!req.session?.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Login required."
+            });
+        }
+
+        const { city, region, country } = req.body;
+
+        if (
+            typeof city !== "string" ||
+            typeof region !== "string" ||
+            typeof country !== "string"
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid location details."
+            });
+        }
+
+        const cleanCity = city.trim();
+        const cleanRegion = region.trim();
+        const cleanCountry = country.trim();
+
+        if (
+            !cleanCity ||
+            !cleanRegion ||
+            !cleanCountry ||
+            cleanCity.length > 60 ||
+            cleanRegion.length > 60 ||
+            cleanCountry.length > 60
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: "Enter valid city, region and country."
+            });
+        }
+
+        const user = await User.findById(req.session.userId);
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found."
+            });
+        }
+
+        if (user.shareApproxLocation) {
+            return res.status(400).json({
+                success: false,
+                message: "Turn off location sharing before changing location."
+            });
+        }
+
+        user.approxLocation = {
+            city: cleanCity,
+            region: cleanRegion,
+            country: cleanCountry
+        };
+
+        await user.save();
+
+        return res.json({
+            success: true,
+            message: "Approximate location saved."
+        });
+
+    } catch (error) {
+        console.error("SAVE GEO LOCATION ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not save location."
+        });
+    }
+});
+
+// ==========================================
 // GET GLOBAL MATRIX NETWORK STATS
 // ==========================================
 app.get("/network/stats", async (req, res) => {
@@ -3965,6 +4087,47 @@ app.get("/network/stats", async (req, res) => {
         return res.status(500).json({
             success: false,
             message: "Could not load network statistics."
+        });
+    }
+});
+
+// ==========================================
+// MATRIX GEO-DISCOVERY API
+// ==========================================
+
+app.get("/network/geo-discovery", async (req, res) => {
+    try {
+        if (!req.session?.userId) {
+            return res.status(401).json({
+                success: false,
+                message: "Login required."
+            });
+        }
+
+        // Only users who explicitly enabled location sharing
+        const sharingUsers = await User.find({
+            _id: { $ne: req.session.userId },
+            shareApproxLocation: true,
+            approxLocation: { $ne: null }
+        })
+            .select("name approxLocation.city approxLocation.region approxLocation.country")
+            .lean();
+
+        return res.json({
+            success: true,
+            users: sharingUsers.map(user => ({
+                name: user.name,
+                region: user.approxLocation?.region || null,
+                country: user.approxLocation?.country || null
+            }))
+        });
+
+    } catch (error) {
+        console.error("GEO-DISCOVERY ERROR:", error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Could not load GEO-DISCOVERY."
         });
     }
 });
